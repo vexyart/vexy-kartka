@@ -1,0 +1,92 @@
+# Vexy Kartka License 1.0
+
+This license governs Vexy Kartka, a derivative and application project developed by the Vexy Kartka team from and around tldraw v3.15.6. It is intended to conform fully with the tldraw license that governs tldraw software.
+
+## Authorship and Ownership
+
+Original Vexy Kartka modifications, documentation, project shell code, environment descriptors, and application-specific additions are copyrighted by the Vexy Kartka team.
+
+The tldraw software is copyrighted by tldraw Inc. tldraw Inc. owns all right, title, and interest in and to the tldraw software and reserves all rights not expressly granted by the tldraw license. Nothing in this Vexy Kartka License transfers ownership of tldraw software, tldraw trademarks, or tldraw logos.
+
+## Relationship to the tldraw License
+
+This Vexy Kartka License does not supersede, negate, weaken, replace, or narrow the tldraw license. For every copy, modification, bundle, or distribution that contains tldraw software or modifications of tldraw software, the tldraw license terms below apply in full.
+
+Vexy Kartka may be used, modified, and bundled only in ways that satisfy both this Vexy Kartka License and the tldraw license. If any Vexy Kartka term conflicts with the tldraw license, the tldraw license controls for the tldraw software and modifications of that software.
+
+## Vexy Kartka Conditions
+
+In addition to all tldraw conditions below, you agree:
+
+- Do not disable, hide, remove, or alter the tldraw Watermark.
+- Do not disable, change, bypass, or interfere with any license-key validation process that governs display of the tldraw Watermark.
+- Keep an app-level Vexy Kartka legal/status watermark or notice visible in the application shell for builds derived from this project.
+- Do not use the tldraw name, logo, or marks as Vexy Kartka branding.
+- Do not imply that tldraw Inc. reviewed, approved, sponsored, guaranteed, or is affiliated with Vexy Kartka.
+- Preserve copyright, license, trademark, and attribution notices.
+- Do not distribute copied tldraw software or modifications as a standalone product separate from a larger application.
+
+## tldraw License Incorporated Verbatim
+
+The following tldraw license text is incorporated verbatim for the tldraw software included in or used by Vexy Kartka.
+
+# tldraw license
+
+This License from tldraw, Inc. (“tldraw”) governs your use of the accompanying Software. By using the Software, you accept the terms of this License. The tldraw software is copyrighted by tldraw Inc.
+
+## Permissions
+
+Subject to the following conditions, you are permitted to:
+
+- Use the Software in your commercial or non-commercial projects.
+- Modify the Software to suit your needs.
+- Bundle the Software with your own projects.
+- Submit modifications of the Software to tldraw.
+
+## Conditions
+
+In exchange for these permissions, you agree:
+
+- Not to disable, hide, remove, or alter the Watermark.
+- Not to disable, change, or interfere with the license key validation process that governs the display of the Watermark.
+- Not to remove any copyright or other notices from the Software.
+- Not to make the Software available under a license that supersedes or negates the effect of this License.
+- Not to distribute the Software or modifications of the Software as a standalone product, but only as part of another application.
+- To include a verbatim copy of this License in any distribution of the Software.
+- To comply with tldraw's [trademark policy](https://github.com/tldraw/tldraw/blob/main/TRADEMARKS.md).
+
+### Termination
+
+Your license to use the Software will terminate automatically if you breach any terms of this License or initiate a copyright, trade secret, or patent claim against tldraw, any of its affiliates, or any user of the Software (including as modified by you).
+
+### Disclaimer of Warranties
+
+The Software is provided "AS IS," without any warranties. This includes any implied warranties of merchantability, fitness for a particular purpose, or non-infringement. You must pass this disclaimer on whenever you distribute the Software or derivative works.
+
+### Limitation of Liability
+
+tldraw is not liable for any damages related to the Software or this License, including direct, indirect, special, or incidental damages, to the fullest extent permitted by law. You must pass this limitation of liability on whenever you distribute the Software or derivative works.
+
+### Governing Law
+
+This License is governed by the laws of Delaware, and the parties consent to exclusive jurisdiction in Delaware courts. The parties waive all defenses of lack of personal jurisdiction and forum non-conveniens.
+
+### Entire Agreement / Assignment
+
+This License is the entire agreement between the parties, and supersedes any and all prior agreements, understandings or communications, written or oral, between the parties relating to the subject matter hereof. This License may be assigned by tldraw without your prior consent.
+
+### Reservation of Rights
+
+tldraw reserves all rights not expressly granted to you in this License. tldraw owns all right, title, and interest in and to the Software.
+
+## Alternative License
+
+For alternative licensing, please contact sales@tldraw.com. If you wish to use the tldraw SDK without displaying the Watermark, please visit [https://tldraw.dev/#pricing](https://tldraw.dev/#pricing) to purchase a Business License.
+
+## tldraw Trademark Notice
+
+The tldraw name and tldraw logos are trademarks or service marks of tldraw Inc. This license does not grant permission to use tldraw trademarks except for truthful, non-misleading references permitted by the tldraw trademark guidelines. Vexy Kartka is not officially associated with tldraw Inc. or its products.
+
+## Warranty and Liability for Vexy Kartka Additions
+
+Vexy Kartka additions are provided "AS IS," without warranties of any kind. To the fullest extent permitted by law, the Vexy Kartka team is not liable for damages arising from use, modification, distribution, or inability to use Vexy Kartka additions.
