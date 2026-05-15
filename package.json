@@ -10,12 +10,19 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
+    "@tldraw/editor": "file:vendor/tldraw-3.15.6/@tldraw/editor",
+    "@tldraw/state": "file:vendor/tldraw-3.15.6/@tldraw/state",
+    "@tldraw/state-react": "file:vendor/tldraw-3.15.6/@tldraw/state-react",
+    "@tldraw/store": "file:vendor/tldraw-3.15.6/@tldraw/store",
+    "@tldraw/tlschema": "file:vendor/tldraw-3.15.6/@tldraw/tlschema",
+    "@tldraw/utils": "file:vendor/tldraw-3.15.6/@tldraw/utils",
+    "@tldraw/validate": "file:vendor/tldraw-3.15.6/@tldraw/validate",
     "@vitejs/plugin-react": "latest",
     "vite": "latest",
     "typescript": "latest",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "tldraw": "3.15.6"
+    "tldraw": "file:vendor/tldraw-3.15.6/tldraw"
   },
   "devDependencies": {
     "@types/react": "18.3.18",

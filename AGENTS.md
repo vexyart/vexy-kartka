@@ -7,6 +7,8 @@ Build Vexy Kartka: a collaborative web whiteboard for vector drawings, pixel ima
 ## Hard Constraints
 
 - Use `reference/tldraw-3` at `v3.15.6` as the fork-development baseline.
+- Keep the runtime `tldraw@3.15.6` and `@tldraw/*@3.15.6` code vendored under `vendor/tldraw-3.15.6/`; do not switch back to public registry tldraw dependencies.
+- Build usable static HTML into `docs/`.
 - Never copy direct code from `reference/tldraw-dev`.
 - Keep the tldraw watermark visible. Never hide, remove, disable, alter, or bypass watermark or license-key behavior.
 - Preserve tldraw license, notices, and trademark boundaries.
@@ -28,6 +30,8 @@ Build Vexy Kartka: a collaborative web whiteboard for vector drawings, pixel ima
 - `spec/`: implementation specification.
 - `TODO.md`: linear task plan.
 - `src/`: starter application source.
+- `vendor/tldraw-3.15.6/`: copied tldraw runtime package graph used by the app.
+- `docs/`: generated static HTML build output.
 - `reference/`: ignored cloned references; do not modify as project code.
 
 ## Manual QA Requirement
