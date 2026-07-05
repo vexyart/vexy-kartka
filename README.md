@@ -18,7 +18,30 @@ npm install
 npm run dev
 npm run build   # writes usable static HTML to docs/
 npm run preview
+npm test        # runs the test suite (needs Node 24+)
 ```
+
+## Why tldraw is Vendored
+
+Vexy Kartka does not depend on the published `tldraw` and `@tldraw/*` packages.
+The whole `tldraw@3.15.6` package graph is copied into `vendor/tldraw-3.15.6/`
+and wired in through `file:` specifiers in `package.json`. Two reasons:
+
+- **Stability.** This is a fork-development baseline. Pinning to a vendored copy
+  means an upstream release can never move an API out from under the app, and
+  future direct source edits stay inside a copy we control.
+- **License notices.** The vendored tree carries tldraw's own `LICENSE.md` and
+  watermark behavior verbatim. Nothing about the attribution or the watermark
+  can be lost to a dependency bump.
+
+That is also why the repository is large: the ~20,000 files under `vendor/` are
+almost entirely tldraw. Keeping them tracked is deliberate.
+
+## Continuous Integration
+
+`.github/workflows/ci.yml` builds the app, runs `npm test`, and greps the built
+bundle in `docs/` for the "Made with tldraw" watermark. The build fails if the
+watermark ever disappears — see `src/App.tsx` and the license policy below.
 
 ## Source and License Policy
 
@@ -39,4 +62,4 @@ The implementation spec lives in `spec/`:
 
 ## Implementation Plan
 
-`TODO.md` contains the linearized checkbox task plan for building from the starter app into the complete product.
+`TODO.md` contains the linearized checkbox task plan for building from the starter app into the complete product. Released and pending changes are tracked in `CHANGELOG.md`.

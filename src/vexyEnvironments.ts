@@ -1,3 +1,7 @@
+// The registry of editing environments shown in the side panel. Pure data —
+// no tldraw imports, no React — so it is the one piece of app logic that unit
+// tests can exercise directly (see tests/vexyEnvironments.test.ts).
+
 export type EnvironmentStatus = 'ready' | 'planned' | 'research'
 
 export type VexyEnvironment = {

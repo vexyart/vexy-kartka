@@ -1,13 +1,14 @@
 {
   "name": "vexy-kartka",
-  "version": "0.1.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@tldraw/editor": "file:vendor/tldraw-3.15.6/@tldraw/editor",
@@ -17,9 +18,9 @@
     "@tldraw/tlschema": "file:vendor/tldraw-3.15.6/@tldraw/tlschema",
     "@tldraw/utils": "file:vendor/tldraw-3.15.6/@tldraw/utils",
     "@tldraw/validate": "file:vendor/tldraw-3.15.6/@tldraw/validate",
-    "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "typescript": "latest",
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.13",
+    "typescript": "^6.0.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "tldraw": "file:vendor/tldraw-3.15.6/tldraw"

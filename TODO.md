@@ -1,35 +1,43 @@
 # Vexy Kartka Implementation Plan
 
-> **For agentic workers:** This is the linear execution plan for building Vexy Kartka from the current empty-root starter into a fork-developed collaborative whiteboard. Work task-by-task. Keep tldraw v3.15.6 license and watermark requirements intact.
+> **For agentic workers:** This is the linear execution plan for building Vexy Kartka from the current starter into a fork-developed collaborative whiteboard. Work task-by-task. Keep tldraw v3.15.6 license and watermark requirements intact.
 
 ## Phase 0: Repository Baseline
 
-- [ ] Confirm `.gitignore` contains `reference/`, dependency output directories, and local environment files.
-- [ ] Confirm `reference/tldraw-3` is checked out at `v3.15.6`.
-- [ ] Confirm `reference/tldraw-dev` exists only for inspiration and never for direct code copying.
-- [ ] Confirm Liveblocks AGPL packages are not copied into Vexy Kartka.
-- [ ] Confirm `reference/react-drawing-tourist` license before any code use.
+- [x] Confirm `.gitignore` contains `reference/`, dependency output directories, and local environment files.
+- [x] Confirm `reference/tldraw-3` is checked out at `v3.15.6`.
+- [x] Confirm `reference/tldraw-dev` exists only for inspiration and never for direct code copying.
+- [x] Confirm Liveblocks AGPL packages are not copied into Vexy Kartka.
+- [x] Confirm `reference/react-drawing-tourist` license before any code use.
 
 ## Phase 1: Starter App Surface
 
-- [ ] Create `package.json` with pinned `tldraw@3.15.6`, React, TypeScript, and Vite scripts.
-- [ ] Create TypeScript and Vite configuration files.
-- [ ] Create `index.html` with Vexy Kartka root mount.
-- [ ] Create `src/main.tsx` to mount React under strict mode.
-- [ ] Create `src/vexyEnvironments.ts` defining the initial environment registry.
-- [ ] Create `src/App.tsx` with the Vexy shell, tldraw canvas, environment panel, and legal overlay.
-- [ ] Create `src/styles.css` with layout, panel, and watermark styling.
-- [ ] Run `npm install`.
-- [ ] Run TypeScript diagnostics on changed source files.
-- [ ] Run `npm run build`.
-- [ ] Manually open the app in a browser and verify the canvas, environment panel, and watermark/legal overlay are visible.
+- [x] Create `package.json` with pinned `tldraw@3.15.6`, React, TypeScript, and Vite scripts.
+- [x] Create TypeScript and Vite configuration files.
+- [x] Create `index.html` with Vexy Kartka root mount.
+- [x] Create `src/main.tsx` to mount React under strict mode.
+- [x] Create `src/vexyEnvironments.ts` defining the initial environment registry.
+- [x] Create `src/App.tsx` with the Vexy shell, tldraw canvas, environment panel, and legal overlay.
+- [x] Create `src/styles.css` with layout, panel, and watermark styling.
+- [x] Run `npm install`.
+- [x] Run TypeScript diagnostics on changed source files.
+- [x] Run `npm run build`.
+- [x] Manually open the app in a browser and verify the canvas, environment panel, and watermark/legal overlay are visible.
+
+## Phase 1.5: Scaffolding and Guardrails
+
+- [x] Add `npm test` suite (`tests/`, Node's built-in runner) with registry invariants and a watermark source guard.
+- [x] Add GitHub Actions CI: build + test + a grep asserting the watermark survives into `docs/`.
+- [x] Add `docs/.nojekyll` so GitHub Pages serves the built SPA verbatim.
+- [x] Add `CHANGELOG.md` and pin `latest` dependencies to concrete ranges.
+- [ ] Add Playwright end-to-end smoke test (load the page, assert the canvas and both notices render, no console errors). Deferred: needs a browser download in CI.
 
 ## Phase 2: Legal and Documentation Hardening
 
 - [ ] Review `LICENSE` against `reference/tldraw-3/LICENSE.md` line by line.
 - [ ] Review trademark language against `reference/tldraw-3/TRADEMARKS.md`.
-- [ ] Confirm README includes non-affiliation and watermark requirements.
-- [ ] Confirm AGENTS.md forbids direct code copying from tldraw-dev.
+- [x] Confirm README includes non-affiliation and watermark requirements.
+- [x] Confirm AGENTS.md forbids direct code copying from tldraw-dev.
 - [ ] Add a source provenance section for future copied code.
 
 ## Phase 3: Plugin Registry

@@ -1,4 +1,7 @@
 import './styles.css'
+// `tldraw` and `tldraw/tldraw.css` do not come from the npm registry. They
+// resolve to the vendored copy under vendor/tldraw-3.15.6/ through the
+// `file:` specifiers in package.json — see README "Why tldraw is vendored".
 import 'tldraw/tldraw.css'
 import { Tldraw } from 'tldraw'
 import { type EnvironmentStatus, vexyEnvironments } from './vexyEnvironments'
@@ -43,6 +46,11 @@ function EnvironmentPanel() {
   )
 }
 
+// The tldraw canvas paints its own watermark. This app-level notice sits
+// alongside it to satisfy the tldraw license: keep the "Made with tldraw"
+// attribution visible and state that Vexy Kartka is not affiliated with
+// tldraw Inc. Removing, hiding, or altering either mark breaks the license
+// (README "Source and License Policy"), so this element must always render.
 function LegalWatermarkNotice() {
   return (
     <div className="vexy-legal-notice" role="note" aria-label="Legal and watermark notice">
@@ -56,6 +64,9 @@ export function App() {
   return (
     <main className="vexy-app">
       <section className="vexy-canvas-shell" aria-label="Vexy Kartka canvas">
+        {/* `<Tldraw>` mounts the full editor. `persistenceKey` tells it to
+            store the document in the browser's IndexedDB under this name, so a
+            reload restores the last drawing. */}
         <Tldraw persistenceKey="vexy-kartka-starter" />
         <LegalWatermarkNotice />
       </section>
