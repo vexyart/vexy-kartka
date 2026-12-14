@@ -6,13 +6,13 @@
 
 /** Returns total length of data blocks sequence */
 function getDataBlocksLength(buffer: Uint8Array, offset: number): number {
-	let length = 0
+	let length = 0;
 
 	while (buffer[offset + length]) {
-		length += buffer[offset + length] + 1
+		length += buffer[offset + length] + 1;
 	}
 
-	return length + 1
+	return length + 1;
 }
 
 /**
@@ -21,9 +21,9 @@ function getDataBlocksLength(buffer: Uint8Array, offset: number): number {
  * @public
  */
 export function isGIF(buffer: ArrayBuffer): boolean {
-	const enc = new TextDecoder('ascii')
-	const header = enc.decode(buffer.slice(0, 3))
-	return header === 'GIF'
+	const enc = new TextDecoder("ascii");
+	const header = enc.decode(buffer.slice(0, 3));
+	return header === "GIF";
 }
 
 /**
@@ -32,25 +32,25 @@ export function isGIF(buffer: ArrayBuffer): boolean {
  * @public
  */
 export function isGifAnimated(buffer: ArrayBuffer): boolean {
-	const view = new Uint8Array(buffer)
-	let hasColorTable, colorTableSize
-	let offset = 0
-	let imagesCount = 0
+	const view = new Uint8Array(buffer);
+	let hasColorTable, colorTableSize;
+	let offset = 0;
+	let imagesCount = 0;
 
 	// Check if this is this image has valid GIF header.
 	// If not return false. Chrome, FF and IE doesn't handle GIFs with invalid version.
 	if (!isGIF(buffer)) {
-		return false
+		return false;
 	}
 
 	// Skip header, logical screen descriptor and global color table
 
-	hasColorTable = view[10] & 0x80 // 0b10000000
-	colorTableSize = view[10] & 0x07 // 0b00000111
+	hasColorTable = view[10] & 0x80; // 0b10000000
+	colorTableSize = view[10] & 0x07; // 0b00000111
 
-	offset += 6 // skip header
-	offset += 7 // skip logical screen descriptor
-	offset += hasColorTable ? 3 * Math.pow(2, colorTableSize + 1) : 0 // skip global color table
+	offset += 6; // skip header
+	offset += 7; // skip logical screen descriptor
+	offset += hasColorTable ? 3 * Math.pow(2, colorTableSize + 1) : 0; // skip global color table
 
 	// Find if there is more than one image descriptor
 
@@ -61,38 +61,38 @@ export function isGifAnimated(buffer: ArrayBuffer): boolean {
 			// descriptor browsers will display animation (they shouldn't when there
 			// is no delays defined, but they do it anyway).
 			case 0x2c:
-				imagesCount += 1
+				imagesCount += 1;
 
-				hasColorTable = view[offset + 9] & 0x80 // 0b10000000
-				colorTableSize = view[offset + 9] & 0x07 // 0b00000111
+				hasColorTable = view[offset + 9] & 0x80; // 0b10000000
+				colorTableSize = view[offset + 9] & 0x07; // 0b00000111
 
-				offset += 10 // skip image descriptor
-				offset += hasColorTable ? 3 * Math.pow(2, colorTableSize + 1) : 0 // skip local color table
-				offset += getDataBlocksLength(view, offset + 1) + 1 // skip image data
+				offset += 10; // skip image descriptor
+				offset += hasColorTable ? 3 * Math.pow(2, colorTableSize + 1) : 0; // skip local color table
+				offset += getDataBlocksLength(view, offset + 1) + 1; // skip image data
 
-				break
+				break;
 
 			// Skip all extension blocks. In theory this "plain text extension" blocks
 			// could be frames of animation, but no browser renders them.
 			case 0x21:
-				offset += 2 // skip introducer and label
-				offset += getDataBlocksLength(view, offset) // skip this block and following data blocks
+				offset += 2; // skip introducer and label
+				offset += getDataBlocksLength(view, offset); // skip this block and following data blocks
 
-				break
+				break;
 
 			// Stop processing on trailer block,
 			// all data after this point will is ignored by decoders
 			case 0x3b:
-				offset = view.length // fast forward to end of buffer
-				break
+				offset = view.length; // fast forward to end of buffer
+				break;
 
 			// Oops! This GIF seems to be invalid
 			default:
 				// fast forward to end of buffer
-				offset = view.length
-				break
+				offset = view.length;
+				break;
 		}
 	}
 
-	return imagesCount > 1
+	return imagesCount > 1;
 }

@@ -1,24 +1,29 @@
-import { TLFrameShape, TLGeoShape, approximately, createShapeId } from '@tldraw/editor'
-import { TestEditor } from './TestEditor'
+import {
+	TLFrameShape,
+	TLGeoShape,
+	approximately,
+	createShapeId,
+} from "@tldraw/editor";
+import { TestEditor } from "./TestEditor";
 
-let editor: TestEditor
+let editor: TestEditor;
 
 const ids = {
-	box1: createShapeId('box1'),
-	box2: createShapeId('box2'),
-	box3: createShapeId('box3'),
-	frame1: createShapeId('frame1'),
-	frame2: createShapeId('frame2'),
-	frame3: createShapeId('frame3'),
-	frame4: createShapeId('frame4'),
-}
+	box1: createShapeId("box1"),
+	box2: createShapeId("box2"),
+	box3: createShapeId("box3"),
+	frame1: createShapeId("frame1"),
+	frame2: createShapeId("frame2"),
+	frame3: createShapeId("frame3"),
+	frame4: createShapeId("frame4"),
+};
 
 beforeEach(() => {
-	editor = new TestEditor()
+	editor = new TestEditor();
 	editor.createShapes([
 		{
 			id: ids.frame1,
-			type: 'frame',
+			type: "frame",
 			x: 0,
 			y: 0,
 			props: {
@@ -28,7 +33,7 @@ beforeEach(() => {
 		},
 		{
 			id: ids.frame2,
-			type: 'frame',
+			type: "frame",
 			x: 0,
 			y: 100,
 			props: {
@@ -38,7 +43,7 @@ beforeEach(() => {
 		},
 		{
 			id: ids.frame3,
-			type: 'frame',
+			type: "frame",
 			x: 0,
 			y: 200,
 			props: {
@@ -48,7 +53,7 @@ beforeEach(() => {
 		},
 		{
 			id: ids.frame4,
-			type: 'frame',
+			type: "frame",
 			x: 0,
 			y: 300,
 			props: {
@@ -58,7 +63,7 @@ beforeEach(() => {
 		},
 		{
 			id: ids.box1,
-			type: 'geo',
+			type: "geo",
 			x: 500,
 			y: 500,
 			props: {
@@ -67,7 +72,7 @@ beforeEach(() => {
 		},
 		{
 			id: ids.box2,
-			type: 'geo',
+			type: "geo",
 			x: 600,
 			y: 600,
 			props: {
@@ -76,39 +81,41 @@ beforeEach(() => {
 		},
 		{
 			id: ids.box3,
-			type: 'geo',
+			type: "geo",
 			x: 700,
 			y: 700,
 			props: {
 				w: 90,
 			},
 		},
-	])
-})
+	]);
+});
 
 function getShapes() {
-	const arr = editor.getCurrentPageShapes() as any[]
+	const arr = editor.getCurrentPageShapes() as any[];
 
 	const results = { old: {}, new: {} } as {
-		old: Record<string, TLGeoShape | TLFrameShape>
-		new: Record<string, TLGeoShape | TLFrameShape>
-	}
+		old: Record<string, TLGeoShape | TLFrameShape>;
+		new: Record<string, TLGeoShape | TLFrameShape>;
+	};
 
 	Object.entries(ids).map(([normalId, shapeId]) => {
-		const shape = editor.getShape(shapeId as any) as any
-		const newShape = arr.find((s) => s.id !== shapeId && s.props.w === shape?.props.w)
-		results.old[normalId] = shape
-		results.new[normalId] = newShape
-	})
+		const shape = editor.getShape(shapeId as any) as any;
+		const newShape = arr.find(
+			(s) => s.id !== shapeId && s.props.w === shape?.props.w,
+		);
+		results.old[normalId] = shape;
+		results.new[normalId] = newShape;
+	});
 
-	return results
+	return results;
 }
 
-it('Gets pasted shapes correctly', () => {
-	editor.select(ids.box1, ids.box2, ids.frame1, ids.box3)
-	editor.copy()
-	editor.selectNone()
-	let shapes = getShapes()
+it("Gets pasted shapes correctly", () => {
+	editor.select(ids.box1, ids.box2, ids.frame1, ids.box3);
+	editor.copy();
+	editor.selectNone();
+	let shapes = getShapes();
 
 	expect(editor.getCurrentPageShapesSorted().map((m) => m.id)).toStrictEqual([
 		shapes.old.frame1.id,
@@ -118,11 +125,11 @@ it('Gets pasted shapes correctly', () => {
 		shapes.old.box1.id,
 		shapes.old.box2.id,
 		shapes.old.box3.id,
-	])
+	]);
 
-	editor.paste()
+	editor.paste();
 
-	shapes = getShapes()
+	shapes = getShapes();
 
 	expect(editor.getCurrentPageShapesSorted().map((m) => m.id)).toStrictEqual([
 		shapes.old.frame1.id,
@@ -136,11 +143,11 @@ it('Gets pasted shapes correctly', () => {
 		shapes.new.box1.id,
 		shapes.new.box2.id,
 		shapes.new.box3.id,
-	])
-})
+	]);
+});
 
-describe('When pasting', () => {
-	it('pastes shapes onto the page', () => {
+describe("When pasting", () => {
+	it("pastes shapes onto the page", () => {
 		/*
     Before:
     page
@@ -165,14 +172,14 @@ describe('When pasting', () => {
       - box2copy
     */
 
-		editor.select(ids.box1, ids.box2)
-		editor.copy()
-		editor.selectNone()
-		editor.paste()
+		editor.select(ids.box1, ids.box2);
+		editor.copy();
+		editor.selectNone();
+		editor.paste();
 
-		const shapes = getShapes()
-		expect(shapes.new.box1?.parentId).toBe(editor.getCurrentPageId())
-		expect(shapes.new.box2?.parentId).toBe(editor.getCurrentPageId())
+		const shapes = getShapes();
+		expect(shapes.new.box1?.parentId).toBe(editor.getCurrentPageId());
+		expect(shapes.new.box2?.parentId).toBe(editor.getCurrentPageId());
 
 		expect(editor.getCurrentPageShapesSorted().map((m) => m.id)).toStrictEqual([
 			shapes.old.frame1.id,
@@ -184,10 +191,10 @@ describe('When pasting', () => {
 			shapes.old.box3.id,
 			shapes.new.box1.id,
 			shapes.new.box2.id,
-		])
-	})
+		]);
+	});
 
-	it('pastes shapes as children of the selected shape when shape is a frame', () => {
+	it("pastes shapes as children of the selected shape when shape is a frame", () => {
 		/*
     Before:
     page
@@ -211,29 +218,29 @@ describe('When pasting', () => {
       - box2
       - box3
     */
-		editor.select(ids.box1, ids.box2)
-		editor.copy()
-		editor.select(ids.frame1)
-		editor.paste()
+		editor.select(ids.box1, ids.box2);
+		editor.copy();
+		editor.select(ids.frame1);
+		editor.paste();
 
-		const shapes = getShapes()
+		const shapes = getShapes();
 
 		// Should make the pasted shapes the children of the frame
-		expect(shapes.new.box1?.parentId).toBe(shapes.old.frame1.id)
-		expect(shapes.new.box2?.parentId).toBe(shapes.old.frame1.id)
+		expect(shapes.new.box1?.parentId).toBe(shapes.old.frame1.id);
+		expect(shapes.new.box2?.parentId).toBe(shapes.old.frame1.id);
 
 		// Should put the pasted shapes centered in the frame
-		editor.select(shapes.new.box1!.id, shapes.new.box1!.id)
+		editor.select(shapes.new.box1!.id, shapes.new.box1!.id);
 		expect(editor.getSelectionPageCenter()).toMatchObject(
-			editor.getPageCenter(editor.getShape(ids.frame1)!)!
-		)
-	})
+			editor.getPageCenter(editor.getShape(ids.frame1)!)!,
+		);
+	});
 
-	it('pastes shapes as children of the most common ancestor', () => {
-		editor.reparentShapes([ids.frame3], ids.frame1)
-		editor.reparentShapes([ids.frame4], ids.frame2)
-		editor.reparentShapes([ids.box1], ids.frame3)
-		editor.reparentShapes([ids.box2], ids.frame4)
+	it("pastes shapes as children of the most common ancestor", () => {
+		editor.reparentShapes([ids.frame3], ids.frame1);
+		editor.reparentShapes([ids.frame4], ids.frame2);
+		editor.reparentShapes([ids.box1], ids.frame3);
+		editor.reparentShapes([ids.box2], ids.frame4);
 		/*
     Before:
     page
@@ -258,28 +265,28 @@ describe('When pasting', () => {
       - box2copy *
     */
 
-		editor.select(ids.box1, ids.box2)
-		editor.copy()
-		editor.paste()
+		editor.select(ids.box1, ids.box2);
+		editor.copy();
+		editor.paste();
 
-		const shapes = getShapes()
+		const shapes = getShapes();
 
 		// Should make the pasted shapes the children of the frame
-		expect(shapes.new.box1?.parentId).toBe(editor.getCurrentPageId())
-		expect(shapes.new.box2?.parentId).toBe(editor.getCurrentPageId())
+		expect(shapes.new.box1?.parentId).toBe(editor.getCurrentPageId());
+		expect(shapes.new.box2?.parentId).toBe(editor.getCurrentPageId());
 
 		// Should put the pasted shapes centered in the frame
-		editor.select(shapes.new.box1!.id, shapes.new.box1!.id)
+		editor.select(shapes.new.box1!.id, shapes.new.box1!.id);
 		expect(editor.getShapePageBounds(shapes.old.box1)).toMatchObject(
-			editor.getShapePageBounds(shapes.new.box1)!
-		)
-	})
+			editor.getShapePageBounds(shapes.new.box1)!,
+		);
+	});
 
-	it('pastes shapes as children of the most common ancestor', () => {
-		editor.reparentShapes([ids.frame3], ids.frame1)
-		editor.reparentShapes([ids.frame4], ids.frame1)
-		editor.reparentShapes([ids.box1], ids.frame3)
-		editor.reparentShapes([ids.box2], ids.frame4)
+	it("pastes shapes as children of the most common ancestor", () => {
+		editor.reparentShapes([ids.frame3], ids.frame1);
+		editor.reparentShapes([ids.frame4], ids.frame1);
+		editor.reparentShapes([ids.box1], ids.frame3);
+		editor.reparentShapes([ids.box2], ids.frame4);
 		/*
     Before:
     page
@@ -305,24 +312,26 @@ describe('When pasting', () => {
       - box3
     */
 
-		editor.select(ids.box1, ids.box2)
-		editor.copy()
-		editor.paste()
+		editor.select(ids.box1, ids.box2);
+		editor.copy();
+		editor.paste();
 
-		const shapes = getShapes()
+		const shapes = getShapes();
 
 		// Should make the pasted shapes the children of the frame
-		expect(shapes.new.box1?.parentId).toBe(shapes.old.frame1.id)
-		expect(shapes.new.box2?.parentId).toBe(shapes.old.frame1.id)
+		expect(shapes.new.box1?.parentId).toBe(shapes.old.frame1.id);
+		expect(shapes.new.box2?.parentId).toBe(shapes.old.frame1.id);
 
 		// Should put the pasted shapes centered in the frame
-		editor.select(shapes.new.box1!.id, shapes.new.box1!.id)
-		expect(editor.getSelectionPageCenter()).toMatchObject(editor.getPageCenter(shapes.old.frame1)!)
-	})
-})
+		editor.select(shapes.new.box1!.id, shapes.new.box1!.id);
+		expect(editor.getSelectionPageCenter()).toMatchObject(
+			editor.getPageCenter(shapes.old.frame1)!,
+		);
+	});
+});
 
-it('pastes shapes with children', () => {
-	editor.reparentShapes([ids.box1, ids.box2], ids.frame3)
+it("pastes shapes with children", () => {
+	editor.reparentShapes([ids.box1, ids.box2], ids.frame3);
 	/*
   Before:
   page
@@ -348,29 +357,29 @@ it('pastes shapes with children', () => {
       - box2copy
   */
 
-	editor.select(ids.frame3)
-	editor.copy()
-	editor.paste()
+	editor.select(ids.frame3);
+	editor.copy();
+	editor.paste();
 
-	const shapes = getShapes()
+	const shapes = getShapes();
 
 	// Should make the pasted shapes the children of the frame
-	expect(shapes.new.box1.parentId).toBe(shapes.new.frame3.id)
-	expect(shapes.new.box2.parentId).toBe(shapes.new.frame3.id)
-	expect(shapes.new.frame3.parentId).toBe(editor.getCurrentPageId())
-})
+	expect(shapes.new.box1.parentId).toBe(shapes.new.frame3.id);
+	expect(shapes.new.box2.parentId).toBe(shapes.new.frame3.id);
+	expect(shapes.new.frame3.parentId).toBe(editor.getCurrentPageId());
+});
 
-describe('When pasting into frames...', () => {
-	it('Does not paste into a clipped frame', () => {
+describe("When pasting into frames...", () => {
+	it("Does not paste into a clipped frame", () => {
 		// clear the page
-		editor.selectAll().deleteShapes(editor.getSelectedShapeIds())
+		editor.selectAll().deleteShapes(editor.getSelectedShapeIds());
 
 		editor
 			// move the two frames far from all other shapes
 			.createShapes([
 				{
 					id: ids.frame1,
-					type: 'frame',
+					type: "frame",
 					x: 2000,
 					y: 2000,
 					props: {
@@ -380,7 +389,7 @@ describe('When pasting into frames...', () => {
 				},
 				{
 					id: ids.frame2,
-					type: 'frame',
+					type: "frame",
 					x: 2000,
 					y: 2000,
 					props: {
@@ -390,22 +399,22 @@ describe('When pasting into frames...', () => {
 				},
 				{
 					id: ids.box1,
-					type: 'geo',
+					type: "geo",
 					x: 500,
 					y: 500,
 				},
 			])
-			.setScreenBounds({ x: 0, y: 0, w: 1000, h: 1000 })
+			.setScreenBounds({ x: 0, y: 0, w: 1000, h: 1000 });
 
 		// put frame2 inside frame1
-		editor.reparentShapes([ids.frame2], ids.frame1)
+		editor.reparentShapes([ids.frame2], ids.frame1);
 
 		// move frame 2 so that it's clipped AND so that it covers the whole viewport
 		editor
 			.updateShapes([
 				{
 					id: ids.frame2,
-					type: 'frame',
+					type: "frame",
 					x: 50,
 					y: 50,
 					props: {
@@ -416,49 +425,51 @@ describe('When pasting into frames...', () => {
 			])
 			// Make sure that frame 1 is brought to front
 			.select(ids.frame1)
-			.bringToFront(editor.getSelectedShapeIds())
+			.bringToFront(editor.getSelectedShapeIds());
 
-		editor.setCamera({ x: -2000, y: -2000, z: 1 })
+		editor.setCamera({ x: -2000, y: -2000, z: 1 });
 
 		// Copy box 1 (should be out of viewport)
-		editor.select(ids.box1).copy()
+		editor.select(ids.box1).copy();
 
-		const shapesBefore = editor.getCurrentPageShapes()
+		const shapesBefore = editor.getCurrentPageShapes();
 		// Paste it
-		editor.paste()
+		editor.paste();
 
-		const newShape = editor.getCurrentPageShapes().find((s) => !shapesBefore.includes(s))!
+		const newShape = editor
+			.getCurrentPageShapes()
+			.find((s) => !shapesBefore.includes(s))!;
 
 		// it should be on the canvas, NOT a child of frame2
-		expect(newShape.parentId).not.toBe(ids.frame2)
-	})
+		expect(newShape.parentId).not.toBe(ids.frame2);
+	});
 
-	it('keeps things in the right place', () => {
+	it("keeps things in the right place", () => {
 		// clear the page
-		editor.selectAll().deleteShapes(editor.getSelectedShapeIds())
+		editor.selectAll().deleteShapes(editor.getSelectedShapeIds());
 		// create a small box and copy it
 		editor.createShapes([
 			{
-				type: 'geo',
+				type: "geo",
 				x: 0,
 				y: 0,
 				props: {
-					geo: 'rectangle',
+					geo: "rectangle",
 					w: 10,
 					h: 10,
 				},
 			},
-		])
-		editor.selectAll().copy()
+		]);
+		editor.selectAll().copy();
 		// now delete it
-		editor.deleteShapes(editor.getSelectedShapeIds())
+		editor.deleteShapes(editor.getSelectedShapeIds());
 
 		// create a big frame away from the origin, the size of the viewport
 		editor
 			.createShapes([
 				{
 					id: ids.frame1,
-					type: 'frame',
+					type: "frame",
 					x: editor.getViewportScreenBounds().w,
 					y: editor.getViewportScreenBounds().h,
 					props: {
@@ -467,27 +478,27 @@ describe('When pasting into frames...', () => {
 					},
 				},
 			])
-			.selectAll()
+			.selectAll();
 		// rotate the frame for hard mode
-		editor.rotateSelection(45)
+		editor.rotateSelection(45);
 		// center on the center of the frame
 		editor.setCamera({
 			x: -editor.getViewportScreenBounds().w,
 			y: -editor.getViewportScreenBounds().h,
 			z: 1,
-		})
+		});
 		// paste the box
-		editor.paste()
-		const boxId = editor.getOnlySelectedShape()!.id
+		editor.paste();
+		const boxId = editor.getOnlySelectedShape()!.id;
 		// it should be a child of the frame
-		expect(editor.getOnlySelectedShape()?.parentId).toBe(ids.frame1)
+		expect(editor.getOnlySelectedShape()?.parentId).toBe(ids.frame1);
 		// it should have pageBounds of 10x10 because it is not rotated relative to the viewport
-		expect(editor.getShapePageBounds(boxId)).toMatchObject({ w: 10, h: 10 })
+		expect(editor.getShapePageBounds(boxId)).toMatchObject({ w: 10, h: 10 });
 		// it should be in the middle of the frame
-		const framePageCenter = editor.getPageCenter(editor.getShape(ids.frame1)!)!
-		const boxPageCenter = editor.getPageCenter(editor.getShape(boxId)!)!
+		const framePageCenter = editor.getPageCenter(editor.getShape(ids.frame1)!)!;
+		const boxPageCenter = editor.getPageCenter(editor.getShape(boxId)!)!;
 
-		expect(approximately(framePageCenter.x, boxPageCenter.x)).toBe(true)
-		expect(approximately(framePageCenter.y, boxPageCenter.y)).toBe(true)
-	})
-})
+		expect(approximately(framePageCenter.x, boxPageCenter.x)).toBe(true);
+		expect(approximately(framePageCenter.y, boxPageCenter.y)).toBe(true);
+	});
+});

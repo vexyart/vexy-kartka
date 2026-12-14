@@ -1,9 +1,13 @@
-import { safeParseUrl } from '@tldraw/utils'
+import { safeParseUrl } from "@tldraw/utils";
 
 export interface ParsedFontFace {
-	fontFace: string
-	urls: { original: string; resolved: string | null; embedded?: Promise<string | null> }[]
-	fontFamilies: Set<string>
+	fontFace: string;
+	urls: {
+		original: string;
+		resolved: string | null;
+		embedded?: Promise<string | null>;
+	}[];
+	fontFamilies: Set<string>;
 }
 
 // parsing CSS with regular expressions doesn't really work. There are almost certainly edge cases
@@ -18,95 +22,97 @@ export interface ParsedFontFace {
 // Parse @import declarations:
 // https://developer.mozilla.org/en-US/docs/Web/CSS/@import#formal_syntax
 const importsRegex =
-	/@import\s+(?:"([^"]+)"|'([^']+)'|url\s*\(\s*(?:"([^"]+)"|'([^']+)'|([^'")]+))\s*\))([^;]+);/gi
+	/@import\s+(?:"([^"]+)"|'([^']+)'|url\s*\(\s*(?:"([^"]+)"|'([^']+)'|([^'")]+))\s*\))([^;]+);/gi;
 
 // Locate @font-face declarations:
-const fontFaceRegex = /@font-face\s*{([^}]+)}/gi
+const fontFaceRegex = /@font-face\s*{([^}]+)}/gi;
 
 // Parse url() calls within a CSS value:
 // https://developer.mozilla.org/en-US/docs/Web/CSS/url#syntax
-const urlsRegex = /url\s*\(\s*(?:"([^"]+)"|'([^']+)'|([^'")]+))\s*\)/gi
+const urlsRegex = /url\s*\(\s*(?:"([^"]+)"|'([^']+)'|([^'")]+))\s*\)/gi;
 
 // Locate and parse the value of `font-family` within a @font-face declaration:
 // https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-family#formal_syntax
 const fontFamilyRegex =
-	/(?:^|;)\s*font-family\s*:\s*(?:([^'"][^;\n]+)|"([^"]+)"|'([^']+)')\s*(?:;|$)/gi
+	/(?:^|;)\s*font-family\s*:\s*(?:([^'"][^;\n]+)|"([^"]+)"|'([^']+)')\s*(?:;|$)/gi;
 
 export function parseCssImports(css: string) {
 	return Array.from(css.matchAll(importsRegex), (m) => ({
 		url: m[1] || m[2] || m[3] || m[4] || m[5],
 		extras: m[6],
-	}))
+	}));
 }
 
 export function parseCssFontFaces(css: string, baseUrl: string) {
 	return Array.from(css.matchAll(fontFaceRegex), (m): ParsedFontFace => {
-		const fontFace = m[1]
+		const fontFace = m[1];
 		const urls = Array.from(fontFace.matchAll(urlsRegex), (m) => {
-			const original = m[1] || m[2] || m[3]
+			const original = m[1] || m[2] || m[3];
 			return {
 				original,
 				resolved: safeParseUrl(original, baseUrl)?.href ?? null,
-			}
-		})
+			};
+		});
 		const fontFamilies = new Set(
-			Array.from(fontFace.matchAll(fontFamilyRegex), (m) => (m[1] || m[2] || m[3]).toLowerCase())
-		)
+			Array.from(fontFace.matchAll(fontFamilyRegex), (m) =>
+				(m[1] || m[2] || m[3]).toLowerCase(),
+			),
+		);
 
-		return { fontFace, urls, fontFamilies }
-	})
+		return { fontFace, urls, fontFamilies };
+	});
 }
 
 export function parseCssFontFamilyValue(value: string) {
 	// https://developer.mozilla.org/en-US/docs/Web/CSS/font-family#formal_syntax
 	// we use two regexes here to parse each value in a comma separated list of font families
-	const valueRegex = /\s*(?:([^'"][^;\n\s,]+)|"([^"]+)"|'([^']+)')\s*/gi
-	const separatorRegex = /\s*,\s*/gi
+	const valueRegex = /\s*(?:([^'"][^;\n\s,]+)|"([^"]+)"|'([^']+)')\s*/gi;
+	const separatorRegex = /\s*,\s*/gi;
 
-	const fontFamilies = new Set<string>()
+	const fontFamilies = new Set<string>();
 
 	while (true) {
-		const valueMatch = valueRegex.exec(value)
+		const valueMatch = valueRegex.exec(value);
 		if (!valueMatch) {
-			break
+			break;
 		}
 
-		const fontFamily = valueMatch[1] || valueMatch[2] || valueMatch[3]
-		fontFamilies.add(fontFamily.toLowerCase())
+		const fontFamily = valueMatch[1] || valueMatch[2] || valueMatch[3];
+		fontFamilies.add(fontFamily.toLowerCase());
 
-		separatorRegex.lastIndex = valueRegex.lastIndex
-		const separatorMatch = separatorRegex.exec(value)
+		separatorRegex.lastIndex = valueRegex.lastIndex;
+		const separatorMatch = separatorRegex.exec(value);
 		if (!separatorMatch) {
-			break
+			break;
 		}
 
-		valueRegex.lastIndex = separatorRegex.lastIndex
+		valueRegex.lastIndex = separatorRegex.lastIndex;
 	}
 
-	return fontFamilies
+	return fontFamilies;
 }
 
 export function shouldIncludeCssProperty(property: string) {
-	if (property.startsWith('-')) return false
-	if (property.startsWith('animation')) return false
-	if (property.startsWith('transition')) return false
-	if (property === 'cursor') return false
-	if (property === 'pointer-events') return false
-	if (property === 'user-select') return false
-	if (property === 'touch-action') return false
-	return true
+	if (property.startsWith("-")) return false;
+	if (property.startsWith("animation")) return false;
+	if (property.startsWith("transition")) return false;
+	if (property === "cursor") return false;
+	if (property === "pointer-events") return false;
+	if (property === "user-select") return false;
+	if (property === "touch-action") return false;
+	return true;
 }
 
 export function parseCss(css: string, baseUrl: string) {
 	return {
 		imports: parseCssImports(css),
 		fontFaces: parseCssFontFaces(css, baseUrl),
-	}
+	};
 }
 
 export function parseCssValueUrls(value: string) {
 	return Array.from(value.matchAll(urlsRegex), (m) => ({
 		original: m[0],
 		url: m[1] || m[2] || m[3],
-	}))
+	}));
 }

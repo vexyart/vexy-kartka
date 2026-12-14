@@ -4,7 +4,7 @@
  */
 export class WeakCache<K extends object, V> {
 	/** The map of items to their cached values. */
-	items = new WeakMap<K, V>()
+	items = new WeakMap<K, V>();
 
 	/**
 	 * Get the cached value for a given record. If the record is not present in the map, the callback
@@ -15,9 +15,9 @@ export class WeakCache<K extends object, V> {
 	 */
 	get<P extends K>(item: P, cb: (item: P) => V) {
 		if (!this.items.has(item)) {
-			this.items.set(item, cb(item))
+			this.items.set(item, cb(item));
 		}
 
-		return this.items.get(item)!
+		return this.items.get(item)!;
 	}
 }

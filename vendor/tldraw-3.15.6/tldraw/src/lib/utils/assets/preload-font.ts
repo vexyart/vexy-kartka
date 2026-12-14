@@ -1,29 +1,29 @@
 /** @public */
 export interface TLTypeFace {
-	url: string
-	display?: any // FontDisplay
-	featureSettings?: string
-	stretch?: string
-	style?: string
-	unicodeRange?: string
-	variant?: string
-	weight?: string
-	format?: string
+	url: string;
+	display?: any; // FontDisplay
+	featureSettings?: string;
+	stretch?: string;
+	style?: string;
+	unicodeRange?: string;
+	variant?: string;
+	weight?: string;
+	format?: string;
 }
 
 /** @public */
 export async function preloadFont(id: string, font: TLTypeFace) {
 	const {
 		url,
-		style = 'normal',
-		weight = '500',
+		style = "normal",
+		weight = "500",
 		display,
 		featureSettings,
 		stretch,
 		unicodeRange,
 		variant,
 		format,
-	} = font
+	} = font;
 
 	const descriptors: FontFaceDescriptors = {
 		style,
@@ -34,14 +34,14 @@ export async function preloadFont(id: string, font: TLTypeFace) {
 		unicodeRange,
 		// @ts-expect-error why is this here
 		variant,
-	}
+	};
 
-	const fontInstance = new FontFace(id, `url(${url})`, descriptors)
-	await fontInstance.load()
-	document.fonts.add(fontInstance)
+	const fontInstance = new FontFace(id, `url(${url})`, descriptors);
+	await fontInstance.load();
+	document.fonts.add(fontInstance);
 
 	// @ts-expect-error
-	fontInstance.$$_url = url
+	fontInstance.$$_url = url;
 
 	// @ts-expect-error
 	fontInstance.$$_fontface = `
@@ -51,7 +51,7 @@ export async function preloadFont(id: string, font: TLTypeFace) {
 	font-weight: ${fontInstance.weight};
 	font-style: ${fontInstance.style};
 	src: url("${url}") format("${format}")
-}`
+}`;
 
-	return fontInstance
+	return fontInstance;
 }

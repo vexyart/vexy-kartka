@@ -1,36 +1,38 @@
-import { Box, TLArrowShape, useEditor, useValue, VecLike } from '@tldraw/editor'
-import { SVGProps } from 'react'
-import { getArrowBindings } from '../shared'
-import { ElbowArrowEdge } from './definitions'
-import { getElbowArrowInfo } from './getElbowArrowInfo'
+import {
+	Box,
+	TLArrowShape,
+	useEditor,
+	useValue,
+	VecLike,
+} from "@tldraw/editor";
+import { SVGProps } from "react";
+import { getArrowBindings } from "../shared";
+import { ElbowArrowEdge } from "./definitions";
+import { getElbowArrowInfo } from "./getElbowArrowInfo";
 
 export function ElbowArrowDebug({ arrow }: { arrow: TLArrowShape }) {
-	const editor = useEditor()
-	const info = useValue(
-		'elbow arrow grid',
-		() => {
-			try {
-				const info = getElbowArrowInfo(
-					editor,
-					editor.getShape(arrow.id)!,
-					getArrowBindings(editor, arrow)
-				)
-				return info
-			} catch (err) {
-				console.error(err)
-				return undefined
-			}
-		},
-		[editor, arrow.id]
-	)
+	const editor = useEditor();
+	const info = useValue("elbow arrow grid", () => {
+		try {
+			const info = getElbowArrowInfo(
+				editor,
+				editor.getShape(arrow.id)!,
+				getArrowBindings(editor, arrow),
+			);
+			return info;
+		} catch (err) {
+			console.error(err);
+			return undefined;
+		}
+	}, [editor, arrow.id]);
 
-	if (!info) return null
+	if (!info) return null;
 
-	const fullBox = Box.Common([info.A.original, info.B.original]).expandBy(50)
+	const fullBox = Box.Common([info.A.original, info.B.original]).expandBy(50);
 
-	const label = info.route?.name ?? ''
+	const label = info.route?.name ?? "";
 
-	const midPoint = info.route?.midpointHandle
+	const midPoint = info.route?.midpointHandle;
 
 	return (
 		<>
@@ -49,21 +51,21 @@ export function ElbowArrowDebug({ arrow }: { arrow: TLArrowShape }) {
 				/>
 			)}
 
-			{midPoint?.axis === 'x' && info.midXRange && (
+			{midPoint?.axis === "x" && info.midXRange && (
 				<DebugLine
 					a={{ x: info.midXRange.lo, y: midPoint.point.y }}
 					b={{ x: info.midXRange.hi, y: midPoint.point.y }}
 					stroke="red"
-					strokeDasharray={'0 2'}
+					strokeDasharray={"0 2"}
 				/>
 			)}
 
-			{midPoint?.axis === 'y' && info.midYRange && (
+			{midPoint?.axis === "y" && info.midYRange && (
 				<DebugLine
 					a={{ x: midPoint.point.x, y: info.midYRange.lo }}
 					b={{ x: midPoint.point.x, y: info.midYRange.hi }}
 					stroke="blue"
-					strokeDasharray={'0 2'}
+					strokeDasharray={"0 2"}
 				/>
 			)}
 
@@ -129,10 +131,14 @@ export function ElbowArrowDebug({ arrow }: { arrow: TLArrowShape }) {
 				{info.B.isPoint && `, point`}
 			</text>
 		</>
-	)
+	);
 }
 
-function DebugLine({ a, b, ...props }: { a: VecLike; b: VecLike } & SVGProps<SVGLineElement>) {
+function DebugLine({
+	a,
+	b,
+	...props
+}: { a: VecLike; b: VecLike } & SVGProps<SVGLineElement>) {
 	return (
 		<line
 			fill="none"
@@ -145,20 +151,23 @@ function DebugLine({ a, b, ...props }: { a: VecLike; b: VecLike } & SVGProps<SVG
 			y2={b.y}
 			{...props}
 		/>
-	)
+	);
 }
 
-function DebugRoute({ route, ...props }: { route: VecLike[] } & SVGProps<SVGPolylineElement>) {
+function DebugRoute({
+	route,
+	...props
+}: { route: VecLike[] } & SVGProps<SVGPolylineElement>) {
 	return (
 		<polyline
 			fill="none"
 			stroke="darkorchid"
 			strokeWidth={3}
 			opacity={0.5}
-			points={route.map((r) => `${r.x},${r.y}`).join(' ')}
+			points={route.map((r) => `${r.x},${r.y}`).join(" ")}
 			{...props}
 		/>
-	)
+	);
 }
 
 function DebugEdge({
@@ -166,11 +175,11 @@ function DebugEdge({
 	axis,
 	...props
 }: {
-	edge: ElbowArrowEdge | null
-	axis: 'x' | 'y'
-} & Omit<SVGProps<SVGLineElement>, 'scale'>) {
-	if (!edge || edge.expanded === null) return null
-	const vec = (vec: VecLike) => (axis === 'x' ? { x: vec.y, y: vec.x } : vec)
+	edge: ElbowArrowEdge | null;
+	axis: "x" | "y";
+} & Omit<SVGProps<SVGLineElement>, "scale">) {
+	if (!edge || edge.expanded === null) return null;
+	const vec = (vec: VecLike) => (axis === "x" ? { x: vec.y, y: vec.x } : vec);
 
 	return (
 		<g>
@@ -196,7 +205,7 @@ function DebugEdge({
 				{...props}
 			/>
 		</g>
-	)
+	);
 }
 
 function DebugBox({ box, ...props }: { box: Box } & SVGProps<SVGRectElement>) {
@@ -211,5 +220,5 @@ function DebugBox({ box, ...props }: { box: Box } & SVGProps<SVGRectElement>) {
 			fill="none"
 			{...props}
 		/>
-	)
+	);
 }

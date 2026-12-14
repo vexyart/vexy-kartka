@@ -5,8 +5,8 @@ export function showCantWriteToIndexDbAlert() {
 
 Keep seeing this message?
 • If you're using tldraw in a private or "incognito" window, try loading tldraw in a regular window or in a different browser.
-• If your hard disk is full, try clearing up some space and then reload the page.`
-	)
+• If your hard disk is full, try clearing up some space and then reload the page.`,
+	);
 }
 
 /** @internal */
@@ -15,6 +15,6 @@ export function showCantReadFromIndexDbAlert() {
 		`Oops! We could not access your browser's storage—and the app won't work correctly without that. We now need to reload the page and try again.
 
 Keep seeing this message?
-• If you're using tldraw in a private or "incognito" window, try loading tldraw in a regular window or in a different browser.`
-	)
+• If you're using tldraw in a private or "incognito" window, try loading tldraw in a regular window or in a different browser.`,
+	);
 }

@@ -1,22 +1,22 @@
-import { TLScribble, VecModel } from '@tldraw/tlschema'
-import { uniqueId } from '@tldraw/utils'
-import { Vec } from '../../../primitives/Vec'
-import { Editor } from '../../Editor'
+import { TLScribble, VecModel } from "@tldraw/tlschema";
+import { uniqueId } from "@tldraw/utils";
+import { Vec } from "../../../primitives/Vec";
+import { Editor } from "../../Editor";
 
 /** @public */
 export interface ScribbleItem {
-	id: string
-	scribble: TLScribble
-	timeoutMs: number
-	delayRemaining: number
-	prev: null | VecModel
-	next: null | VecModel
+	id: string;
+	scribble: TLScribble;
+	timeoutMs: number;
+	delayRemaining: number;
+	prev: null | VecModel;
+	next: null | VecModel;
 }
 
 /** @public */
 export class ScribbleManager {
-	scribbleItems = new Map<string, ScribbleItem>()
-	state = 'paused' as 'paused' | 'running'
+	scribbleItems = new Map<string, ScribbleItem>();
+	state = "paused" as "paused" | "running";
 
 	constructor(private editor: Editor) {}
 
@@ -26,27 +26,27 @@ export class ScribbleManager {
 			scribble: {
 				id,
 				size: 20,
-				color: 'accent',
+				color: "accent",
 				opacity: 0.8,
 				delay: 0,
 				points: [],
 				shrink: 0.1,
 				taper: true,
 				...scribble,
-				state: 'starting',
+				state: "starting",
 			},
 			timeoutMs: 0,
 			delayRemaining: scribble.delay ?? 0,
 			prev: null,
 			next: null,
-		}
-		this.scribbleItems.set(id, item)
-		return item
+		};
+		this.scribbleItems.set(id, item);
+		return item;
 	}
 
 	reset() {
-		this.editor.updateInstanceState({ scribbles: [] })
-		this.scribbleItems.clear()
+		this.editor.updateInstanceState({ scribbles: [] });
+		this.scribbleItems.clear();
 	}
 
 	/**
@@ -54,12 +54,12 @@ export class ScribbleManager {
 	 *
 	 * @public
 	 */
-	stop(id: ScribbleItem['id']) {
-		const item = this.scribbleItems.get(id)
-		if (!item) throw Error(`Scribble with id ${id} not found`)
-		item.delayRemaining = Math.min(item.delayRemaining, 200)
-		item.scribble.state = 'stopping'
-		return item
+	stop(id: ScribbleItem["id"]) {
+		const item = this.scribbleItems.get(id);
+		if (!item) throw Error(`Scribble with id ${id} not found`);
+		item.delayRemaining = Math.min(item.delayRemaining, 200);
+		item.scribble.state = "stopping";
+		return item;
 	}
 
 	/**
@@ -71,15 +71,15 @@ export class ScribbleManager {
 	 * @param z - The z coordinate of the point.
 	 * @public
 	 */
-	addPoint(id: ScribbleItem['id'], x: number, y: number, z = 0.5) {
-		const item = this.scribbleItems.get(id)
-		if (!item) throw Error(`Scribble with id ${id} not found`)
-		const { prev } = item
-		const point = { x, y, z }
+	addPoint(id: ScribbleItem["id"], x: number, y: number, z = 0.5) {
+		const item = this.scribbleItems.get(id);
+		if (!item) throw Error(`Scribble with id ${id} not found`);
+		const { prev } = item;
+		const point = { x, y, z };
 		if (!prev || Vec.Dist(prev, point) >= 1) {
-			item.next = point
+			item.next = point;
 		}
-		return item
+		return item;
 	}
 
 	/**
@@ -89,86 +89,89 @@ export class ScribbleManager {
 	 * @public
 	 */
 	tick(elapsed: number) {
-		if (this.scribbleItems.size === 0) return
+		if (this.scribbleItems.size === 0) return;
 		this.editor.run(() => {
 			this.scribbleItems.forEach((item) => {
 				// let the item get at least eight points before
 				//  switching from starting to active
-				if (item.scribble.state === 'starting') {
-					const { next, prev } = item
+				if (item.scribble.state === "starting") {
+					const { next, prev } = item;
 					if (next && next !== prev) {
-						item.prev = next
-						item.scribble.points.push(next)
+						item.prev = next;
+						item.scribble.points.push(next);
 					}
 
 					if (item.scribble.points.length > 8) {
-						item.scribble.state = 'active'
+						item.scribble.state = "active";
 					}
-					return
+					return;
 				}
 
 				if (item.delayRemaining > 0) {
-					item.delayRemaining = Math.max(0, item.delayRemaining - elapsed)
+					item.delayRemaining = Math.max(0, item.delayRemaining - elapsed);
 				}
 
-				item.timeoutMs += elapsed
+				item.timeoutMs += elapsed;
 				if (item.timeoutMs >= 16) {
-					item.timeoutMs = 0
+					item.timeoutMs = 0;
 				}
 
-				const { delayRemaining, timeoutMs, prev, next, scribble } = item
+				const { delayRemaining, timeoutMs, prev, next, scribble } = item;
 
 				switch (scribble.state) {
-					case 'active': {
+					case "active": {
 						if (next && next !== prev) {
-							item.prev = next
-							scribble.points.push(next)
+							item.prev = next;
+							scribble.points.push(next);
 
 							// If we've run out of delay, then shrink the scribble from the start
 							if (delayRemaining === 0) {
 								if (scribble.points.length > 8) {
-									scribble.points.shift()
+									scribble.points.shift();
 								}
 							}
 						} else {
 							// While not moving, shrink the scribble from the start
 							if (timeoutMs === 0) {
 								if (scribble.points.length > 1) {
-									scribble.points.shift()
+									scribble.points.shift();
 								} else {
 									// Reset the item's delay
-									item.delayRemaining = scribble.delay
+									item.delayRemaining = scribble.delay;
 								}
 							}
 						}
-						break
+						break;
 					}
-					case 'stopping': {
+					case "stopping": {
 						if (item.delayRemaining === 0) {
 							if (timeoutMs === 0) {
 								// If the scribble is down to one point, we're done!
 								if (scribble.points.length === 1) {
-									this.scribbleItems.delete(item.id) // Remove the scribble
-									return
+									this.scribbleItems.delete(item.id); // Remove the scribble
+									return;
 								}
 
 								if (scribble.shrink) {
 									// Drop the scribble's size as it shrinks
-									scribble.size = Math.max(1, scribble.size * (1 - scribble.shrink))
+									scribble.size = Math.max(
+										1,
+										scribble.size * (1 - scribble.shrink),
+									);
 								}
 
 								// Drop the scribble's first point (its tail)
-								scribble.points.shift()
+								scribble.points.shift();
 							}
 						}
-						break
+						break;
 					}
-					case 'paused': {
+					case "paused": {
 						// Nothing to do while paused.
-						break
+						break;
 					}
 				}
-			})
+			});
 
 			// The object here will get frozen into the record, so we need to
 			// create a copies of the parts that what we'll be mutating later.
@@ -179,7 +182,7 @@ export class ScribbleManager {
 						points: [...scribble.points],
 					}))
 					.slice(-5), // limit to three as a minor sanity check
-			})
-		})
+			});
+		});
 	}
 }

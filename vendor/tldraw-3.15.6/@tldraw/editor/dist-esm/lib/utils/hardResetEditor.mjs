@@ -1,8 +1,6 @@
 import { runtime } from "./runtime.mjs";
 function hardResetEditor() {
-  runtime.hardReset();
+	runtime.hardReset();
 }
-export {
-  hardResetEditor
-};
+export { hardResetEditor };
 //# sourceMappingURL=hardResetEditor.mjs.map

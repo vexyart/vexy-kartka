@@ -1,4 +1,4 @@
-import { atom } from '@tldraw/state'
+import { atom } from "@tldraw/state";
 
 /** @public */
 export const tlmenus = {
@@ -13,7 +13,7 @@ export const tlmenus = {
 	 *
 	 * @public
 	 */
-	menus: atom<string[]>('open menus', []),
+	menus: atom<string[]>("open menus", []),
 
 	/**
 	 * Get the current open menus.
@@ -23,8 +23,9 @@ export const tlmenus = {
 	 * @public
 	 */
 	getOpenMenus(contextId?: string) {
-		if (contextId) return this.menus.get().filter((m) => m.endsWith('-' + contextId))
-		return this.menus.get()
+		if (contextId)
+			return this.menus.get().filter((m) => m.endsWith("-" + contextId));
+		return this.menus.get();
 	},
 
 	/**
@@ -41,12 +42,12 @@ export const tlmenus = {
 	 *
 	 * @public
 	 */
-	addOpenMenu(id: string, contextId = '') {
-		const idWithContext = contextId ? `${id}-${contextId}` : id
-		const menus = new Set(this.menus.get())
+	addOpenMenu(id: string, contextId = "") {
+		const idWithContext = contextId ? `${id}-${contextId}` : id;
+		const menus = new Set(this.menus.get());
 		if (!menus.has(idWithContext)) {
-			menus.add(idWithContext)
-			this.menus.set([...menus])
+			menus.add(idWithContext);
+			this.menus.set([...menus]);
 		}
 	},
 
@@ -64,12 +65,12 @@ export const tlmenus = {
 	 *
 	 * @public
 	 */
-	deleteOpenMenu(id: string, contextId = '') {
-		const idWithContext = contextId ? `${id}-${contextId}` : id
-		const menus = new Set(this.menus.get())
+	deleteOpenMenu(id: string, contextId = "") {
+		const idWithContext = contextId ? `${id}-${contextId}` : id;
+		const menus = new Set(this.menus.get());
 		if (menus.has(idWithContext)) {
-			menus.delete(idWithContext)
-			this.menus.set([...menus])
+			menus.delete(idWithContext);
+			this.menus.set([...menus]);
 		}
 	},
 
@@ -87,7 +88,11 @@ export const tlmenus = {
 	 * @public
 	 */
 	clearOpenMenus(contextId?: string) {
-		this.menus.set(contextId ? this.menus.get().filter((m) => !m.endsWith('-' + contextId)) : [])
+		this.menus.set(
+			contextId
+				? this.menus.get().filter((m) => !m.endsWith("-" + contextId))
+				: [],
+		);
 	},
 
 	_hiddenMenus: [] as string[],
@@ -106,10 +111,10 @@ export const tlmenus = {
 	 * @public
 	 */
 	hideOpenMenus(contextId?: string) {
-		this._hiddenMenus = [...this.getOpenMenus(contextId)]
-		if (this._hiddenMenus.length === 0) return
+		this._hiddenMenus = [...this.getOpenMenus(contextId)];
+		if (this._hiddenMenus.length === 0) return;
 		for (const menu of this._hiddenMenus) {
-			this.deleteOpenMenu(menu, contextId)
+			this.deleteOpenMenu(menu, contextId);
 		}
 	},
 
@@ -127,11 +132,11 @@ export const tlmenus = {
 	 * @public
 	 */
 	showOpenMenus(contextId?: string) {
-		if (this._hiddenMenus.length === 0) return
+		if (this._hiddenMenus.length === 0) return;
 		for (const menu of this._hiddenMenus) {
-			this.addOpenMenu(menu, contextId)
+			this.addOpenMenu(menu, contextId);
 		}
-		this._hiddenMenus = []
+		this._hiddenMenus = [];
 	},
 
 	/**
@@ -148,7 +153,7 @@ export const tlmenus = {
 	 * @public
 	 */
 	isMenuOpen(id: string, contextId?: string): boolean {
-		return this.getOpenMenus(contextId).includes(id)
+		return this.getOpenMenus(contextId).includes(id);
 	},
 
 	/**
@@ -164,7 +169,7 @@ export const tlmenus = {
 	 * @public
 	 */
 	hasOpenMenus(contextId: string): boolean {
-		return this.getOpenMenus(contextId).length > 0
+		return this.getOpenMenus(contextId).length > 0;
 	},
 
 	/**
@@ -178,7 +183,7 @@ export const tlmenus = {
 	 * @public
 	 */
 	hasAnyOpenMenus(): boolean {
-		return this.getOpenMenus().length > 0
+		return this.getOpenMenus().length > 0;
 	},
 
 	forContext(contextId: string) {
@@ -191,6 +196,6 @@ export const tlmenus = {
 			isMenuOpen: (id: string) => this.isMenuOpen(id, contextId),
 			hasOpenMenus: () => this.hasOpenMenus(contextId),
 			hasAnyOpenMenus: () => this.hasAnyOpenMenus(),
-		}
+		};
 	},
-}
+};

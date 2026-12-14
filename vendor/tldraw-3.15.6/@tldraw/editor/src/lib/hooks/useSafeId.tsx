@@ -1,5 +1,5 @@
-import { assertExists } from '@tldraw/utils'
-import { createContext, useContext, useId } from 'react'
+import { assertExists } from "@tldraw/utils";
+import { createContext, useContext, useId } from "react";
 
 /**
  * The DOM requires that all IDs are unique. We often use e.g. shape IDs in the dom, but this isn't
@@ -11,22 +11,22 @@ import { createContext, useContext, useId } from 'react'
  *
  * @public
  */
-export type SafeId = string & { __brand: 'SafeId' }
+export type SafeId = string & { __brand: "SafeId" };
 
-declare module 'react' {
+declare module "react" {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	interface HTMLProps<T> {
-		id?: SafeId
+		id?: SafeId;
 	}
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	interface SVGProps<T> {
-		id?: SafeId
+		id?: SafeId;
 	}
 }
 
 /** @public */
 export function suffixSafeId(id: SafeId, suffix: string): SafeId {
-	return sanitizeId(`${id}_${suffix}`) as SafeId
+	return sanitizeId(`${id}_${suffix}`) as SafeId;
 }
 
 /**
@@ -36,7 +36,7 @@ export function suffixSafeId(id: SafeId, suffix: string): SafeId {
  * @public
  */
 export function useUniqueSafeId(suffix?: string): SafeId {
-	return sanitizeId(`${useId()}${suffix ?? ''}`) as SafeId
+	return sanitizeId(`${useId()}${suffix ?? ""}`) as SafeId;
 }
 
 /**
@@ -46,17 +46,17 @@ export function useUniqueSafeId(suffix?: string): SafeId {
  * @public
  */
 export function useSharedSafeId(id: string): SafeId {
-	const idScope = assertExists(useContext(IdContext))
-	return sanitizeId(`${idScope}_${id}`) as SafeId
+	const idScope = assertExists(useContext(IdContext));
+	return sanitizeId(`${idScope}_${id}`) as SafeId;
 }
 
 /** @public */
 export function sanitizeId(id: string): string {
-	return id.replace(/:/g, '_')
+	return id.replace(/:/g, "_");
 }
 
-const IdContext = createContext<SafeId | null>(null)
+const IdContext = createContext<SafeId | null>(null);
 export function IdProvider({ children }: { children: React.ReactNode }) {
-	const id = useUniqueSafeId()
-	return <IdContext.Provider value={id}>{children}</IdContext.Provider>
+	const id = useUniqueSafeId();
+	return <IdContext.Provider value={id}>{children}</IdContext.Provider>;
 }

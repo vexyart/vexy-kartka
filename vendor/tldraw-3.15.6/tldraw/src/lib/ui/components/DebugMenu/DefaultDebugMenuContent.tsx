@@ -9,119 +9,126 @@ import {
 	track,
 	uniqueId,
 	useEditor,
-} from '@tldraw/editor'
-import React from 'react'
-import { useDialogs } from '../../context/dialogs'
-import { useToasts } from '../../context/toasts'
-import { untranslated } from '../../hooks/useTranslation/useTranslation'
-import { TldrawUiButton } from '../primitives/Button/TldrawUiButton'
-import { TldrawUiButtonCheck } from '../primitives/Button/TldrawUiButtonCheck'
-import { TldrawUiButtonLabel } from '../primitives/Button/TldrawUiButtonLabel'
+} from "@tldraw/editor";
+import React from "react";
+import { useDialogs } from "../../context/dialogs";
+import { useToasts } from "../../context/toasts";
+import { untranslated } from "../../hooks/useTranslation/useTranslation";
+import { TldrawUiButton } from "../primitives/Button/TldrawUiButton";
+import { TldrawUiButtonCheck } from "../primitives/Button/TldrawUiButtonCheck";
+import { TldrawUiButtonLabel } from "../primitives/Button/TldrawUiButtonLabel";
 import {
 	TldrawUiDialogBody,
 	TldrawUiDialogCloseButton,
 	TldrawUiDialogFooter,
 	TldrawUiDialogHeader,
 	TldrawUiDialogTitle,
-} from '../primitives/TldrawUiDialog'
-import { TldrawUiMenuCheckboxItem } from '../primitives/menus/TldrawUiMenuCheckboxItem'
-import { TldrawUiMenuGroup } from '../primitives/menus/TldrawUiMenuGroup'
-import { TldrawUiMenuItem } from '../primitives/menus/TldrawUiMenuItem'
-import { TldrawUiMenuSubmenu } from '../primitives/menus/TldrawUiMenuSubmenu'
+} from "../primitives/TldrawUiDialog";
+import { TldrawUiMenuCheckboxItem } from "../primitives/menus/TldrawUiMenuCheckboxItem";
+import { TldrawUiMenuGroup } from "../primitives/menus/TldrawUiMenuGroup";
+import { TldrawUiMenuItem } from "../primitives/menus/TldrawUiMenuItem";
+import { TldrawUiMenuSubmenu } from "../primitives/menus/TldrawUiMenuSubmenu";
 
 /** @public @react */
 export function DefaultDebugMenuContent() {
-	const editor = useEditor()
-	const { addToast } = useToasts()
-	const { addDialog } = useDialogs()
-	const [error, setError] = React.useState<boolean>(false)
+	const editor = useEditor();
+	const { addToast } = useToasts();
+	const { addDialog } = useDialogs();
+	const [error, setError] = React.useState<boolean>(false);
 
 	return (
 		<>
 			<TldrawUiMenuGroup id="items">
-				<TldrawUiMenuItem id="hard-reset" onSelect={hardResetEditor} label={'Hard reset'} />
+				<TldrawUiMenuItem
+					id="hard-reset"
+					onSelect={hardResetEditor}
+					label={"Hard reset"}
+				/>
 				<TldrawUiMenuItem
 					id="add-toast"
 					onSelect={() => {
 						addToast({
 							id: uniqueId(),
-							title: 'Something good happened',
-							description: 'Hey, attend to this thing over here. It might be important!',
+							title: "Something good happened",
+							description:
+								"Hey, attend to this thing over here. It might be important!",
 							keepOpen: true,
-							severity: 'success',
-						})
+							severity: "success",
+						});
 						addToast({
 							id: uniqueId(),
-							title: 'Something happened',
-							description: 'Hey, attend to this thing over here. It might be important!',
+							title: "Something happened",
+							description:
+								"Hey, attend to this thing over here. It might be important!",
 							keepOpen: true,
-							severity: 'info',
+							severity: "info",
 							actions: [
 								{
-									label: 'Primary',
-									type: 'primary',
+									label: "Primary",
+									type: "primary",
 									onClick: () => {
-										void null
+										void null;
 									},
 								},
 								{
-									label: 'Normal',
-									type: 'normal',
+									label: "Normal",
+									type: "normal",
 									onClick: () => {
-										void null
+										void null;
 									},
 								},
 								{
-									label: 'Danger',
-									type: 'danger',
+									label: "Danger",
+									type: "danger",
 									onClick: () => {
-										void null
+										void null;
 									},
 								},
 							],
-						})
+						});
 						addToast({
 							id: uniqueId(),
-							title: 'Something maybe bad happened',
-							description: 'Hey, attend to this thing over here. It might be important!',
+							title: "Something maybe bad happened",
+							description:
+								"Hey, attend to this thing over here. It might be important!",
 							keepOpen: true,
-							severity: 'warning',
+							severity: "warning",
 							actions: [
 								{
-									label: 'Primary',
-									type: 'primary',
+									label: "Primary",
+									type: "primary",
 									onClick: () => {
-										void null
+										void null;
 									},
 								},
 								{
-									label: 'Normal',
-									type: 'normal',
+									label: "Normal",
+									type: "normal",
 									onClick: () => {
-										void null
+										void null;
 									},
 								},
 								{
-									label: 'Danger',
-									type: 'danger',
+									label: "Danger",
+									type: "danger",
 									onClick: () => {
-										void null
+										void null;
 									},
 								},
 							],
-						})
+						});
 						addToast({
 							id: uniqueId(),
-							title: 'Something bad happened',
-							severity: 'error',
+							title: "Something bad happened",
+							severity: "error",
 							keepOpen: true,
-						})
+						});
 					}}
-					label={untranslated('Show toast')}
+					label={untranslated("Show toast")}
 				/>
 				<TldrawUiMenuItem
 					id="show-dialog"
-					label={'Show dialog'}
+					label={"Show dialog"}
 					onSelect={() => {
 						addDialog({
 							component: ({ onClose }) => (
@@ -132,45 +139,51 @@ export function DefaultDebugMenuContent() {
 								/>
 							),
 							onClose: () => {
-								void null
+								void null;
 							},
-						})
+						});
 					}}
 				/>
 				<TldrawUiMenuItem
 					id="create-shapes"
-					label={'Create 100 shapes'}
+					label={"Create 100 shapes"}
 					onSelect={() => createNShapes(editor, 100)}
 				/>
 				<TldrawUiMenuItem
 					id="count-nodes"
-					label={'Count shapes / nodes'}
+					label={"Count shapes / nodes"}
 					onSelect={() => {
-						const selectedShapes = editor.getSelectedShapes()
+						const selectedShapes = editor.getSelectedShapes();
 						const shapes =
-							selectedShapes.length === 0 ? editor.getRenderingShapes() : selectedShapes
+							selectedShapes.length === 0
+								? editor.getRenderingShapes()
+								: selectedShapes;
 						window.alert(
-							`Shapes ${shapes.length}, DOM nodes:${document.querySelector('.tl-shapes')!.querySelectorAll('*')?.length}`
-						)
+							`Shapes ${shapes.length}, DOM nodes:${document.querySelector(".tl-shapes")!.querySelectorAll("*")?.length}`,
+						);
 					}}
 				/>
 				{(() => {
-					if (error) throw Error('oh no!')
-					return null
+					if (error) throw Error("oh no!");
+					return null;
 				})()}
-				<TldrawUiMenuItem id="throw-error" onSelect={() => setError(true)} label={'Throw error'} />
+				<TldrawUiMenuItem
+					id="throw-error"
+					onSelect={() => setError(true)}
+					label={"Throw error"}
+				/>
 			</TldrawUiMenuGroup>
 			<TldrawUiMenuGroup id="flags">
 				<DebugFlags />
 				<FeatureFlags />
 			</TldrawUiMenuGroup>
 		</>
-	)
+	);
 }
 /** @public @react */
 export function DebugFlags() {
-	const items = Object.values(debugFlags)
-	if (!items.length) return null
+	const items = Object.values(debugFlags);
+	if (!items.length) return null;
 	return (
 		<TldrawUiMenuSubmenu id="debug flags" label="Debug Flags">
 			<TldrawUiMenuGroup id="debug flags">
@@ -179,12 +192,12 @@ export function DebugFlags() {
 				))}
 			</TldrawUiMenuGroup>
 		</TldrawUiMenuSubmenu>
-	)
+	);
 }
 /** @public @react */
 export function FeatureFlags() {
-	const items = Object.values(featureFlags)
-	if (!items.length) return null
+	const items = Object.values(featureFlags);
+	if (!items.length) return null;
 	return (
 		<TldrawUiMenuSubmenu id="feature flags" label="Feature Flags">
 			<TldrawUiMenuGroup id="feature flags">
@@ -193,33 +206,33 @@ export function FeatureFlags() {
 				))}
 			</TldrawUiMenuGroup>
 		</TldrawUiMenuSubmenu>
-	)
+	);
 }
 
 /** @public */
 export interface ExampleDialogProps {
-	title?: string
-	body?: React.ReactNode
-	cancel?: string
-	confirm?: string
-	displayDontShowAgain?: boolean
-	maxWidth?: string
-	onCancel(): void
-	onContinue(): void
+	title?: string;
+	body?: React.ReactNode;
+	cancel?: string;
+	confirm?: string;
+	displayDontShowAgain?: boolean;
+	maxWidth?: string;
+	onCancel(): void;
+	onContinue(): void;
 }
 
 /** @public @react */
 export function ExampleDialog({
-	title = 'title',
-	body = 'hello hello hello',
-	cancel = 'Cancel',
-	confirm = 'Continue',
+	title = "title",
+	body = "hello hello hello",
+	cancel = "Cancel",
+	confirm = "Continue",
 	displayDontShowAgain = false,
-	maxWidth = '350',
+	maxWidth = "350",
 	onCancel,
 	onContinue,
 }: ExampleDialogProps) {
-	const [dontShowAgain, setDontShowAgain] = React.useState(false)
+	const [dontShowAgain, setDontShowAgain] = React.useState(false);
 
 	return (
 		<>
@@ -233,7 +246,7 @@ export function ExampleDialog({
 					<TldrawUiButton
 						type="normal"
 						onClick={() => setDontShowAgain(!dontShowAgain)}
-						style={{ marginRight: 'auto' }}
+						style={{ marginRight: "auto" }}
 					>
 						<TldrawUiButtonCheck checked={dontShowAgain} />
 						<TldrawUiButtonLabel>Don’t show again</TldrawUiButtonLabel>
@@ -247,17 +260,17 @@ export function ExampleDialog({
 				</TldrawUiButton>
 			</TldrawUiDialogFooter>
 		</>
-	)
+	);
 }
 
 const DebugFlagToggle = track(function DebugFlagToggle({
 	flag,
 	onChange,
 }: {
-	flag: DebugFlag<boolean>
-	onChange?(newValue: boolean): void
+	flag: DebugFlag<boolean>;
+	onChange?(newValue: boolean): void;
 }) {
-	const value = flag.get()
+	const value = flag.get();
 	return (
 		<TldrawUiMenuCheckboxItem
 			id={flag.name}
@@ -267,32 +280,34 @@ const DebugFlagToggle = track(function DebugFlagToggle({
 				.replace(/^[a-z]/, (m) => m.toUpperCase())}
 			checked={value}
 			onSelect={() => {
-				flag.set(!value)
-				onChange?.(!value)
+				flag.set(!value);
+				onChange?.(!value);
 			}}
 		/>
-	)
-})
+	);
+});
 
-let t = 0
+let t = 0;
 
 function createNShapes(editor: Editor, n: number) {
-	const gap = editor.options.adjacentShapeMargin
-	const shapesToCreate: TLShapePartial[] = Array(n)
-	const cols = Math.floor(Math.sqrt(n))
+	const gap = editor.options.adjacentShapeMargin;
+	const shapesToCreate: TLShapePartial[] = Array(n);
+	const cols = Math.floor(Math.sqrt(n));
 
 	for (let i = 0; i < n; i++) {
-		t++
+		t++;
 		shapesToCreate[i] = {
-			id: createShapeId('box' + t),
-			type: 'geo',
+			id: createShapeId("box" + t),
+			type: "geo",
 			x: (i % cols) * (100 + gap),
 			y: Math.floor(i / cols) * (100 + gap),
-		}
+		};
 	}
 
 	editor.run(() => {
 		// allow this to trigger the max shapes alert
-		editor.createShapes(shapesToCreate).setSelectedShapes(shapesToCreate.map((s) => s.id))
-	})
+		editor
+			.createShapes(shapesToCreate)
+			.setSelectedShapes(shapesToCreate.map((s) => s.id));
+	});
 }

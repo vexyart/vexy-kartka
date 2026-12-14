@@ -6,6 +6,6 @@
 // 	editor =new TestEditor()
 // })
 
-describe('When pinching', () => {
-	it.todo('Pinches the camera')
-})
+describe("When pinching", () => {
+	it.todo("Pinches the camera");
+});

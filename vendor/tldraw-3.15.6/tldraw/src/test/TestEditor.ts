@@ -33,16 +33,19 @@ import {
 	isAccelKey,
 	rotateSelectionHandle,
 	tlenv,
-} from '@tldraw/editor'
-import { defaultBindingUtils } from '../lib/defaultBindingUtils'
-import { defaultShapeTools } from '../lib/defaultShapeTools'
-import { defaultShapeUtils } from '../lib/defaultShapeUtils'
-import { registerDefaultSideEffects } from '../lib/defaultSideEffects'
-import { defaultTools } from '../lib/defaultTools'
-import { defaultAddFontsFromNode, tipTapDefaultExtensions } from '../lib/utils/text/richText'
-import { shapesFromJsx } from './test-jsx'
+} from "@tldraw/editor";
+import { defaultBindingUtils } from "../lib/defaultBindingUtils";
+import { defaultShapeTools } from "../lib/defaultShapeTools";
+import { defaultShapeUtils } from "../lib/defaultShapeUtils";
+import { registerDefaultSideEffects } from "../lib/defaultSideEffects";
+import { defaultTools } from "../lib/defaultTools";
+import {
+	defaultAddFontsFromNode,
+	tipTapDefaultExtensions,
+} from "../lib/utils/text/richText";
+import { shapesFromJsx } from "./test-jsx";
 
-jest.useFakeTimers()
+jest.useFakeTimers();
 
 Object.assign(navigator, {
 	clipboard: {
@@ -50,27 +53,27 @@ Object.assign(navigator, {
 			//noop
 		},
 	},
-})
+});
 
 // @ts-expect-error
-window.ClipboardItem = class {}
+window.ClipboardItem = class {};
 
 declare global {
 	// eslint-disable-next-line @typescript-eslint/no-namespace
 	namespace jest {
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		interface Matchers<R> {
-			toCloselyMatchObject(value: any, precision?: number): void
+			toCloselyMatchObject(value: any, precision?: number): void;
 		}
 	}
 }
 
 export class TestEditor extends Editor {
 	constructor(
-		options: Partial<Omit<TLEditorOptions, 'store'>> = {},
-		storeOptions: Partial<TLStoreOptions> = {}
+		options: Partial<Omit<TLEditorOptions, "store">> = {},
+		storeOptions: Partial<TLStoreOptions> = {},
 	) {
-		const elm = document.createElement('div')
+		const elm = document.createElement("div");
 		const bounds = {
 			x: 0,
 			y: 0,
@@ -80,16 +83,26 @@ export class TestEditor extends Editor {
 			height: 720,
 			bottom: 720,
 			right: 1080,
-		}
+		};
 		// make the app full screen for the sake of the insets property
-		jest.spyOn(document.body, 'scrollWidth', 'get').mockImplementation(() => bounds.width)
-		jest.spyOn(document.body, 'scrollHeight', 'get').mockImplementation(() => bounds.height)
+		jest
+			.spyOn(document.body, "scrollWidth", "get")
+			.mockImplementation(() => bounds.width);
+		jest
+			.spyOn(document.body, "scrollHeight", "get")
+			.mockImplementation(() => bounds.height);
 
-		elm.tabIndex = 0
-		elm.getBoundingClientRect = () => bounds as DOMRect
+		elm.tabIndex = 0;
+		elm.getBoundingClientRect = () => bounds as DOMRect;
 
-		const shapeUtilsWithDefaults = [...defaultShapeUtils, ...(options.shapeUtils ?? [])]
-		const bindingUtilsWithDefaults = [...defaultBindingUtils, ...(options.bindingUtils ?? [])]
+		const shapeUtilsWithDefaults = [
+			...defaultShapeUtils,
+			...(options.shapeUtils ?? []),
+		];
+		const bindingUtilsWithDefaults = [
+			...defaultBindingUtils,
+			...(options.bindingUtils ?? []),
+		];
 
 		super({
 			...options,
@@ -102,82 +115,83 @@ export class TestEditor extends Editor {
 				...storeOptions,
 			}),
 			getContainer: () => elm,
-			initialState: 'select',
+			initialState: "select",
 			textOptions: {
 				addFontsFromNode: defaultAddFontsFromNode,
 				tipTapConfig: {
 					extensions: tipTapDefaultExtensions,
 				},
 			},
-		})
-		this.elm = elm
-		this.bounds = bounds
+		});
+		this.elm = elm;
+		this.bounds = bounds;
 
 		// Pretty hacky way to mock the screen bounds
-		document.body.appendChild(this.elm)
+		document.body.appendChild(this.elm);
 
 		this.textMeasure.measureText = (
 			textToMeasure: string,
-			opts: TLMeasureTextOpts
+			opts: TLMeasureTextOpts,
 		): BoxModel & { scrollWidth: number } => {
-			const breaks = textToMeasure.split('\n')
+			const breaks = textToMeasure.split("\n");
 			const longest = breaks.reduce((acc, curr) => {
-				return curr.length > acc.length ? curr : acc
-			}, '')
+				return curr.length > acc.length ? curr : acc;
+			}, "");
 
-			const w = longest.length * (opts.fontSize / 2)
+			const w = longest.length * (opts.fontSize / 2);
 
 			return {
 				x: 0,
 				y: 0,
 				w: opts.maxWidth === null ? w : Math.max(w, opts.maxWidth),
 				h:
-					(opts.maxWidth === null ? breaks.length : Math.ceil(w / opts.maxWidth) + breaks.length) *
-					opts.fontSize,
+					(opts.maxWidth === null
+						? breaks.length
+						: Math.ceil(w / opts.maxWidth) + breaks.length) * opts.fontSize,
 				scrollWidth: opts.measureScrollWidth
 					? opts.maxWidth === null
 						? w
 						: Math.max(w, opts.maxWidth)
 					: 0,
-			}
-		}
+			};
+		};
 
 		this.textMeasure.measureHtml = (
 			html: string,
-			opts: TLMeasureTextOpts
+			opts: TLMeasureTextOpts,
 		): BoxModel & { scrollWidth: number } => {
 			const textToMeasure = html
 				.split('</p><p dir="auto">')
-				.join('\n')
-				.replace(/<[^>]+>/g, '')
-			return this.textMeasure.measureText(textToMeasure, opts)
-		}
+				.join("\n")
+				.replace(/<[^>]+>/g, "");
+			return this.textMeasure.measureText(textToMeasure, opts);
+		};
 
 		this.textMeasure.measureTextSpans = (textToMeasure, opts) => {
 			const box = this.textMeasure.measureText(textToMeasure, {
 				...opts,
 				maxWidth: opts.width,
 				padding: `${opts.padding}px`,
-			})
-			return [{ box, text: textToMeasure }]
-		}
+			});
+			return [{ box, text: textToMeasure }];
+		};
 
 		// Turn off edge scrolling for tests. Tests that require this can turn it back on.
-		this.user.updateUserPreferences({ edgeScrollSpeed: 0 })
+		this.user.updateUserPreferences({ edgeScrollSpeed: 0 });
 
-		this.sideEffects.registerAfterCreateHandler('shape', (record) => {
-			this._lastCreatedShapes.push(record)
-		})
+		this.sideEffects.registerAfterCreateHandler("shape", (record) => {
+			this._lastCreatedShapes.push(record);
+		});
 
 		// Wow! we'd forgotten these for a long time
-		registerDefaultSideEffects(this)
+		registerDefaultSideEffects(this);
 	}
 
 	getHistory() {
-		return this.history
+		return this.history;
 	}
 
-	private _lastCreatedShapes: TLShape[] = []
+	private _lastCreatedShapes: TLShape[] = [];
 
 	/**
 	 * Get the last created shapes.
@@ -185,28 +199,30 @@ export class TestEditor extends Editor {
 	 * @param count - The number of shapes to get.
 	 */
 	getLastCreatedShapes(count = 1) {
-		return this._lastCreatedShapes.slice(-count).map((s) => this.getShape(s)!)
+		return this._lastCreatedShapes.slice(-count).map((s) => this.getShape(s)!);
 	}
 
 	/**
 	 * Get the last created shape.
 	 */
 	getLastCreatedShape<T extends TLShape>() {
-		const lastShape = this._lastCreatedShapes[this._lastCreatedShapes.length - 1] as T
-		return this.getShape<T>(lastShape)!
+		const lastShape = this._lastCreatedShapes[
+			this._lastCreatedShapes.length - 1
+		] as T;
+		return this.getShape<T>(lastShape)!;
 	}
 
-	elm: HTMLElement
+	elm: HTMLElement;
 	readonly bounds: {
-		x: number
-		y: number
-		top: number
-		left: number
-		width: number
-		height: number
-		bottom: number
-		right: number
-	}
+		x: number;
+		y: number;
+		top: number;
+		left: number;
+		width: number;
+		height: number;
+		bottom: number;
+		right: number;
+	};
 
 	/**
 	 * The center of the viewport in the current page space.
@@ -214,57 +230,57 @@ export class TestEditor extends Editor {
 	 * @public
 	 */
 	@computed getViewportPageCenter() {
-		return this.getViewportPageBounds().center
+		return this.getViewportPageBounds().center;
 	}
 
 	setScreenBounds(bounds: BoxModel, center = false) {
-		this.bounds.x = bounds.x
-		this.bounds.y = bounds.y
-		this.bounds.top = bounds.y
-		this.bounds.left = bounds.x
-		this.bounds.width = bounds.w
-		this.bounds.height = bounds.h
-		this.bounds.right = bounds.x + bounds.w
-		this.bounds.bottom = bounds.y + bounds.h
+		this.bounds.x = bounds.x;
+		this.bounds.y = bounds.y;
+		this.bounds.top = bounds.y;
+		this.bounds.left = bounds.x;
+		this.bounds.width = bounds.w;
+		this.bounds.height = bounds.h;
+		this.bounds.right = bounds.x + bounds.w;
+		this.bounds.bottom = bounds.y + bounds.h;
 
-		this.updateViewportScreenBounds(Box.From(bounds), center)
-		return this
+		this.updateViewportScreenBounds(Box.From(bounds), center);
+		return this;
 	}
 
-	clipboard = null as TLContent | null
+	clipboard = null as TLContent | null;
 
 	copy(ids = this.getSelectedShapeIds()) {
 		if (ids.length > 0) {
-			const content = this.getContentFromCurrentPage(ids)
+			const content = this.getContentFromCurrentPage(ids);
 			if (content) {
-				this.clipboard = content
+				this.clipboard = content;
 			}
 		}
-		return this
+		return this;
 	}
 
 	cut(ids = this.getSelectedShapeIds()) {
 		if (ids.length > 0) {
-			const content = this.getContentFromCurrentPage(ids)
+			const content = this.getContentFromCurrentPage(ids);
 			if (content) {
-				this.clipboard = content
+				this.clipboard = content;
 			}
-			this.deleteShapes(ids)
+			this.deleteShapes(ids);
 		}
-		return this
+		return this;
 	}
 
 	paste(point?: VecLike) {
 		if (this.clipboard !== null) {
-			const p = this.inputs.shiftKey ? this.inputs.currentPagePoint : point
+			const p = this.inputs.shiftKey ? this.inputs.currentPagePoint : point;
 
-			this.markHistoryStoppingPoint('pasting')
+			this.markHistoryStoppingPoint("pasting");
 			this.putContentOntoCurrentPage(this.clipboard, {
 				point: p,
 				select: true,
-			})
+			});
 		}
-		return this
+		return this;
 	}
 
 	/**
@@ -273,92 +289,98 @@ export class TestEditor extends Editor {
 	 * _transformPointerDownSpy.mockRestore())
 	 */
 	_transformPointerDownSpy = jest
-		.spyOn(this._clickManager, 'handlePointerEvent')
+		.spyOn(this._clickManager, "handlePointerEvent")
 		.mockImplementation((info) => {
-			return info
-		})
+			return info;
+		});
 	_transformPointerUpSpy = jest
-		.spyOn(this._clickManager, 'handlePointerEvent')
+		.spyOn(this._clickManager, "handlePointerEvent")
 		.mockImplementation((info) => {
-			return info
-		})
+			return info;
+		});
 
 	testShapeID(id: string) {
-		return createShapeId(id)
+		return createShapeId(id);
 	}
 	testPageID(id: string) {
-		return PageRecordType.createId(id)
+		return PageRecordType.createId(id);
 	}
 
 	expectToBeIn(path: string) {
-		expect(this.getPath()).toBe(path)
-		return this
+		expect(this.getPath()).toBe(path);
+		return this;
 	}
 
 	expectCameraToBe(x: number, y: number, z: number) {
-		const camera = this.getCamera()
+		const camera = this.getCamera();
 
 		expect({
 			x: +camera.x.toFixed(2),
 			y: +camera.y.toFixed(2),
 			z: +camera.z.toFixed(2),
-		}).toCloselyMatchObject({ x, y, z })
+		}).toCloselyMatchObject({ x, y, z });
 
-		return this
+		return this;
 	}
 
 	expectShapeToMatch<T extends TLShape = TLShape>(
-		...model: RequiredKeys<Partial<TLShapePartial<T>>, 'id'>[]
+		...model: RequiredKeys<Partial<TLShapePartial<T>>, "id">[]
 	) {
 		model.forEach((model) => {
-			const shape = this.getShape(model.id!)!
-			const next = { ...shape, ...model }
-			expect(shape).toCloselyMatchObject(next)
-		})
-		return this
+			const shape = this.getShape(model.id!)!;
+			const next = { ...shape, ...model };
+			expect(shape).toCloselyMatchObject(next);
+		});
+		return this;
 	}
 
-	expectPageBoundsToBe<T extends TLShape = TLShape>(id: IdOf<T>, bounds: Partial<BoxModel>) {
-		const observedBounds = this.getShapePageBounds(id)!
-		expect(observedBounds).toCloselyMatchObject(bounds)
-		return this
+	expectPageBoundsToBe<T extends TLShape = TLShape>(
+		id: IdOf<T>,
+		bounds: Partial<BoxModel>,
+	) {
+		const observedBounds = this.getShapePageBounds(id)!;
+		expect(observedBounds).toCloselyMatchObject(bounds);
+		return this;
 	}
 
-	expectScreenBoundsToBe<T extends TLShape = TLShape>(id: IdOf<T>, bounds: Partial<BoxModel>) {
-		const pageBounds = this.getShapePageBounds(id)!
-		const screenPoint = this.pageToScreen(pageBounds.point)
-		const observedBounds = pageBounds.clone()
-		observedBounds.x = screenPoint.x
-		observedBounds.y = screenPoint.y
-		expect(observedBounds).toCloselyMatchObject(bounds)
-		return this
+	expectScreenBoundsToBe<T extends TLShape = TLShape>(
+		id: IdOf<T>,
+		bounds: Partial<BoxModel>,
+	) {
+		const pageBounds = this.getShapePageBounds(id)!;
+		const screenPoint = this.pageToScreen(pageBounds.point);
+		const observedBounds = pageBounds.clone();
+		observedBounds.x = screenPoint.x;
+		observedBounds.y = screenPoint.y;
+		expect(observedBounds).toCloselyMatchObject(bounds);
+		return this;
 	}
 
 	/* --------------------- Inputs --------------------- */
 
 	protected getInfo<T extends TLEventInfo>(info: string | T): T {
-		return typeof info === 'string'
+		return typeof info === "string"
 			? ({
-					target: 'shape',
+					target: "shape",
 					shape: this.getShape(info as any),
 				} as T)
-			: info
+			: info;
 	}
 
 	protected getPointerEventInfo(
 		x = this.inputs.currentScreenPoint.x,
 		y = this.inputs.currentScreenPoint.y,
 		options?: Partial<TLPointerEventInfo> | TLShapeId,
-		modifiers?: EventModifiers
+		modifiers?: EventModifiers,
 	) {
-		if (typeof options === 'string') {
-			options = { target: 'shape', shape: this.getShape(options) }
+		if (typeof options === "string") {
+			options = { target: "shape", shape: this.getShape(options) };
 		} else if (options === undefined) {
-			options = { target: 'canvas' }
+			options = { target: "canvas" };
 		}
 		return {
-			name: 'pointer_down',
-			type: 'pointer',
+			name: "pointer_down",
+			type: "pointer",
 			pointerId: 1,
 			shiftKey: this.inputs.shiftKey,
 			ctrlKey: this.inputs.ctrlKey,
@@ -370,43 +392,45 @@ export class TestEditor extends Editor {
 			isPen: false,
 			...options,
 			...modifiers,
-		} as TLPointerEventInfo
+		} as TLPointerEventInfo;
 	}
 
 	protected getKeyboardEventInfo(
 		key: string,
-		name: TLKeyboardEventInfo['name'],
-		options = {} as Partial<Exclude<TLKeyboardEventInfo, 'point'>>
+		name: TLKeyboardEventInfo["name"],
+		options = {} as Partial<Exclude<TLKeyboardEventInfo, "point">>,
 	): TLKeyboardEventInfo {
 		return {
-			shiftKey: key === 'Shift',
-			ctrlKey: key === 'Control' || key === 'Meta',
-			altKey: key === 'Alt',
-			metaKey: key === 'Meta',
-			accelKey: tlenv.isDarwin ? key === 'Meta' : key === 'Control' || key === 'Meta',
+			shiftKey: key === "Shift",
+			ctrlKey: key === "Control" || key === "Meta",
+			altKey: key === "Alt",
+			metaKey: key === "Meta",
+			accelKey: tlenv.isDarwin
+				? key === "Meta"
+				: key === "Control" || key === "Meta",
 			...options,
 			name,
 			code:
-				key === 'Shift'
-					? 'ShiftLeft'
-					: key === 'Alt'
-						? 'AltLeft'
-						: key === 'Control'
-							? 'CtrlLeft'
-							: key === 'Meta'
-								? 'MetaLeft'
-								: key === ' '
-									? 'Space'
-									: key === 'Enter' ||
-										  key === 'ArrowRight' ||
-										  key === 'ArrowLeft' ||
-										  key === 'ArrowUp' ||
-										  key === 'ArrowDown'
+				key === "Shift"
+					? "ShiftLeft"
+					: key === "Alt"
+						? "AltLeft"
+						: key === "Control"
+							? "CtrlLeft"
+							: key === "Meta"
+								? "MetaLeft"
+								: key === " "
+									? "Space"
+									: key === "Enter" ||
+											key === "ArrowRight" ||
+											key === "ArrowLeft" ||
+											key === "ArrowUp" ||
+											key === "ArrowDown"
 										? key
-										: 'Key' + key[0].toUpperCase() + key.slice(1),
-			type: 'keyboard',
+										: "Key" + key[0].toUpperCase() + key.slice(1),
+			type: "keyboard",
 			key,
-		}
+		};
 	}
 
 	/* ------------------ Input Events ------------------ */
@@ -417,137 +441,160 @@ export class TestEditor extends Editor {
 	*/
 	forceTick(count = 1) {
 		for (let i = 0; i < count; i++) {
-			this.emit('tick', 16)
+			this.emit("tick", 16);
 		}
-		return this
+		return this;
 	}
 
 	pointerMove(
 		x = this.inputs.currentScreenPoint.x,
 		y = this.inputs.currentScreenPoint.y,
 		options?: PointerEventInit,
-		modifiers?: EventModifiers
+		modifiers?: EventModifiers,
 	) {
 		this.dispatch({
 			...this.getPointerEventInfo(x, y, options, modifiers),
-			name: 'pointer_move',
-		}).forceTick()
-		return this
+			name: "pointer_move",
+		}).forceTick();
+		return this;
 	}
 
 	pointerDown(
 		x = this.inputs.currentScreenPoint.x,
 		y = this.inputs.currentScreenPoint.y,
 		options?: PointerEventInit,
-		modifiers?: EventModifiers
+		modifiers?: EventModifiers,
 	) {
 		this.dispatch({
 			...this.getPointerEventInfo(x, y, options, modifiers),
-			name: 'pointer_down',
-		}).forceTick()
-		return this
+			name: "pointer_down",
+		}).forceTick();
+		return this;
 	}
 
 	pointerUp(
 		x = this.inputs.currentScreenPoint.x,
 		y = this.inputs.currentScreenPoint.y,
 		options?: PointerEventInit,
-		modifiers?: EventModifiers
+		modifiers?: EventModifiers,
 	) {
 		this.dispatch({
 			...this.getPointerEventInfo(x, y, options, modifiers),
-			name: 'pointer_up',
-		}).forceTick()
-		return this
+			name: "pointer_up",
+		}).forceTick();
+		return this;
 	}
 
 	click(
 		x = this.inputs.currentScreenPoint.x,
 		y = this.inputs.currentScreenPoint.y,
 		options?: PointerEventInit,
-		modifiers?: EventModifiers
+		modifiers?: EventModifiers,
 	) {
-		this.pointerDown(x, y, options, modifiers)
-		this.pointerUp(x, y, options, modifiers)
-		return this
+		this.pointerDown(x, y, options, modifiers);
+		this.pointerUp(x, y, options, modifiers);
+		return this;
 	}
 
 	rightClick(
 		x = this.inputs.currentScreenPoint.x,
 		y = this.inputs.currentScreenPoint.y,
 		options?: PointerEventInit,
-		modifiers?: EventModifiers
+		modifiers?: EventModifiers,
 	) {
 		this.dispatch({
 			...this.getPointerEventInfo(x, y, options, modifiers),
-			name: 'pointer_down',
+			name: "pointer_down",
 			button: 2,
-		}).forceTick()
+		}).forceTick();
 		this.dispatch({
 			...this.getPointerEventInfo(x, y, options, modifiers),
-			name: 'pointer_up',
+			name: "pointer_up",
 			button: 2,
-		}).forceTick()
-		return this
+		}).forceTick();
+		return this;
 	}
 
 	doubleClick(
 		x = this.inputs.currentScreenPoint.x,
 		y = this.inputs.currentScreenPoint.y,
 		options?: PointerEventInit,
-		modifiers?: EventModifiers
+		modifiers?: EventModifiers,
 	) {
-		this.pointerDown(x, y, options, modifiers)
-		this.pointerUp(x, y, options, modifiers)
+		this.pointerDown(x, y, options, modifiers);
+		this.pointerUp(x, y, options, modifiers);
 		this.dispatch({
 			...this.getPointerEventInfo(x, y, options, modifiers),
-			type: 'click',
-			name: 'double_click',
-			phase: 'down',
-		})
+			type: "click",
+			name: "double_click",
+			phase: "down",
+		});
 		this.dispatch({
 			...this.getPointerEventInfo(x, y, options, modifiers),
-			type: 'click',
-			name: 'double_click',
-			phase: 'up',
-		}).forceTick()
-		return this
+			type: "click",
+			name: "double_click",
+			phase: "up",
+		}).forceTick();
+		return this;
 	}
 
-	keyPress(key: string, options = {} as Partial<Exclude<TLKeyboardEventInfo, 'key'>>) {
-		this.keyDown(key, options)
-		this.keyUp(key, options)
-		return this
+	keyPress(
+		key: string,
+		options = {} as Partial<Exclude<TLKeyboardEventInfo, "key">>,
+	) {
+		this.keyDown(key, options);
+		this.keyUp(key, options);
+		return this;
 	}
 
-	keyDown(key: string, options = {} as Partial<Exclude<TLKeyboardEventInfo, 'key'>>) {
-		this.dispatch({ ...this.getKeyboardEventInfo(key, 'key_down', options) }).forceTick()
-		return this
-	}
-
-	keyRepeat(key: string, options = {} as Partial<Exclude<TLKeyboardEventInfo, 'key'>>) {
-		this.dispatch({ ...this.getKeyboardEventInfo(key, 'key_repeat', options) }).forceTick()
-		return this
-	}
-
-	keyUp(key: string, options = {} as Partial<Omit<TLKeyboardEventInfo, 'key'>>) {
+	keyDown(
+		key: string,
+		options = {} as Partial<Exclude<TLKeyboardEventInfo, "key">>,
+	) {
 		this.dispatch({
-			...this.getKeyboardEventInfo(key, 'key_up', {
-				shiftKey: this.inputs.shiftKey && key !== 'Shift',
-				ctrlKey: this.inputs.ctrlKey && !(key === 'Control' || key === 'Meta'),
-				altKey: this.inputs.altKey && key !== 'Alt',
-				metaKey: this.inputs.metaKey && key !== 'Meta',
+			...this.getKeyboardEventInfo(key, "key_down", options),
+		}).forceTick();
+		return this;
+	}
+
+	keyRepeat(
+		key: string,
+		options = {} as Partial<Exclude<TLKeyboardEventInfo, "key">>,
+	) {
+		this.dispatch({
+			...this.getKeyboardEventInfo(key, "key_repeat", options),
+		}).forceTick();
+		return this;
+	}
+
+	keyUp(
+		key: string,
+		options = {} as Partial<Omit<TLKeyboardEventInfo, "key">>,
+	) {
+		this.dispatch({
+			...this.getKeyboardEventInfo(key, "key_up", {
+				shiftKey: this.inputs.shiftKey && key !== "Shift",
+				ctrlKey: this.inputs.ctrlKey && !(key === "Control" || key === "Meta"),
+				altKey: this.inputs.altKey && key !== "Alt",
+				metaKey: this.inputs.metaKey && key !== "Meta",
 				...options,
 			}),
-		}).forceTick()
-		return this
+		}).forceTick();
+		return this;
 	}
 
-	wheel(dx: number, dy: number, options = {} as Partial<Omit<TLWheelEventInfo, 'delta'>>) {
+	wheel(
+		dx: number,
+		dy: number,
+		options = {} as Partial<Omit<TLWheelEventInfo, "delta">>,
+	) {
 		this.dispatch({
-			type: 'wheel',
-			name: 'wheel',
-			point: new Vec(this.inputs.currentScreenPoint.x, this.inputs.currentScreenPoint.y),
+			type: "wheel",
+			name: "wheel",
+			point: new Vec(
+				this.inputs.currentScreenPoint.x,
+				this.inputs.currentScreenPoint.y,
+			),
 			shiftKey: this.inputs.shiftKey,
 			ctrlKey: this.inputs.ctrlKey,
 			altKey: this.inputs.altKey,
@@ -555,18 +602,25 @@ export class TestEditor extends Editor {
 			accelKey: isAccelKey(this.inputs),
 			...options,
 			delta: { x: dx, y: dy },
-		}).forceTick(2)
-		return this
+		}).forceTick(2);
+		return this;
 	}
 
 	pan(offset: VecLike): this {
-		const { isLocked, panSpeed } = this.getCameraOptions()
-		if (isLocked) return this
-		const { x: cx, y: cy, z: cz } = this.getCamera()
-		this.setCamera(new Vec(cx + (offset.x * panSpeed) / cz, cy + (offset.y * panSpeed) / cz, cz), {
-			immediate: true,
-		})
-		return this
+		const { isLocked, panSpeed } = this.getCameraOptions();
+		if (isLocked) return this;
+		const { x: cx, y: cy, z: cz } = this.getCamera();
+		this.setCamera(
+			new Vec(
+				cx + (offset.x * panSpeed) / cz,
+				cy + (offset.y * panSpeed) / cz,
+				cz,
+			),
+			{
+				immediate: true,
+			},
+		);
+		return this;
 	}
 
 	pinchStart(
@@ -576,11 +630,13 @@ export class TestEditor extends Editor {
 		dx: number,
 		dy: number,
 		dz: number,
-		options = {} as Partial<Omit<TLPinchEventInfo, 'point' | 'delta' | 'offset'>>
+		options = {} as Partial<
+			Omit<TLPinchEventInfo, "point" | "delta" | "offset">
+		>,
 	) {
 		this.dispatch({
-			type: 'pinch',
-			name: 'pinch_start',
+			type: "pinch",
+			name: "pinch_start",
 			shiftKey: this.inputs.shiftKey,
 			ctrlKey: this.inputs.ctrlKey,
 			altKey: this.inputs.altKey,
@@ -589,8 +645,8 @@ export class TestEditor extends Editor {
 			...options,
 			point: { x, y, z },
 			delta: { x: dx, y: dy, z: dz },
-		}).forceTick()
-		return this
+		}).forceTick();
+		return this;
 	}
 
 	pinchTo(
@@ -600,11 +656,13 @@ export class TestEditor extends Editor {
 		dx: number,
 		dy: number,
 		dz: number,
-		options = {} as Partial<Omit<TLPinchEventInfo, 'point' | 'delta' | 'offset'>>
+		options = {} as Partial<
+			Omit<TLPinchEventInfo, "point" | "delta" | "offset">
+		>,
 	) {
 		this.dispatch({
-			type: 'pinch',
-			name: 'pinch_start',
+			type: "pinch",
+			name: "pinch_start",
 			shiftKey: this.inputs.shiftKey,
 			ctrlKey: this.inputs.ctrlKey,
 			altKey: this.inputs.altKey,
@@ -613,8 +671,8 @@ export class TestEditor extends Editor {
 			...options,
 			point: { x, y, z },
 			delta: { x: dx, y: dy, z: dz },
-		})
-		return this
+		});
+		return this;
 	}
 
 	pinchEnd(
@@ -624,11 +682,13 @@ export class TestEditor extends Editor {
 		dx: number,
 		dy: number,
 		dz: number,
-		options = {} as Partial<Omit<TLPinchEventInfo, 'point' | 'delta' | 'offset'>>
+		options = {} as Partial<
+			Omit<TLPinchEventInfo, "point" | "delta" | "offset">
+		>,
 	) {
 		this.dispatch({
-			type: 'pinch',
-			name: 'pinch_end',
+			type: "pinch",
+			name: "pinch_end",
 			shiftKey: this.inputs.shiftKey,
 			ctrlKey: this.inputs.ctrlKey,
 			altKey: this.inputs.altKey,
@@ -637,35 +697,45 @@ export class TestEditor extends Editor {
 			...options,
 			point: { x, y, z },
 			delta: { x: dx, y: dy, z: dz },
-		}).forceTick()
-		return this
+		}).forceTick();
+		return this;
 	}
 	/* ------ Interaction Helpers ------ */
 
 	rotateSelection(
 		angleRadians: number,
 		{
-			handle = 'top_left_rotate',
+			handle = "top_left_rotate",
 			shiftKey = false,
-		}: { handle?: RotateCorner; shiftKey?: boolean } = {}
+		}: { handle?: RotateCorner; shiftKey?: boolean } = {},
 	) {
 		if (this.getSelectedShapeIds().length === 0) {
-			throw new Error('No selection')
+			throw new Error("No selection");
 		}
 
-		this.setCurrentTool('select')
+		this.setCurrentTool("select");
 
 		const handlePoint = this.getSelectionRotatedPageBounds()!
 			.getHandlePoint(ROTATE_CORNER_TO_SELECTION_CORNER[handle])
 			.clone()
-			.rotWith(this.getSelectionRotatedPageBounds()!.point, this.getSelectionRotation())
+			.rotWith(
+				this.getSelectionRotatedPageBounds()!.point,
+				this.getSelectionRotation(),
+			);
 
-		const targetHandlePoint = Vec.RotWith(handlePoint, this.getSelectionPageCenter()!, angleRadians)
+		const targetHandlePoint = Vec.RotWith(
+			handlePoint,
+			this.getSelectionPageCenter()!,
+			angleRadians,
+		);
 
-		this.pointerDown(handlePoint.x, handlePoint.y, { target: 'selection', handle })
-		this.pointerMove(targetHandlePoint.x, targetHandlePoint.y, { shiftKey })
-		this.pointerUp()
-		return this
+		this.pointerDown(handlePoint.x, handlePoint.y, {
+			target: "selection",
+			handle,
+		});
+		this.pointerMove(targetHandlePoint.x, targetHandlePoint.y, { shiftKey });
+		this.pointerUp();
+		return this;
 	}
 
 	/**
@@ -675,73 +745,93 @@ export class TestEditor extends Editor {
 	 * @public
 	 */
 	getSelectionPageCenter() {
-		const selectionRotation = this.getSelectionRotation()
-		const selectionBounds = this.getSelectionRotatedPageBounds()
-		if (!selectionBounds) return null
-		return Vec.RotWith(selectionBounds.center, selectionBounds.point, selectionRotation)
+		const selectionRotation = this.getSelectionRotation();
+		const selectionBounds = this.getSelectionRotatedPageBounds();
+		if (!selectionBounds) return null;
+		return Vec.RotWith(
+			selectionBounds.center,
+			selectionBounds.point,
+			selectionRotation,
+		);
 	}
 
-	translateSelection(dx: number, dy: number, options?: Partial<TLPointerEventInfo>) {
+	translateSelection(
+		dx: number,
+		dy: number,
+		options?: Partial<TLPointerEventInfo>,
+	) {
 		if (this.getSelectedShapeIds().length === 0) {
-			throw new Error('No selection')
+			throw new Error("No selection");
 		}
-		this.setCurrentTool('select')
+		this.setCurrentTool("select");
 
-		const center = this.getSelectionPageCenter()!
+		const center = this.getSelectionPageCenter()!;
 
-		this.pointerDown(center.x, center.y, this.getSelectedShapeIds()[0])
-		const numSteps = 10
+		this.pointerDown(center.x, center.y, this.getSelectedShapeIds()[0]);
+		const numSteps = 10;
 		for (let i = 1; i < numSteps; i++) {
-			this.pointerMove(center.x + (i * dx) / numSteps, center.y + (i * dy) / numSteps, options)
+			this.pointerMove(
+				center.x + (i * dx) / numSteps,
+				center.y + (i * dy) / numSteps,
+				options,
+			);
 		}
-		this.pointerUp(center.x + dx, center.y + dy, options)
-		return this
+		this.pointerUp(center.x + dx, center.y + dy, options);
+		return this;
 	}
 
 	resizeSelection(
 		{ scaleX = 1, scaleY = 1 },
 		handle: SelectionHandle,
-		options?: Partial<TLPointerEventInfo>
+		options?: Partial<TLPointerEventInfo>,
 	) {
 		if (this.getSelectedShapeIds().length === 0) {
-			throw new Error('No selection')
+			throw new Error("No selection");
 		}
-		this.setCurrentTool('select')
-		const bounds = this.getSelectionRotatedPageBounds()!
-		const preRotationHandlePoint = bounds.getHandlePoint(handle)
+		this.setCurrentTool("select");
+		const bounds = this.getSelectionRotatedPageBounds()!;
+		const preRotationHandlePoint = bounds.getHandlePoint(handle);
 
 		const preRotationScaleOriginPoint = options?.altKey
 			? bounds.center
-			: bounds.getHandlePoint(rotateSelectionHandle(handle, Math.PI))
+			: bounds.getHandlePoint(rotateSelectionHandle(handle, Math.PI));
 
 		const preRotationTargetHandlePoint = Vec.Add(
-			Vec.Sub(preRotationHandlePoint, preRotationScaleOriginPoint).mulV({ x: scaleX, y: scaleY }),
-			preRotationScaleOriginPoint
-		)
+			Vec.Sub(preRotationHandlePoint, preRotationScaleOriginPoint).mulV({
+				x: scaleX,
+				y: scaleY,
+			}),
+			preRotationScaleOriginPoint,
+		);
 
 		const handlePoint = Vec.RotWith(
 			preRotationHandlePoint,
 			bounds.point,
-			this.getSelectionRotation()
-		)
+			this.getSelectionRotation(),
+		);
 		const targetHandlePoint = Vec.RotWith(
 			preRotationTargetHandlePoint,
 			bounds.point,
-			this.getSelectionRotation()
-		)
+			this.getSelectionRotation(),
+		);
 
-		this.pointerDown(handlePoint.x, handlePoint.y, { target: 'selection', handle }, options)
-		this.pointerMove(targetHandlePoint.x, targetHandlePoint.y, options)
-		this.pointerUp(targetHandlePoint.x, targetHandlePoint.y, options)
-		return this
+		this.pointerDown(
+			handlePoint.x,
+			handlePoint.y,
+			{ target: "selection", handle },
+			options,
+		);
+		this.pointerMove(targetHandlePoint.x, targetHandlePoint.y, options);
+		this.pointerUp(targetHandlePoint.x, targetHandlePoint.y, options);
+		return this;
 	}
 
 	createShapesFromJsx(shapesJsx: React.JSX.Element | React.JSX.Element[]) {
-		const { shapes, assets, ids, bindings } = shapesFromJsx(shapesJsx)
-		this.createAssets(assets)
-		this.createShapes(shapes)
-		this.createBindings(bindings)
-		return ids
+		const { shapes, assets, ids, bindings } = shapesFromJsx(shapesJsx);
+		this.createAssets(assets);
+		this.createShapes(shapes);
+		this.createBindings(bindings);
+		return ids;
 	}
 
 	/**
@@ -757,10 +847,10 @@ export class TestEditor extends Editor {
 	 * @public
 	 */
 	getPageCenter(shape: TLShape) {
-		const pageTransform = this.getShapePageTransform(shape.id)
-		if (!pageTransform) return null
-		const center = this.getShapeGeometry(shape).bounds.center
-		return Mat.applyToPoint(pageTransform, center)
+		const pageTransform = this.getShapePageTransform(shape.id);
+		if (!pageTransform) return null;
+		const center = this.getShapeGeometry(shape).bounds.center;
+		return Mat.applyToPoint(pageTransform, center);
 	}
 
 	/**
@@ -774,76 +864,80 @@ export class TestEditor extends Editor {
 	 * @param id - The id of the shape to get the page rotation for.
 	 */
 	getPageRotationById(id: TLShapeId): number {
-		const pageTransform = this.getShapePageTransform(id)
+		const pageTransform = this.getShapePageTransform(id);
 		if (pageTransform) {
-			return Mat.Decompose(pageTransform).rotation
+			return Mat.Decompose(pageTransform).rotation;
 		}
-		return 0
+		return 0;
 	}
 
 	getPageRotation(shape: TLShape) {
-		return this.getPageRotationById(shape.id)
+		return this.getPageRotationById(shape.id);
 	}
 
 	getArrowsBoundTo(shapeId: TLShapeId) {
 		const ids = new Set(
-			this.getBindingsToShape<TLArrowBinding>(shapeId, 'arrow').map((b) => b.fromId)
-		)
-		return compact(Array.from(ids, (id) => this.getShape<TLArrowShape>(id)))
+			this.getBindingsToShape<TLArrowBinding>(shapeId, "arrow").map(
+				(b) => b.fromId,
+			),
+		);
+		return compact(Array.from(ids, (id) => this.getShape<TLArrowShape>(id)));
 	}
 }
 
 export const defaultShapesIds = {
-	box1: createShapeId('box1'),
-	box2: createShapeId('box2'),
-	ellipse1: createShapeId('ellipse1'),
-}
+	box1: createShapeId("box1"),
+	box2: createShapeId("box2"),
+	ellipse1: createShapeId("ellipse1"),
+};
 
 export const createDefaultShapes = (): TLShapePartial[] => [
 	{
 		id: defaultShapesIds.box1,
-		type: 'geo',
+		type: "geo",
 		x: 100,
 		y: 100,
 		props: {
 			w: 100,
 			h: 100,
-			geo: 'rectangle',
+			geo: "rectangle",
 		},
 	},
 	{
 		id: defaultShapesIds.box2,
-		type: 'geo',
+		type: "geo",
 		x: 200,
 		y: 200,
 		rotation: HALF_PI / 2,
 		props: {
 			w: 100,
 			h: 100,
-			color: 'black',
-			fill: 'none',
-			dash: 'draw',
-			size: 'm',
-			geo: 'rectangle',
+			color: "black",
+			fill: "none",
+			dash: "draw",
+			size: "m",
+			geo: "rectangle",
 		},
 	},
 	{
 		id: defaultShapesIds.ellipse1,
-		type: 'geo',
+		type: "geo",
 		parentId: defaultShapesIds.box2,
 		x: 200,
 		y: 200,
 		props: {
 			w: 50,
 			h: 50,
-			color: 'black',
-			fill: 'none',
-			dash: 'draw',
-			size: 'm',
-			geo: 'ellipse',
+			color: "black",
+			fill: "none",
+			dash: "draw",
+			size: "m",
+			geo: "ellipse",
 		},
 	},
-]
+];
 
-type PointerEventInit = Partial<TLPointerEventInfo> | TLShapeId
-type EventModifiers = Partial<Pick<TLPointerEventInfo, 'shiftKey' | 'ctrlKey' | 'altKey'>>
+type PointerEventInit = Partial<TLPointerEventInfo> | TLShapeId;
+type EventModifiers = Partial<
+	Pick<TLPointerEventInfo, "shiftKey" | "ctrlKey" | "altKey">
+>;

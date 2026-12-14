@@ -1,72 +1,80 @@
-import { PageRecordType, createShapeId } from '@tldraw/tlschema'
-import { Box } from '../primitives/Box'
-import { TLDeepLink, createDeepLinkString, parseDeepLinkString } from './deepLinks'
+import { PageRecordType, createShapeId } from "@tldraw/tlschema";
+import { Box } from "../primitives/Box";
+import {
+	TLDeepLink,
+	createDeepLinkString,
+	parseDeepLinkString,
+} from "./deepLinks";
 
 const testCases: Array<{
-	deepLink: TLDeepLink
-	expected: string
-	name: string
+	deepLink: TLDeepLink;
+	expected: string;
+	name: string;
 }> = [
 	{
-		name: 'no shapes',
+		name: "no shapes",
 		deepLink: {
-			type: 'shapes',
+			type: "shapes",
 			shapeIds: [],
 		},
-		expected: 's',
+		expected: "s",
 	},
 	{
-		name: 'one shape',
+		name: "one shape",
 		deepLink: {
-			type: 'shapes',
-			shapeIds: [createShapeId('abc')],
+			type: "shapes",
+			shapeIds: [createShapeId("abc")],
 		},
-		expected: 'sabc',
+		expected: "sabc",
 	},
 	{
-		name: 'two shapes',
+		name: "two shapes",
 		deepLink: {
-			type: 'shapes',
-			shapeIds: [createShapeId('abc'), createShapeId('def')],
+			type: "shapes",
+			shapeIds: [createShapeId("abc"), createShapeId("def")],
 		},
-		expected: 'sabc.def',
+		expected: "sabc.def",
 	},
 	{
-		name: 'three shapes',
+		name: "three shapes",
 		deepLink: {
-			type: 'shapes',
-			shapeIds: [createShapeId('abc'), createShapeId('def'), createShapeId('ghi')],
+			type: "shapes",
+			shapeIds: [
+				createShapeId("abc"),
+				createShapeId("def"),
+				createShapeId("ghi"),
+			],
 		},
-		expected: 'sabc.def.ghi',
+		expected: "sabc.def.ghi",
 	},
 	{
-		name: 'page',
+		name: "page",
 		deepLink: {
-			type: 'page',
-			pageId: PageRecordType.createId('abc'),
+			type: "page",
+			pageId: PageRecordType.createId("abc"),
 		},
-		expected: 'pabc',
+		expected: "pabc",
 	},
 	{
-		name: 'viewport alone',
+		name: "viewport alone",
 		deepLink: {
-			type: 'viewport',
+			type: "viewport",
 			bounds: new Box(-1, 2, 3, 4),
 		},
-		expected: 'v-1.2.3.4',
+		expected: "v-1.2.3.4",
 	},
 	{
-		name: 'viewport with page',
+		name: "viewport with page",
 		deepLink: {
-			type: 'viewport',
+			type: "viewport",
 			bounds: new Box(1, -2, 3, 4),
-			pageId: PageRecordType.createId('abc'),
+			pageId: PageRecordType.createId("abc"),
 		},
-		expected: 'v1.-2.3.4.abc',
+		expected: "v1.-2.3.4.abc",
 	},
-]
+];
 
-test.each(testCases)('works with $name', ({ deepLink, expected }) => {
-	expect(createDeepLinkString(deepLink)).toBe(expected)
-	expect(parseDeepLinkString(expected)).toEqual(deepLink)
-})
+test.each(testCases)("works with $name", ({ deepLink, expected }) => {
+	expect(createDeepLinkString(deepLink)).toBe(expected);
+	expect(parseDeepLinkString(expected)).toEqual(deepLink);
+});

@@ -1,5 +1,9 @@
-import { ZoomTo100MenuItem, ZoomToFitMenuItem, ZoomToSelectionMenuItem } from '../menu-items'
-import { TldrawUiMenuActionItem } from '../primitives/menus/TldrawUiMenuActionItem'
+import {
+	ZoomTo100MenuItem,
+	ZoomToFitMenuItem,
+	ZoomToSelectionMenuItem,
+} from "../menu-items";
+import { TldrawUiMenuActionItem } from "../primitives/menus/TldrawUiMenuActionItem";
 
 /** @public @react */
 export function DefaultZoomMenuContent() {
@@ -11,5 +15,5 @@ export function DefaultZoomMenuContent() {
 			<ZoomToFitMenuItem />
 			<ZoomToSelectionMenuItem />
 		</>
-	)
+	);
 }

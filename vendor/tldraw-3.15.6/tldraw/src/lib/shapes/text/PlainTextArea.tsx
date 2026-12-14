@@ -1,13 +1,16 @@
-import { preventDefault, stopEventPropagation } from '@tldraw/editor'
-import React from 'react'
-import { TextAreaProps } from './RichTextArea'
+import { preventDefault, stopEventPropagation } from "@tldraw/editor";
+import React from "react";
+import { TextAreaProps } from "./RichTextArea";
 
 /**
  * A plain text area that can be used for basic editing text.
  *
  * @public @react
  */
-export const PlainTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+export const PlainTextArea = React.forwardRef<
+	HTMLTextAreaElement,
+	TextAreaProps
+>(function TextArea(
 	{
 		isEditing,
 		text,
@@ -19,11 +22,11 @@ export const PlainTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps
 		handleInputPointerDown,
 		handleDoubleClick,
 	},
-	ref
+	ref,
 ) {
 	const onChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-		handleChange({ plaintext: e.target.value })
-	}
+		handleChange({ plaintext: e.target.value });
+	};
 
 	return (
 		<textarea
@@ -57,5 +60,5 @@ export const PlainTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps
 			// This prevents that default behavior in FF.
 			onDragStart={preventDefault}
 		/>
-	)
-})
+	);
+});

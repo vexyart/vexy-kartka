@@ -1,12 +1,12 @@
-import { useAtom, useValue } from '@tldraw/state-react'
+import { useAtom, useValue } from "@tldraw/state-react";
 import {
 	TLFrameShape,
 	TLGroupShape,
 	TLShape,
 	TLShapeId,
 	getDefaultColorTheme,
-} from '@tldraw/tlschema'
-import { hasOwnProperty, promiseWithResolve, uniqueId } from '@tldraw/utils'
+} from "@tldraw/tlschema";
+import { hasOwnProperty, promiseWithResolve, uniqueId } from "@tldraw/utils";
 import {
 	ComponentType,
 	Fragment,
@@ -16,28 +16,32 @@ import {
 	useLayoutEffect,
 	useMemo,
 	useRef,
-} from 'react'
-import { flushSync } from 'react-dom'
-import { ErrorBoundary } from '../components/ErrorBoundary'
-import { InnerShape, InnerShapeBackground } from '../components/Shape'
-import { Editor, TLRenderingShape } from '../editor/Editor'
-import { TLFontFace } from '../editor/managers/FontManager/FontManager'
-import { ShapeUtil } from '../editor/shapes/ShapeUtil'
+} from "react";
+import { flushSync } from "react-dom";
+import { ErrorBoundary } from "../components/ErrorBoundary";
+import { InnerShape, InnerShapeBackground } from "../components/Shape";
+import { Editor, TLRenderingShape } from "../editor/Editor";
+import { TLFontFace } from "../editor/managers/FontManager/FontManager";
+import { ShapeUtil } from "../editor/shapes/ShapeUtil";
 import {
 	SvgExportContext,
 	SvgExportContextProvider,
 	SvgExportDef,
-} from '../editor/types/SvgExportContext'
-import { TLImageExportOptions } from '../editor/types/misc-types'
-import { useEditor } from '../hooks/useEditor'
-import { useEvent } from '../hooks/useEvent'
-import { suffixSafeId, useUniqueSafeId } from '../hooks/useSafeId'
-import { Box } from '../primitives/Box'
-import { Mat } from '../primitives/Mat'
-import { ExportDelay } from './ExportDelay'
+} from "../editor/types/SvgExportContext";
+import { TLImageExportOptions } from "../editor/types/misc-types";
+import { useEditor } from "../hooks/useEditor";
+import { useEvent } from "../hooks/useEvent";
+import { suffixSafeId, useUniqueSafeId } from "../hooks/useSafeId";
+import { Box } from "../primitives/Box";
+import { Mat } from "../primitives/Mat";
+import { ExportDelay } from "./ExportDelay";
 
-export function getSvgJsx(editor: Editor, ids: TLShapeId[], opts: TLImageExportOptions = {}) {
-	if (!window.document) throw Error('No document')
+export function getSvgJsx(
+	editor: Editor,
+	ids: TLShapeId[],
+	opts: TLImageExportOptions = {},
+) {
+	if (!window.document) throw Error("No document");
 
 	const {
 		scale = 1,
@@ -45,58 +49,59 @@ export function getSvgJsx(editor: Editor, ids: TLShapeId[], opts: TLImageExportO
 		background = editor.getInstanceState().exportBackground,
 		padding = editor.options.defaultSvgPadding,
 		preserveAspectRatio,
-	} = opts
+	} = opts;
 
-	const isDarkMode = opts.darkMode ?? editor.user.getIsDarkMode()
+	const isDarkMode = opts.darkMode ?? editor.user.getIsDarkMode();
 
 	// ---Figure out which shapes we need to include
-	const shapeIdsToInclude = editor.getShapeAndDescendantIds(ids)
+	const shapeIdsToInclude = editor.getShapeAndDescendantIds(ids);
 	const renderingShapes = editor
 		.getUnorderedRenderingShapes(false)
-		.filter(({ id }) => shapeIdsToInclude.has(id))
+		.filter(({ id }) => shapeIdsToInclude.has(id));
 
 	// --- Common bounding box of all shapes
-	let bbox: null | Box = null
+	let bbox: null | Box = null;
 	if (opts.bounds) {
-		bbox = opts.bounds
+		bbox = opts.bounds;
 	} else {
 		for (const { id } of renderingShapes) {
-			const maskedPageBounds = editor.getShapeMaskedPageBounds(id)
-			if (!maskedPageBounds) continue
+			const maskedPageBounds = editor.getShapeMaskedPageBounds(id);
+			if (!maskedPageBounds) continue;
 			if (bbox) {
-				bbox.union(maskedPageBounds)
+				bbox.union(maskedPageBounds);
 			} else {
-				bbox = maskedPageBounds.clone()
+				bbox = maskedPageBounds.clone();
 			}
 		}
 	}
 
 	// no unmasked shapes to export
-	if (!bbox) return
+	if (!bbox) return;
 
 	const singleFrameShapeId =
-		ids.length === 1 && editor.isShapeOfType<TLFrameShape>(editor.getShape(ids[0])!, 'frame')
+		ids.length === 1 &&
+		editor.isShapeOfType<TLFrameShape>(editor.getShape(ids[0])!, "frame")
 			? ids[0]
-			: null
+			: null;
 	if (!singleFrameShapeId) {
 		// Expand by an extra 32 pixels
-		bbox.expandBy(padding)
+		bbox.expandBy(padding);
 	}
 
 	// We want the svg image to be BIGGER THAN USUAL to account for image quality
-	const w = bbox.width * scale
-	const h = bbox.height * scale
+	const w = bbox.width * scale;
+	const h = bbox.height * scale;
 
 	try {
-		document.body.focus?.() // weird but necessary
+		document.body.focus?.(); // weird but necessary
 	} catch {
 		// not implemented
 	}
 
-	const exportDelay = new ExportDelay(editor.options.maxExportDelayMs)
+	const exportDelay = new ExportDelay(editor.options.maxExportDelayMs);
 
-	const initialEffectPromise = promiseWithResolve<void>()
-	exportDelay.waitUntil(initialEffectPromise)
+	const initialEffectPromise = promiseWithResolve<void>();
+	exportDelay.waitUntil(initialEffectPromise);
 
 	const svg = (
 		<SvgExport
@@ -114,9 +119,9 @@ export function getSvgJsx(editor: Editor, ids: TLShapeId[], opts: TLImageExportO
 		>
 			{}
 		</SvgExport>
-	)
+	);
 
-	return { jsx: svg, width: w, height: h, exportDelay }
+	return { jsx: svg, width: w, height: h, exportDelay };
 }
 
 function SvgExport({
@@ -132,49 +137,56 @@ function SvgExport({
 	onMount,
 	waitUntil,
 }: {
-	editor: Editor
-	preserveAspectRatio?: string
-	scale: number
-	pixelRatio: number | null
-	bbox: Box
-	background: boolean
-	singleFrameShapeId: TLShapeId | null
-	isDarkMode: boolean
-	renderingShapes: TLRenderingShape[]
-	onMount(): void
-	waitUntil(promise: Promise<void>): void
+	editor: Editor;
+	preserveAspectRatio?: string;
+	scale: number;
+	pixelRatio: number | null;
+	bbox: Box;
+	background: boolean;
+	singleFrameShapeId: TLShapeId | null;
+	isDarkMode: boolean;
+	renderingShapes: TLRenderingShape[];
+	onMount(): void;
+	waitUntil(promise: Promise<void>): void;
 }) {
-	const masksId = useUniqueSafeId()
-	const theme = getDefaultColorTheme({ isDarkMode })
+	const masksId = useUniqueSafeId();
+	const theme = getDefaultColorTheme({ isDarkMode });
 
 	const stateAtom = useAtom<{
 		defsById: Record<
 			string,
-			{ pending: false; element: ReactNode } | { pending: true; element: Promise<ReactNode> }
-		>
-		shapeElements: ReactElement[] | null
-	}>('export state', { defsById: {}, shapeElements: null })
-	const { defsById, shapeElements } = useValue(stateAtom)
+			| { pending: false; element: ReactNode }
+			| { pending: true; element: Promise<ReactNode> }
+		>;
+		shapeElements: ReactElement[] | null;
+	}>("export state", { defsById: {}, shapeElements: null });
+	const { defsById, shapeElements } = useValue(stateAtom);
 
 	const addExportDef = useEvent((def: SvgExportDef) => {
 		stateAtom.update((state) => {
-			if (hasOwnProperty(state.defsById, def.key)) return state
+			if (hasOwnProperty(state.defsById, def.key)) return state;
 
-			const promise = Promise.resolve(def.getElement())
+			const promise = Promise.resolve(def.getElement());
 			waitUntil(
 				promise.then((result) => {
 					stateAtom.update((state) => ({
 						...state,
-						defsById: { ...state.defsById, [def.key]: { pending: false, element: result } },
-					}))
-				})
-			)
+						defsById: {
+							...state.defsById,
+							[def.key]: { pending: false, element: result },
+						},
+					}));
+				}),
+			);
 			return {
 				...state,
-				defsById: { ...state.defsById, [def.key]: { pending: true, element: promise } },
-			}
-		})
-	})
+				defsById: {
+					...state.defsById,
+					[def.key]: { pending: true, element: promise },
+				},
+			};
+		});
+	});
 
 	const exportContext = useMemo(
 		(): SvgExportContext => ({
@@ -184,64 +196,70 @@ function SvgExport({
 			scale,
 			pixelRatio,
 			async resolveAssetUrl(assetId, width) {
-				const asset = editor.getAsset(assetId)
-				if (!asset || (asset.type !== 'image' && asset.type !== 'video')) return null
+				const asset = editor.getAsset(assetId);
+				if (!asset || (asset.type !== "image" && asset.type !== "video"))
+					return null;
 
 				return await editor.resolveAssetUrl(assetId, {
 					screenScale: scale * (width / asset.props.w),
 					shouldResolveToOriginal: pixelRatio === null,
 					dpr: pixelRatio ?? undefined,
-				})
+				});
 			},
 		}),
-		[isDarkMode, waitUntil, addExportDef, scale, pixelRatio, editor]
-	)
+		[isDarkMode, waitUntil, addExportDef, scale, pixelRatio, editor],
+	);
 
-	const didRenderRef = useRef(false)
+	const didRenderRef = useRef(false);
 	useLayoutEffect(() => {
 		if (didRenderRef.current) {
-			throw new Error('SvgExport should only render once - do not use with react strict mode')
+			throw new Error(
+				"SvgExport should only render once - do not use with react strict mode",
+			);
 		}
-		didRenderRef.current = true
-		;(async () => {
-			const shapeDefs: Record<string, { pending: false; element: ReactElement }> = {}
+		didRenderRef.current = true;
+		(async () => {
+			const shapeDefs: Record<
+				string,
+				{ pending: false; element: ReactElement }
+			> = {};
 
 			// Then render everything. The shapes with assets should all hit the cache
 			const unorderedShapeElementPromises = renderingShapes.map(
 				async ({ id, opacity, index, backgroundIndex }) => {
 					// Don't render the frame if we're only exporting a single frame and it's children
-					if (id === singleFrameShapeId) return []
+					if (id === singleFrameShapeId) return [];
 
-					const shape = editor.getShape(id)!
+					const shape = editor.getShape(id)!;
 
-					if (editor.isShapeOfType<TLGroupShape>(shape, 'group')) return []
+					if (editor.isShapeOfType<TLGroupShape>(shape, "group")) return [];
 
-					const elements = []
-					const util = editor.getShapeUtil(shape)
+					const elements = [];
+					const util = editor.getShapeUtil(shape);
 
 					if (util.toSvg || util.toBackgroundSvg) {
 						// If the shape has any sort of custom svg export, let's use that.
 						const [toSvgResult, toBackgroundSvgResult] = await Promise.all([
 							util.toSvg?.(shape, exportContext),
 							util.toBackgroundSvg?.(shape, exportContext),
-						])
+						]);
 
-						const pageTransform = editor.getShapePageTransform(shape)
-						let pageTransformString = pageTransform!.toCssString()
-						let scale = 1
-						if ('scale' in shape.props) {
+						const pageTransform = editor.getShapePageTransform(shape);
+						let pageTransformString = pageTransform!.toCssString();
+						let scale = 1;
+						if ("scale" in shape.props) {
 							if (shape.props.scale !== 1) {
-								scale = shape.props.scale
-								pageTransformString = `${pageTransformString} scale(${shape.props.scale}, ${shape.props.scale})`
+								scale = shape.props.scale;
+								pageTransformString = `${pageTransformString} scale(${shape.props.scale}, ${shape.props.scale})`;
 							}
 						}
 
 						// Create svg mask if shape has a frame as parent
-						const pageMask = editor.getShapeMask(shape.id)
+						const pageMask = editor.getShapeMask(shape.id);
 						const shapeMask = pageMask
 							? Mat.From(Mat.Inverse(pageTransform)).applyToPoints(pageMask)
-							: null
-						const shapeMaskId = suffixSafeId(masksId, shape.id)
+							: null;
+						const shapeMaskId = suffixSafeId(masksId, shape.id);
 						if (shapeMask) {
 							// Create a clip path and add it to defs
 							shapeDefs[shapeMaskId] = {
@@ -250,11 +268,11 @@ function SvgExport({
 									<clipPath id={shapeMaskId}>
 										{/* Create a polyline mask that does the clipping */}
 										<path
-											d={`M${shapeMask.map(({ x, y }) => `${x / scale},${y / scale}`).join('L')}Z`}
+											d={`M${shapeMask.map(({ x, y }) => `${x / scale},${y / scale}`).join("L")}Z`}
 										/>
 									</clipPath>
 								),
-							}
+							};
 						}
 
 						if (toSvgResult) {
@@ -270,7 +288,7 @@ function SvgExport({
 										{toSvgResult}
 									</g>
 								),
-							})
+							});
 						}
 						if (toBackgroundSvgResult) {
 							elements.push({
@@ -285,7 +303,7 @@ function SvgExport({
 										{toBackgroundSvgResult}
 									</g>
 								),
-							})
+							});
 						}
 					} else {
 						// If the shape doesn't have a custom svg export, we'll use its normal HTML
@@ -303,7 +321,7 @@ function SvgExport({
 									opacity={opacity}
 								/>
 							),
-						})
+						});
 
 						if (util.backgroundComponent) {
 							elements.push({
@@ -319,15 +337,17 @@ function SvgExport({
 										opacity={opacity}
 									/>
 								),
-							})
+							});
 						}
 					}
 
-					return elements
-				}
-			)
+					return elements;
+				},
+			);
 
-			const unorderedShapeElements = (await Promise.all(unorderedShapeElementPromises)).flat()
+			const unorderedShapeElements = (
+				await Promise.all(unorderedShapeElementPromises)
+			).flat();
 
 			flushSync(() => {
 				stateAtom.update((state) => ({
@@ -336,16 +356,24 @@ function SvgExport({
 						.sort((a, b) => a.zIndex - b.zIndex)
 						.map(({ element }) => element),
 					defsById: { ...state.defsById, ...shapeDefs },
-				}))
-			})
-		})()
-	}, [bbox, editor, exportContext, masksId, renderingShapes, singleFrameShapeId, stateAtom])
+				}));
+			});
+		})();
+	}, [
+		bbox,
+		editor,
+		exportContext,
+		masksId,
+		renderingShapes,
+		singleFrameShapeId,
+		stateAtom,
+	]);
 
 	useEffect(() => {
-		const fontsInUse = new Set<TLFontFace>()
+		const fontsInUse = new Set<TLFontFace>();
 		for (const { id } of renderingShapes) {
 			for (const font of editor.fonts.getShapeFontFaces(id)) {
-				fontsInUse.add(font)
+				fontsInUse.add(font);
 			}
 		}
 
@@ -353,30 +381,30 @@ function SvgExport({
 			addExportDef({
 				key: uniqueId(),
 				getElement: async () => {
-					const declaration = await editor.fonts.toEmbeddedCssDeclaration(font)
-					return <style nonce={editor.options.nonce}>{declaration}</style>
+					const declaration = await editor.fonts.toEmbeddedCssDeclaration(font);
+					return <style nonce={editor.options.nonce}>{declaration}</style>;
 				},
-			})
+			});
 		}
-	}, [editor, renderingShapes, addExportDef])
+	}, [editor, renderingShapes, addExportDef]);
 
 	useEffect(() => {
-		if (shapeElements === null) return
-		onMount()
-	}, [onMount, shapeElements])
+		if (shapeElements === null) return;
+		onMount();
+	}, [onMount, shapeElements]);
 
-	let backgroundColor = background ? theme.background : 'transparent'
+	let backgroundColor = background ? theme.background : "transparent";
 
 	if (singleFrameShapeId && background) {
-		const frameShapeUtil = editor.getShapeUtil('frame') as any as
+		const frameShapeUtil = editor.getShapeUtil("frame") as any as
 			| undefined
-			| { options: { showColors: boolean } }
+			| { options: { showColors: boolean } };
 		if (frameShapeUtil?.options.showColors) {
-			const shape = editor.getShape(singleFrameShapeId)! as TLFrameShape
-			const color = theme[shape.props.color]
-			backgroundColor = color.frame.fill
+			const shape = editor.getShape(singleFrameShapeId)! as TLFrameShape;
+			const color = theme[shape.props.color];
+			backgroundColor = color.frame.fill;
 		} else {
-			backgroundColor = theme.solid
+			backgroundColor = theme.solid;
 		}
 	}
 
@@ -391,18 +419,18 @@ function SvgExport({
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				style={{ backgroundColor }}
-				data-color-mode={isDarkMode ? 'dark' : 'light'}
-				className={`tl-container tl-theme__force-sRGB ${isDarkMode ? 'tl-theme__dark' : 'tl-theme__light'}`}
+				data-color-mode={isDarkMode ? "dark" : "light"}
+				className={`tl-container tl-theme__force-sRGB ${isDarkMode ? "tl-theme__dark" : "tl-theme__light"}`}
 			>
 				<defs>
 					{Object.entries(defsById).map(([key, def]) =>
-						def.pending ? null : <Fragment key={key}>{def.element}</Fragment>
+						def.pending ? null : <Fragment key={key}>{def.element}</Fragment>,
 					)}
 				</defs>
 				{shapeElements}
 			</svg>
 		</SvgExportContextProvider>
-	)
+	);
 }
 
 function ForeignObjectShape({
@@ -413,22 +441,22 @@ function ForeignObjectShape({
 	bbox,
 	opacity,
 }: {
-	shape: TLShape
-	util: ShapeUtil
-	className?: string
-	component: ComponentType<{ shape: TLShape; util: ShapeUtil }>
-	bbox: Box
-	opacity: number
+	shape: TLShape;
+	util: ShapeUtil;
+	className?: string;
+	component: ComponentType<{ shape: TLShape; util: ShapeUtil }>;
+	bbox: Box;
+	opacity: number;
 }) {
-	const editor = useEditor()
+	const editor = useEditor();
 
 	const transform = Mat.Translate(-bbox.minX, -bbox.minY).multiply(
-		editor.getShapePageTransform(shape.id)!
-	)
+		editor.getShapePageTransform(shape.id)!,
+	);
 
-	const bounds = editor.getShapeGeometry(shape.id).bounds
-	const width = Math.max(bounds.width, 1)
-	const height = Math.max(bounds.height, 1)
+	const bounds = editor.getShapeGeometry(shape.id).bounds;
+	const width = Math.max(bounds.width, 1);
+	const height = Math.max(bounds.height, 1);
 
 	return (
 		<ErrorBoundary fallback={() => null}>
@@ -454,5 +482,5 @@ function ForeignObjectShape({
 				</div>
 			</foreignObject>
 		</ErrorBoundary>
-	)
+	);
 }

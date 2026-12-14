@@ -1,32 +1,35 @@
-import { Extension } from '@tiptap/core'
+import { Extension } from "@tiptap/core";
 
 /**
  * @public
  */
 export const TextDirection = Extension.create({
-	name: 'textDirection',
+	name: "textDirection",
 
 	addGlobalAttributes() {
 		return [
 			{
-				types: ['heading', 'paragraph'],
+				types: ["heading", "paragraph"],
 				attributes: {
 					dir: {
-						default: 'auto',
+						default: "auto",
 						parseHTML: (element) => {
-							const dirAttribute = element.getAttribute('dir')
-							if (dirAttribute && ['ltr', 'rtl', 'auto'].includes(dirAttribute)) {
-								return dirAttribute
+							const dirAttribute = element.getAttribute("dir");
+							if (
+								dirAttribute &&
+								["ltr", "rtl", "auto"].includes(dirAttribute)
+							) {
+								return dirAttribute;
 							} else {
-								return 'auto'
+								return "auto";
 							}
 						},
 						renderHTML: (attributes) => {
-							return { dir: attributes.dir }
+							return { dir: attributes.dir };
 						},
 					},
 				},
 			},
-		]
+		];
 	},
-})
+});

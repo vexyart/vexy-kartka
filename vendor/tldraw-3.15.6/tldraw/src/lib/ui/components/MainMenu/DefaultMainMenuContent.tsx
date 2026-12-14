@@ -1,7 +1,7 @@
-import { useCanRedo, useCanUndo } from '../../hooks/menu-hooks'
-import { ColorSchemeMenu } from '../ColorSchemeMenu'
-import { KeyboardShortcutsMenuItem } from '../HelpMenu/DefaultHelpMenuContent'
-import { LanguageMenu } from '../LanguageMenu'
+import { useCanRedo, useCanUndo } from "../../hooks/menu-hooks";
+import { ColorSchemeMenu } from "../ColorSchemeMenu";
+import { KeyboardShortcutsMenuItem } from "../HelpMenu/DefaultHelpMenuContent";
+import { LanguageMenu } from "../LanguageMenu";
 import {
 	ClipboardMenuGroup,
 	ConversionsMenuGroup,
@@ -32,10 +32,10 @@ import {
 	ZoomTo100MenuItem,
 	ZoomToFitMenuItem,
 	ZoomToSelectionMenuItem,
-} from '../menu-items'
-import { TldrawUiMenuActionItem } from '../primitives/menus/TldrawUiMenuActionItem'
-import { TldrawUiMenuGroup } from '../primitives/menus/TldrawUiMenuGroup'
-import { TldrawUiMenuSubmenu } from '../primitives/menus/TldrawUiMenuSubmenu'
+} from "../menu-items";
+import { TldrawUiMenuActionItem } from "../primitives/menus/TldrawUiMenuActionItem";
+import { TldrawUiMenuGroup } from "../primitives/menus/TldrawUiMenuGroup";
+import { TldrawUiMenuSubmenu } from "../primitives/menus/TldrawUiMenuSubmenu";
 
 /** @public @react */
 export function DefaultMainMenuContent() {
@@ -49,13 +49,17 @@ export function DefaultMainMenuContent() {
 			</TldrawUiMenuGroup>
 			<PreferencesGroup />
 		</>
-	)
+	);
 }
 
 /** @public @react */
 export function ExportFileContentSubMenu() {
 	return (
-		<TldrawUiMenuSubmenu id="export-all-as" label="context-menu.export-all-as" size="small">
+		<TldrawUiMenuSubmenu
+			id="export-all-as"
+			label="context-menu.export-all-as"
+			size="small"
+		>
 			<TldrawUiMenuGroup id="export-all-as-group">
 				<TldrawUiMenuActionItem actionId="export-all-as-svg" />
 				<TldrawUiMenuActionItem actionId="export-all-as-png" />
@@ -64,7 +68,7 @@ export function ExportFileContentSubMenu() {
 				<ToggleTransparentBgMenuItem />
 			</TldrawUiMenuGroup>
 		</TldrawUiMenuSubmenu>
-	)
+	);
 }
 
 /** @public @react */
@@ -80,7 +84,7 @@ export function EditSubmenu() {
 				<SelectAllMenuItem />
 			</TldrawUiMenuGroup>
 		</TldrawUiMenuSubmenu>
-	)
+	);
 }
 
 /** @public @react */
@@ -97,7 +101,7 @@ export function MiscMenuGroup() {
 			<ConvertToBookmarkMenuItem />
 			<FlattenMenuItem />
 		</TldrawUiMenuGroup>
-	)
+	);
 }
 
 /** @public @react */
@@ -107,19 +111,19 @@ export function LockGroup() {
 			<ToggleLockMenuItem />
 			<UnlockAllMenuItem />
 		</TldrawUiMenuGroup>
-	)
+	);
 }
 
 /** @public @react */
 export function UndoRedoGroup() {
-	const canUndo = useCanUndo()
-	const canRedo = useCanRedo()
+	const canUndo = useCanUndo();
+	const canRedo = useCanRedo();
 	return (
 		<TldrawUiMenuGroup id="undo-redo">
 			<TldrawUiMenuActionItem actionId="undo" disabled={!canUndo} />
 			<TldrawUiMenuActionItem actionId="redo" disabled={!canRedo} />
 		</TldrawUiMenuGroup>
-	)
+	);
 }
 
 /** @public @react */
@@ -134,7 +138,7 @@ export function ViewSubmenu() {
 				<ZoomToSelectionMenuItem />
 			</TldrawUiMenuGroup>
 		</TldrawUiMenuSubmenu>
-	)
+	);
 }
 
 /** @public @react */
@@ -144,7 +148,7 @@ export function ExtrasGroup() {
 			<TldrawUiMenuActionItem actionId="insert-embed" />
 			<TldrawUiMenuActionItem actionId="insert-media" />
 		</>
-	)
+	);
 }
 
 /* ------------------- Preferences ------------------ */
@@ -174,5 +178,5 @@ export function PreferencesGroup() {
 			<LanguageMenu />
 			<KeyboardShortcutsMenuItem />
 		</TldrawUiMenuGroup>
-	)
+	);
 }

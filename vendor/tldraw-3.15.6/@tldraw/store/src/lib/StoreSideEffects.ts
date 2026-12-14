@@ -1,41 +1,41 @@
-import { UnknownRecord } from './BaseRecord'
-import { Store } from './Store'
+import { UnknownRecord } from "./BaseRecord";
+import { Store } from "./Store";
 
 /** @public */
 export type StoreBeforeCreateHandler<R extends UnknownRecord> = (
 	record: R,
-	source: 'remote' | 'user'
-) => R
+	source: "remote" | "user",
+) => R;
 /** @public */
 export type StoreAfterCreateHandler<R extends UnknownRecord> = (
 	record: R,
-	source: 'remote' | 'user'
-) => void
+	source: "remote" | "user",
+) => void;
 /** @public */
 export type StoreBeforeChangeHandler<R extends UnknownRecord> = (
 	prev: R,
 	next: R,
-	source: 'remote' | 'user'
-) => R
+	source: "remote" | "user",
+) => R;
 /** @public */
 export type StoreAfterChangeHandler<R extends UnknownRecord> = (
 	prev: R,
 	next: R,
-	source: 'remote' | 'user'
-) => void
+	source: "remote" | "user",
+) => void;
 /** @public */
 export type StoreBeforeDeleteHandler<R extends UnknownRecord> = (
 	record: R,
-	source: 'remote' | 'user'
-) => void | false
+	source: "remote" | "user",
+) => void | false;
 /** @public */
 export type StoreAfterDeleteHandler<R extends UnknownRecord> = (
 	record: R,
-	source: 'remote' | 'user'
-) => void
+	source: "remote" | "user",
+) => void;
 
 /** @public */
-export type StoreOperationCompleteHandler = (source: 'remote' | 'user') => void
+export type StoreOperationCompleteHandler = (source: "remote" | "user") => void;
 
 /**
  * The side effect manager (aka a "correct state enforcer") is responsible
@@ -48,113 +48,137 @@ export type StoreOperationCompleteHandler = (source: 'remote' | 'user') => void
 export class StoreSideEffects<R extends UnknownRecord> {
 	constructor(private readonly store: Store<R>) {}
 
-	private _beforeCreateHandlers: { [K in string]?: StoreBeforeCreateHandler<any>[] } = {}
-	private _afterCreateHandlers: { [K in string]?: StoreAfterCreateHandler<any>[] } = {}
-	private _beforeChangeHandlers: { [K in string]?: StoreBeforeChangeHandler<any>[] } = {}
-	private _afterChangeHandlers: { [K in string]?: StoreAfterChangeHandler<any>[] } = {}
-	private _beforeDeleteHandlers: { [K in string]?: StoreBeforeDeleteHandler<any>[] } = {}
-	private _afterDeleteHandlers: { [K in string]?: StoreAfterDeleteHandler<any>[] } = {}
-	private _operationCompleteHandlers: StoreOperationCompleteHandler[] = []
+	private _beforeCreateHandlers: {
+		[K in string]?: StoreBeforeCreateHandler<any>[];
+	} = {};
+	private _afterCreateHandlers: {
+		[K in string]?: StoreAfterCreateHandler<any>[];
+	} = {};
+	private _beforeChangeHandlers: {
+		[K in string]?: StoreBeforeChangeHandler<any>[];
+	} = {};
+	private _afterChangeHandlers: {
+		[K in string]?: StoreAfterChangeHandler<any>[];
+	} = {};
+	private _beforeDeleteHandlers: {
+		[K in string]?: StoreBeforeDeleteHandler<any>[];
+	} = {};
+	private _afterDeleteHandlers: {
+		[K in string]?: StoreAfterDeleteHandler<any>[];
+	} = {};
+	private _operationCompleteHandlers: StoreOperationCompleteHandler[] = [];
 
-	private _isEnabled = true
+	private _isEnabled = true;
 	/** @internal */
 	isEnabled() {
-		return this._isEnabled
+		return this._isEnabled;
 	}
 	/** @internal */
 	setIsEnabled(enabled: boolean) {
-		this._isEnabled = enabled
+		this._isEnabled = enabled;
 	}
 
 	/** @internal */
-	handleBeforeCreate(record: R, source: 'remote' | 'user') {
-		if (!this._isEnabled) return record
+	handleBeforeCreate(record: R, source: "remote" | "user") {
+		if (!this._isEnabled) return record;
 
-		const handlers = this._beforeCreateHandlers[record.typeName] as StoreBeforeCreateHandler<R>[]
+		const handlers = this._beforeCreateHandlers[
+			record.typeName
+		] as StoreBeforeCreateHandler<R>[];
 		if (handlers) {
-			let r = record
+			let r = record;
 			for (const handler of handlers) {
-				r = handler(r, source)
+				r = handler(r, source);
 			}
-			return r
+			return r;
 		}
 
-		return record
+		return record;
 	}
 
 	/** @internal */
-	handleAfterCreate(record: R, source: 'remote' | 'user') {
-		if (!this._isEnabled) return
+	handleAfterCreate(record: R, source: "remote" | "user") {
+		if (!this._isEnabled) return;
 
-		const handlers = this._afterCreateHandlers[record.typeName] as StoreAfterCreateHandler<R>[]
+		const handlers = this._afterCreateHandlers[
+			record.typeName
+		] as StoreAfterCreateHandler<R>[];
 		if (handlers) {
 			for (const handler of handlers) {
-				handler(record, source)
-			}
-		}
-	}
-
-	/** @internal */
-	handleBeforeChange(prev: R, next: R, source: 'remote' | 'user') {
-		if (!this._isEnabled) return next
-
-		const handlers = this._beforeChangeHandlers[next.typeName] as StoreBeforeChangeHandler<R>[]
-		if (handlers) {
-			let r = next
-			for (const handler of handlers) {
-				r = handler(prev, r, source)
-			}
-			return r
-		}
-
-		return next
-	}
-
-	/** @internal */
-	handleAfterChange(prev: R, next: R, source: 'remote' | 'user') {
-		if (!this._isEnabled) return
-
-		const handlers = this._afterChangeHandlers[next.typeName] as StoreAfterChangeHandler<R>[]
-		if (handlers) {
-			for (const handler of handlers) {
-				handler(prev, next, source)
+				handler(record, source);
 			}
 		}
 	}
 
 	/** @internal */
-	handleBeforeDelete(record: R, source: 'remote' | 'user') {
-		if (!this._isEnabled) return true
+	handleBeforeChange(prev: R, next: R, source: "remote" | "user") {
+		if (!this._isEnabled) return next;
 
-		const handlers = this._beforeDeleteHandlers[record.typeName] as StoreBeforeDeleteHandler<R>[]
+		const handlers = this._beforeChangeHandlers[
+			next.typeName
+		] as StoreBeforeChangeHandler<R>[];
+		if (handlers) {
+			let r = next;
+			for (const handler of handlers) {
+				r = handler(prev, r, source);
+			}
+			return r;
+		}
+
+		return next;
+	}
+
+	/** @internal */
+	handleAfterChange(prev: R, next: R, source: "remote" | "user") {
+		if (!this._isEnabled) return;
+
+		const handlers = this._afterChangeHandlers[
+			next.typeName
+		] as StoreAfterChangeHandler<R>[];
+		if (handlers) {
+			for (const handler of handlers) {
+				handler(prev, next, source);
+			}
+		}
+	}
+
+	/** @internal */
+	handleBeforeDelete(record: R, source: "remote" | "user") {
+		if (!this._isEnabled) return true;
+
+		const handlers = this._beforeDeleteHandlers[
+			record.typeName
+		] as StoreBeforeDeleteHandler<R>[];
 		if (handlers) {
 			for (const handler of handlers) {
 				if (handler(record, source) === false) {
-					return false
+					return false;
 				}
 			}
 		}
-		return true
+		return true;
 	}
 
 	/** @internal */
-	handleAfterDelete(record: R, source: 'remote' | 'user') {
-		if (!this._isEnabled) return
+	handleAfterDelete(record: R, source: "remote" | "user") {
+		if (!this._isEnabled) return;
 
-		const handlers = this._afterDeleteHandlers[record.typeName] as StoreAfterDeleteHandler<R>[]
+		const handlers = this._afterDeleteHandlers[
+			record.typeName
+		] as StoreAfterDeleteHandler<R>[];
 		if (handlers) {
 			for (const handler of handlers) {
-				handler(record, source)
+				handler(record, source);
 			}
 		}
 	}
 
 	/** @internal */
-	handleOperationComplete(source: 'remote' | 'user') {
-		if (!this._isEnabled) return
+	handleOperationComplete(source: "remote" | "user") {
+		if (!this._isEnabled) return;
 
 		for (const handler of this._operationCompleteHandlers) {
-			handler(source)
+			handler(source);
 		}
 	}
 
@@ -162,40 +186,54 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 * Internal helper for registering a bunch of side effects at once and keeping them organized.
 	 * @internal
 	 */
-	register(handlersByType: {
-		[T in R as T['typeName']]?: {
-			beforeCreate?: StoreBeforeCreateHandler<T>
-			afterCreate?: StoreAfterCreateHandler<T>
-			beforeChange?: StoreBeforeChangeHandler<T>
-			afterChange?: StoreAfterChangeHandler<T>
-			beforeDelete?: StoreBeforeDeleteHandler<T>
-			afterDelete?: StoreAfterDeleteHandler<T>
-		}
-	}) {
-		const disposes: (() => void)[] = []
+	register(
+		handlersByType: {
+			[T in R as T["typeName"]]?: {
+				beforeCreate?: StoreBeforeCreateHandler<T>;
+				afterCreate?: StoreAfterCreateHandler<T>;
+				beforeChange?: StoreBeforeChangeHandler<T>;
+				afterChange?: StoreAfterChangeHandler<T>;
+				beforeDelete?: StoreBeforeDeleteHandler<T>;
+				afterDelete?: StoreAfterDeleteHandler<T>;
+			};
+		},
+	) {
+		const disposes: (() => void)[] = [];
 		for (const [type, handlers] of Object.entries(handlersByType) as any) {
 			if (handlers?.beforeCreate) {
-				disposes.push(this.registerBeforeCreateHandler(type, handlers.beforeCreate))
+				disposes.push(
+					this.registerBeforeCreateHandler(type, handlers.beforeCreate),
+				);
 			}
 			if (handlers?.afterCreate) {
-				disposes.push(this.registerAfterCreateHandler(type, handlers.afterCreate))
+				disposes.push(
+					this.registerAfterCreateHandler(type, handlers.afterCreate),
+				);
 			}
 			if (handlers?.beforeChange) {
-				disposes.push(this.registerBeforeChangeHandler(type, handlers.beforeChange))
+				disposes.push(
+					this.registerBeforeChangeHandler(type, handlers.beforeChange),
+				);
 			}
 			if (handlers?.afterChange) {
-				disposes.push(this.registerAfterChangeHandler(type, handlers.afterChange))
+				disposes.push(
+					this.registerAfterChangeHandler(type, handlers.afterChange),
+				);
 			}
 			if (handlers?.beforeDelete) {
-				disposes.push(this.registerBeforeDeleteHandler(type, handlers.beforeDelete))
+				disposes.push(
+					this.registerBeforeDeleteHandler(type, handlers.beforeDelete),
+				);
 			}
 			if (handlers?.afterDelete) {
-				disposes.push(this.registerAfterDeleteHandler(type, handlers.afterDelete))
+				disposes.push(
+					this.registerAfterDeleteHandler(type, handlers.afterDelete),
+				);
 			}
 		}
 		return () => {
-			for (const dispose of disposes) dispose()
-		}
+			for (const dispose of disposes) dispose();
+		};
 	}
 
 	/**
@@ -227,14 +265,16 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 *
 	 * @returns A callback that removes the handler.
 	 */
-	registerBeforeCreateHandler<T extends R['typeName']>(
+	registerBeforeCreateHandler<T extends R["typeName"]>(
 		typeName: T,
-		handler: StoreBeforeCreateHandler<R & { typeName: T }>
+		handler: StoreBeforeCreateHandler<R & { typeName: T }>,
 	) {
-		const handlers = this._beforeCreateHandlers[typeName] as StoreBeforeCreateHandler<any>[]
-		if (!handlers) this._beforeCreateHandlers[typeName] = []
-		this._beforeCreateHandlers[typeName]!.push(handler)
-		return () => remove(this._beforeCreateHandlers[typeName]!, handler)
+		const handlers = this._beforeCreateHandlers[
+			typeName
+		] as StoreBeforeCreateHandler<any>[];
+		if (!handlers) this._beforeCreateHandlers[typeName] = [];
+		this._beforeCreateHandlers[typeName]!.push(handler);
+		return () => remove(this._beforeCreateHandlers[typeName]!, handler);
 	}
 
 	/**
@@ -259,14 +299,16 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 *
 	 * @returns A callback that removes the handler.
 	 */
-	registerAfterCreateHandler<T extends R['typeName']>(
+	registerAfterCreateHandler<T extends R["typeName"]>(
 		typeName: T,
-		handler: StoreAfterCreateHandler<R & { typeName: T }>
+		handler: StoreAfterCreateHandler<R & { typeName: T }>,
 	) {
-		const handlers = this._afterCreateHandlers[typeName] as StoreAfterCreateHandler<any>[]
-		if (!handlers) this._afterCreateHandlers[typeName] = []
-		this._afterCreateHandlers[typeName]!.push(handler)
-		return () => remove(this._afterCreateHandlers[typeName]!, handler)
+		const handlers = this._afterCreateHandlers[
+			typeName
+		] as StoreAfterCreateHandler<any>[];
+		if (!handlers) this._afterCreateHandlers[typeName] = [];
+		this._afterCreateHandlers[typeName]!.push(handler);
+		return () => remove(this._afterCreateHandlers[typeName]!, handler);
 	}
 
 	/**
@@ -295,14 +337,16 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 *
 	 * @returns A callback that removes the handler.
 	 */
-	registerBeforeChangeHandler<T extends R['typeName']>(
+	registerBeforeChangeHandler<T extends R["typeName"]>(
 		typeName: T,
-		handler: StoreBeforeChangeHandler<R & { typeName: T }>
+		handler: StoreBeforeChangeHandler<R & { typeName: T }>,
 	) {
-		const handlers = this._beforeChangeHandlers[typeName] as StoreBeforeChangeHandler<any>[]
-		if (!handlers) this._beforeChangeHandlers[typeName] = []
-		this._beforeChangeHandlers[typeName]!.push(handler)
-		return () => remove(this._beforeChangeHandlers[typeName]!, handler)
+		const handlers = this._beforeChangeHandlers[
+			typeName
+		] as StoreBeforeChangeHandler<any>[];
+		if (!handlers) this._beforeChangeHandlers[typeName] = [];
+		this._beforeChangeHandlers[typeName]!.push(handler);
+		return () => remove(this._beforeChangeHandlers[typeName]!, handler);
 	}
 
 	/**
@@ -326,14 +370,18 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 *
 	 * @returns A callback that removes the handler.
 	 */
-	registerAfterChangeHandler<T extends R['typeName']>(
+	registerAfterChangeHandler<T extends R["typeName"]>(
 		typeName: T,
-		handler: StoreAfterChangeHandler<R & { typeName: T }>
+		handler: StoreAfterChangeHandler<R & { typeName: T }>,
 	) {
-		const handlers = this._afterChangeHandlers[typeName] as StoreAfterChangeHandler<any>[]
-		if (!handlers) this._afterChangeHandlers[typeName] = []
-		this._afterChangeHandlers[typeName]!.push(handler as StoreAfterChangeHandler<any>)
-		return () => remove(this._afterChangeHandlers[typeName]!, handler)
+		const handlers = this._afterChangeHandlers[
+			typeName
+		] as StoreAfterChangeHandler<any>[];
+		if (!handlers) this._afterChangeHandlers[typeName] = [];
+		this._afterChangeHandlers[typeName]!.push(
+			handler as StoreAfterChangeHandler<any>,
+		);
+		return () => remove(this._afterChangeHandlers[typeName]!, handler);
 	}
 
 	/**
@@ -359,14 +407,18 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 *
 	 * @returns A callback that removes the handler.
 	 */
-	registerBeforeDeleteHandler<T extends R['typeName']>(
+	registerBeforeDeleteHandler<T extends R["typeName"]>(
 		typeName: T,
-		handler: StoreBeforeDeleteHandler<R & { typeName: T }>
+		handler: StoreBeforeDeleteHandler<R & { typeName: T }>,
 	) {
-		const handlers = this._beforeDeleteHandlers[typeName] as StoreBeforeDeleteHandler<any>[]
-		if (!handlers) this._beforeDeleteHandlers[typeName] = []
-		this._beforeDeleteHandlers[typeName]!.push(handler as StoreBeforeDeleteHandler<any>)
-		return () => remove(this._beforeDeleteHandlers[typeName]!, handler)
+		const handlers = this._beforeDeleteHandlers[
+			typeName
+		] as StoreBeforeDeleteHandler<any>[];
+		if (!handlers) this._beforeDeleteHandlers[typeName] = [];
+		this._beforeDeleteHandlers[typeName]!.push(
+			handler as StoreBeforeDeleteHandler<any>,
+		);
+		return () => remove(this._beforeDeleteHandlers[typeName]!, handler);
 	}
 
 	/**
@@ -393,14 +445,18 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 *
 	 * @returns A callback that removes the handler.
 	 */
-	registerAfterDeleteHandler<T extends R['typeName']>(
+	registerAfterDeleteHandler<T extends R["typeName"]>(
 		typeName: T,
-		handler: StoreAfterDeleteHandler<R & { typeName: T }>
+		handler: StoreAfterDeleteHandler<R & { typeName: T }>,
 	) {
-		const handlers = this._afterDeleteHandlers[typeName] as StoreAfterDeleteHandler<any>[]
-		if (!handlers) this._afterDeleteHandlers[typeName] = []
-		this._afterDeleteHandlers[typeName]!.push(handler as StoreAfterDeleteHandler<any>)
-		return () => remove(this._afterDeleteHandlers[typeName]!, handler)
+		const handlers = this._afterDeleteHandlers[
+			typeName
+		] as StoreAfterDeleteHandler<any>[];
+		if (!handlers) this._afterDeleteHandlers[typeName] = [];
+		this._afterDeleteHandlers[typeName]!.push(
+			handler as StoreAfterDeleteHandler<any>,
+		);
+		return () => remove(this._afterDeleteHandlers[typeName]!, handler);
 	}
 
 	/**
@@ -430,14 +486,14 @@ export class StoreSideEffects<R extends UnknownRecord> {
 	 * @public
 	 */
 	registerOperationCompleteHandler(handler: StoreOperationCompleteHandler) {
-		this._operationCompleteHandlers.push(handler)
-		return () => remove(this._operationCompleteHandlers, handler)
+		this._operationCompleteHandlers.push(handler);
+		return () => remove(this._operationCompleteHandlers, handler);
 	}
 }
 
 function remove(array: any[], item: any) {
-	const index = array.indexOf(item)
+	const index = array.indexOf(item);
 	if (index >= 0) {
-		array.splice(index, 1)
+		array.splice(index, 1);
 	}
 }

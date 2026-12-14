@@ -1,44 +1,44 @@
-import { StateNode } from '@tldraw/editor'
+import { StateNode } from "@tldraw/editor";
 
 export class Pointing extends StateNode {
-	static override id = 'pointing'
+	static override id = "pointing";
 
 	override onEnter() {
-		this.editor.stopCameraAnimation()
-		this.editor.setCursor({ type: 'grabbing', rotation: 0 })
+		this.editor.stopCameraAnimation();
+		this.editor.setCursor({ type: "grabbing", rotation: 0 });
 	}
 
 	override onLongPress() {
-		this.startDragging()
+		this.startDragging();
 	}
 
 	override onPointerMove() {
 		if (this.editor.inputs.isDragging) {
-			this.startDragging()
+			this.startDragging();
 		}
 	}
 
 	private startDragging() {
-		this.parent.transition('dragging')
+		this.parent.transition("dragging");
 	}
 
 	override onPointerUp() {
-		this.complete()
+		this.complete();
 	}
 
 	override onCancel() {
-		this.complete()
+		this.complete();
 	}
 
 	override onComplete() {
-		this.complete()
+		this.complete();
 	}
 
 	override onInterrupt() {
-		this.complete()
+		this.complete();
 	}
 
 	private complete() {
-		this.parent.transition('idle')
+		this.parent.transition("idle");
 	}
 }

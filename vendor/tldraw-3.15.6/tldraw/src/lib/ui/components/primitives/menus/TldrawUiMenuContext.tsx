@@ -1,37 +1,39 @@
-import { createContext, useContext } from 'react'
-import { TLUiEventSource } from '../../../context/events'
+import { createContext, useContext } from "react";
+import { TLUiEventSource } from "../../../context/events";
 
 /** @public */
 export type TLUiMenuContextType =
-	| 'panel'
-	| 'menu'
-	| 'small-icons'
-	| 'context-menu'
-	| 'icons'
-	| 'keyboard-shortcuts'
-	| 'helper-buttons'
-	| 'toolbar'
-	| 'toolbar-overflow'
+	| "panel"
+	| "menu"
+	| "small-icons"
+	| "context-menu"
+	| "icons"
+	| "keyboard-shortcuts"
+	| "helper-buttons"
+	| "toolbar"
+	| "toolbar-overflow";
 
 const menuContext = createContext<{
-	type: TLUiMenuContextType
-	sourceId: TLUiEventSource
-} | null>(null)
+	type: TLUiMenuContextType;
+	sourceId: TLUiEventSource;
+} | null>(null);
 
 /** @public */
 export function useTldrawUiMenuContext() {
-	const context = useContext(menuContext)
+	const context = useContext(menuContext);
 	if (!context) {
-		throw new Error('useTldrawUiMenuContext must be used within a TldrawUiMenuContextProvider')
+		throw new Error(
+			"useTldrawUiMenuContext must be used within a TldrawUiMenuContextProvider",
+		);
 	}
-	return context
+	return context;
 }
 
 /** @public */
 export interface TLUiMenuContextProviderProps {
-	type: TLUiMenuContextType
-	sourceId: TLUiEventSource
-	children: React.ReactNode
+	type: TLUiMenuContextType;
+	sourceId: TLUiEventSource;
+	children: React.ReactNode;
 }
 
 /** @public @react */
@@ -40,5 +42,9 @@ export function TldrawUiMenuContextProvider({
 	sourceId,
 	children,
 }: TLUiMenuContextProviderProps) {
-	return <menuContext.Provider value={{ type, sourceId }}>{children}</menuContext.Provider>
+	return (
+		<menuContext.Provider value={{ type, sourceId }}>
+			{children}
+		</menuContext.Provider>
+	);
 }

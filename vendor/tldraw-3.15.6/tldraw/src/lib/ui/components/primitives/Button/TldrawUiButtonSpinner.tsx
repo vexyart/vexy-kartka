@@ -1,6 +1,6 @@
-import { Spinner } from '../../Spinner'
+import { Spinner } from "../../Spinner";
 
 /** @public @react */
 export function TldrawUiButtonSpinner() {
-	return <Spinner />
+	return <Spinner />;
 }

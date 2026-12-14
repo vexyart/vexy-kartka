@@ -1,8 +1,8 @@
-import { isAccelKey } from './keyboard'
+import { isAccelKey } from "./keyboard";
 
 /** @public */
 export function getPointerInfo(e: React.PointerEvent | PointerEvent) {
-	;(e as any).isKilled = true
+	(e as any).isKilled = true;
 
 	return {
 		point: {
@@ -17,6 +17,6 @@ export function getPointerInfo(e: React.PointerEvent | PointerEvent) {
 		accelKey: isAccelKey(e),
 		pointerId: e.pointerId,
 		button: e.button,
-		isPen: e.pointerType === 'pen',
-	}
+		isPen: e.pointerType === "pen",
+	};
 }

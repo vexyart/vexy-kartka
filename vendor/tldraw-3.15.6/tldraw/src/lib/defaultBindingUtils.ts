@@ -1,4 +1,4 @@
-import { ArrowBindingUtil } from './bindings/arrow/ArrowBindingUtil'
+import { ArrowBindingUtil } from "./bindings/arrow/ArrowBindingUtil";
 
 /** @public */
-export const defaultBindingUtils = [ArrowBindingUtil] as const
+export const defaultBindingUtils = [ArrowBindingUtil] as const;

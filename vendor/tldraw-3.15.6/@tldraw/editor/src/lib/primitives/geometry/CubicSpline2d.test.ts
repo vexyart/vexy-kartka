@@ -1,5 +1,5 @@
-describe('CubicSpline2d', () => {
-	it('should be tested', () => {
-		expect(true).toBe(true)
-	})
-})
+describe("CubicSpline2d", () => {
+	it("should be tested", () => {
+		expect(true).toBe(true);
+	});
+});

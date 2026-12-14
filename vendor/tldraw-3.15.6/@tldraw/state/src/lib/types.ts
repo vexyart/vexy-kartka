@@ -1,10 +1,12 @@
-import { ArraySet } from './ArraySet'
+import { ArraySet } from "./ArraySet";
 
 /** @public */
-export const RESET_VALUE: unique symbol = Symbol.for('com.tldraw.state/RESET_VALUE')
+export const RESET_VALUE: unique symbol = Symbol.for(
+	"com.tldraw.state/RESET_VALUE",
+);
 
 /** @public */
-export type RESET_VALUE = typeof RESET_VALUE
+export type RESET_VALUE = typeof RESET_VALUE;
 
 /**
  * A Signal is a reactive value container. The value may change over time, and it may keep track of the diffs between sequential values.
@@ -20,43 +22,43 @@ export interface Signal<Value, Diff = unknown> {
 	/**
 	 * The name of the signal. This is used at runtime for debugging and perf profiling only. It does not need to be globally unique.
 	 */
-	name: string
+	name: string;
 	/**
 	 * The current value of the signal. This is a reactive value, and will update when the signal changes.
 	 * Any computed signal that depends on this signal will be lazily recomputed if this signal changes.
 	 * Any effect that depends on this signal will be rescheduled if this signal changes.
 	 */
-	get(): Value
+	get(): Value;
 
 	/**
 	 * The epoch when this signal's value last changed. Note that this is not the same as when the value was last computed.
 	 * A signal may recompute it's value without changing it.
 	 */
-	lastChangedEpoch: number
+	lastChangedEpoch: number;
 	/**
 	 * Returns the sequence of diffs between the the value at the given epoch and the current value.
 	 * Returns the `RESET_VALUE` constant if there is not enough information to compute the diff sequence.
 	 * @param epoch - The epoch to get diffs since.
 	 */
-	getDiffSince(epoch: number): RESET_VALUE | Diff[]
+	getDiffSince(epoch: number): RESET_VALUE | Diff[];
 	/**
 	 * Returns the current value of the signal without capturing it as a dependency.
 	 * Use this if you need to retrieve the signal's value in a hot loop where the performance overhead of dependency tracking is too high.
 	 */
-	__unsafe__getWithoutCapture(ignoreErrors?: boolean): Value
+	__unsafe__getWithoutCapture(ignoreErrors?: boolean): Value;
 	/** @internal */
-	children: ArraySet<Child>
+	children: ArraySet<Child>;
 }
 
 /** @internal */
 export interface Child {
-	lastTraversedEpoch: number
-	readonly parentSet: ArraySet<Signal<any, any>>
-	readonly parents: Signal<any, any>[]
-	readonly parentEpochs: number[]
-	readonly name: string
-	isActivelyListening: boolean
-	__debug_ancestor_epochs__: Map<Signal<any, any>, number> | null
+	lastTraversedEpoch: number;
+	readonly parentSet: ArraySet<Signal<any, any>>;
+	readonly parents: Signal<any, any>[];
+	readonly parentEpochs: number[];
+	readonly name: string;
+	isActivelyListening: boolean;
+	__debug_ancestor_epochs__: Map<Signal<any, any>, number> | null;
 }
 
 /**
@@ -70,5 +72,5 @@ export type ComputeDiff<Value, Diff> = (
 	previousValue: Value,
 	currentValue: Value,
 	lastComputedEpoch: number,
-	currentEpoch: number
-) => Diff | RESET_VALUE
+	currentEpoch: number,
+) => Diff | RESET_VALUE;

@@ -1,31 +1,34 @@
-import { safeParseUrl } from '@tldraw/editor'
-import { TLEmbedDefinition } from '../../defaultEmbedDefinitions'
+import { safeParseUrl } from "@tldraw/editor";
+import { TLEmbedDefinition } from "../../defaultEmbedDefinitions";
 
 // https://github.com/sindresorhus/escape-string-regexp/blob/main/index.js
 function escapeStringRegexp(string: string) {
-	if (typeof string !== 'string') {
-		throw new TypeError('Expected a string')
+	if (typeof string !== "string") {
+		throw new TypeError("Expected a string");
 	}
 
 	// Escape characters with special meaning either inside or outside character sets.
 	// Use a simple backslash escape when it’s always valid, and a `\xnn` escape when the simpler form would be disallowed by Unicode patterns’ stricter grammar.
-	return string.replace(/[|\\{}()[\]^$+*?.]/g, '\\$&').replace(/-/g, '\\x2d')
+	return string.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&").replace(/-/g, "\\x2d");
 }
 
 /** @public */
-export function matchEmbedUrl(definitions: readonly TLEmbedDefinition[], url: string) {
-	const parsed = safeParseUrl(url)
-	if (!parsed) return
-	const host = parsed.host.replace('www.', '')
+export function matchEmbedUrl(
+	definitions: readonly TLEmbedDefinition[],
+	url: string,
+) {
+	const parsed = safeParseUrl(url);
+	if (!parsed) return;
+	const host = parsed.host.replace("www.", "");
 	for (const localEmbedDef of definitions) {
 		if (checkHostnames(localEmbedDef.hostnames, host)) {
-			const originalUrl = localEmbedDef.fromEmbedUrl(url)
+			const originalUrl = localEmbedDef.fromEmbedUrl(url);
 			if (originalUrl) {
 				return {
 					definition: localEmbedDef,
 					url: originalUrl,
 					embedUrl: url,
-				}
+				};
 			}
 		}
 	}
@@ -33,33 +36,39 @@ export function matchEmbedUrl(definitions: readonly TLEmbedDefinition[], url: st
 
 const globlikeRegExp = (input: string) => {
 	return input
-		.split('*')
+		.split("*")
 		.map((str) => escapeStringRegexp(str))
-		.join('.+')
-}
+		.join(".+");
+};
 
-const checkHostnames = (hostnames: readonly string[], targetHostname: string) => {
+const checkHostnames = (
+	hostnames: readonly string[],
+	targetHostname: string,
+) => {
 	return !!hostnames.find((hostname) => {
-		const re = new RegExp(globlikeRegExp(hostname))
-		return targetHostname.match(re)
-	})
-}
+		const re = new RegExp(globlikeRegExp(hostname));
+		return targetHostname.match(re);
+	});
+};
 
 /** @public */
-export function matchUrl(definitions: readonly TLEmbedDefinition[], url: string) {
-	const parsed = safeParseUrl(url)
-	if (!parsed) return
-	const host = parsed.host.replace('www.', '')
+export function matchUrl(
+	definitions: readonly TLEmbedDefinition[],
+	url: string,
+) {
+	const parsed = safeParseUrl(url);
+	if (!parsed) return;
+	const host = parsed.host.replace("www.", "");
 	for (const localEmbedDef of definitions) {
 		if (checkHostnames(localEmbedDef.hostnames, host)) {
-			const embedUrl = localEmbedDef.toEmbedUrl(url)
+			const embedUrl = localEmbedDef.toEmbedUrl(url);
 
 			if (embedUrl) {
 				return {
 					definition: localEmbedDef,
 					embedUrl,
 					url,
-				}
+				};
 			}
 		}
 	}
@@ -68,11 +77,11 @@ export function matchUrl(definitions: readonly TLEmbedDefinition[], url: string)
 /** @public */
 export type TLEmbedResult =
 	| {
-			definition: TLEmbedDefinition
-			url: string
-			embedUrl: string
+			definition: TLEmbedDefinition;
+			url: string;
+			embedUrl: string;
 	  }
-	| undefined
+	| undefined;
 
 /**
  * Tests whether an URL supports embedding and returns the result. If we encounter an error, we
@@ -83,11 +92,13 @@ export type TLEmbedResult =
  */
 export function getEmbedInfo(
 	definitions: readonly TLEmbedDefinition[],
-	inputUrl: string
+	inputUrl: string,
 ): TLEmbedResult {
 	try {
-		return matchUrl(definitions, inputUrl) ?? matchEmbedUrl(definitions, inputUrl)
+		return (
+			matchUrl(definitions, inputUrl) ?? matchEmbedUrl(definitions, inputUrl)
+		);
 	} catch {
-		return undefined
+		return undefined;
 	}
 }

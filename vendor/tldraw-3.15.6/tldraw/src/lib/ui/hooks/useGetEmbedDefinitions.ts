@@ -1,7 +1,7 @@
-import { useGetEmbedShapeUtil } from './useGetEmbedDefinition'
+import { useGetEmbedShapeUtil } from "./useGetEmbedDefinition";
 
 /** @public */
 export function useGetEmbedDefinitions() {
-	const embedUtil = useGetEmbedShapeUtil()
-	return embedUtil ? embedUtil.getEmbedDefinitions() : []
+	const embedUtil = useGetEmbedShapeUtil();
+	return embedUtil ? embedUtil.getEmbedDefinitions() : [];
 }

@@ -1,3 +1,3 @@
-describe('Highlight shape tool', () => {
-	it.todo('tests the highlight shape tool')
-})
+describe("Highlight shape tool", () => {
+	it.todo("tests the highlight shape tool");
+});

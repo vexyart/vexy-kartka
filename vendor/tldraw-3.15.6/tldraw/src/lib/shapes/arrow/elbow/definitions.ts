@@ -1,10 +1,18 @@
-import { Box, ElbowArrowSnap, Geometry2d, TLShapeId, Vec, VecLike, VecModel } from '@tldraw/editor'
+import {
+	Box,
+	ElbowArrowSnap,
+	Geometry2d,
+	TLShapeId,
+	Vec,
+	VecLike,
+	VecModel,
+} from "@tldraw/editor";
 
 /**
  * The side of a box that an elbow arrow could enter/exit from.
  * @public
  */
-export type ElbowArrowSide = 'top' | 'right' | 'bottom' | 'left'
+export type ElbowArrowSide = "top" | "right" | "bottom" | "left";
 
 /**
  * The reason a particular side of a shape was chosen for an elbow arrow to enter / exit. Used only
@@ -17,7 +25,7 @@ export type ElbowArrowSide = 'top' | 'right' | 'bottom' | 'left'
  *
  * @internal
  */
-export type ElbowArrowSideReason = 'manual' | 'auto' | 'fallback'
+export type ElbowArrowSideReason = "manual" | "auto" | "fallback";
 
 /**
  * A route for an elbow arrow.
@@ -29,32 +37,32 @@ export interface ElbowArrowRoute {
 	 * The name of the route - this is used only for debugging.
 	 * @internal
 	 */
-	name: string
+	name: string;
 	/** The vertices of the route. Draw a line through them to see the route. */
-	points: Vec[]
+	points: Vec[];
 	/** The total distance of the route, in arrow-space pixels. */
-	distance: number
+	distance: number;
 	/**
 	 * Why did we pick edge A?
 	 * @internal
 	 */
-	aEdgePicking: ElbowArrowSideReason
+	aEdgePicking: ElbowArrowSideReason;
 	/**
 	 * Why did we pick edge B?
 	 * @internal
 	 */
-	bEdgePicking: ElbowArrowSideReason
+	bEdgePicking: ElbowArrowSideReason;
 	/**
 	 * Some points on the line are there for more informative than display reasons - e.g. where the
 	 * midpoint handle is. If we draw these in our "draw" style, the line will look weird. We still
 	 * need them for some of the calculations we do, but we want to skip them specifically when
 	 * rendering the arrow.
 	 */
-	skipPointsWhenDrawing: Set<Vec>
+	skipPointsWhenDrawing: Set<Vec>;
 	/**
 	 * The midpoint handle of the route, if any.
 	 */
-	midpointHandle: ElbowArrowMidpointHandle | null
+	midpointHandle: ElbowArrowMidpointHandle | null;
 }
 
 /**
@@ -63,25 +71,25 @@ export interface ElbowArrowRoute {
  * @public
  */
 export interface ElbowArrowMidpointHandle {
-	axis: 'x' | 'y'
+	axis: "x" | "y";
 	/** The start point of the segment in the route that the handle is on. */
-	segmentStart: VecLike
+	segmentStart: VecLike;
 	/** The end point of the segment in the route that the handle is on. */
-	segmentEnd: VecLike
+	segmentEnd: VecLike;
 	/** The position of the handle, in arrow-space. */
-	point: VecLike
+	point: VecLike;
 }
 
-export const ElbowArrowSides = ['right', 'bottom', 'left', 'top'] as const
+export const ElbowArrowSides = ["right", "bottom", "left", "top"] as const;
 
 /**
  * Extracted from {@link ArrowShapeOptions}. Options for one specific arrow.
  * @public
  */
 export interface ElbowArrowOptions {
-	expandElbowLegLength: number
-	minElbowLegLength: number
-	elbowMidpoint: number
+	expandElbowLegLength: number;
+	minElbowLegLength: number;
+	elbowMidpoint: number;
 }
 
 /**
@@ -92,71 +100,72 @@ export const ElbowArrowSideDeltas = {
 	right: { x: 1, y: 0 },
 	bottom: { x: 0, y: 1 },
 	left: { x: -1, y: 0 },
-} as const satisfies Record<ElbowArrowSide, VecModel>
+} as const satisfies Record<ElbowArrowSide, VecModel>;
 
 /**
  * The axis along when each side of a box lies.
  */
 export const ElbowArrowSideAxes = {
-	left: 'x',
-	right: 'x',
-	top: 'y',
-	bottom: 'y',
-} as const satisfies Record<ElbowArrowSide, 'x' | 'y'>
+	left: "x",
+	right: "x",
+	top: "y",
+	bottom: "y",
+} as const satisfies Record<ElbowArrowSide, "x" | "y">;
 
 /**
  * The opposite of each side of a box.
  */
 export const ElbowArrowSideOpposites = {
-	top: 'bottom',
-	right: 'left',
-	bottom: 'top',
-	left: 'right',
-} as const satisfies Record<ElbowArrowSide, ElbowArrowSide>
+	top: "bottom",
+	right: "left",
+	bottom: "top",
+	left: "right",
+} as const satisfies Record<ElbowArrowSide, ElbowArrowSide>;
 
 export const ElbowArrowAxes = {
 	x: {
 		v: (x: number, y: number) => new Vec(x, y),
-		loEdge: 'left',
-		hiEdge: 'right',
-		crossMid: 'midY',
-		gap: 'gapX',
-		midRange: 'midXRange',
-		self: 'x',
-		cross: 'y',
-		size: 'width',
+		loEdge: "left",
+		hiEdge: "right",
+		crossMid: "midY",
+		gap: "gapX",
+		midRange: "midXRange",
+		self: "x",
+		cross: "y",
+		size: "width",
 	},
 	y: {
 		v: (y: number, x: number) => new Vec(x, y),
-		loEdge: 'top',
-		hiEdge: 'bottom',
-		crossMid: 'midX',
-		gap: 'gapY',
-		midRange: 'midYRange',
-		self: 'y',
-		cross: 'x',
-		size: 'height',
+		loEdge: "top",
+		hiEdge: "bottom",
+		crossMid: "midX",
+		gap: "gapY",
+		midRange: "midYRange",
+		self: "y",
+		cross: "x",
+		size: "height",
 	},
-} as const
+} as const;
 
-export type ElbowArrowAxis = (typeof ElbowArrowAxes)[keyof typeof ElbowArrowAxes]
+export type ElbowArrowAxis =
+	(typeof ElbowArrowAxes)[keyof typeof ElbowArrowAxes];
 
-export type ElbowArrowSideWithAxis = ElbowArrowSide | 'x' | 'y'
+export type ElbowArrowSideWithAxis = ElbowArrowSide | "x" | "y";
 
 /** @public */
 export interface ElbowArrowBoxes {
 	/** The starting bounding box */
-	A: Box
+	A: Box;
 	/** The ending bounding box */
-	B: Box
+	B: Box;
 	/** The common bounding box of A and B */
-	common: Box
+	common: Box;
 }
 
 /** @public */
 export interface ElbowArrowRange {
-	min: number
-	max: number
+	min: number;
+	max: number;
 }
 
 /**
@@ -167,25 +176,25 @@ export interface ElbowArrowEdge {
 	/**
 	 * The co-ordinate of the edge. An x-coordinate if left/right, a y-coordinate if top/bottom.
 	 */
-	value: number
+	value: number;
 	/**
 	 * The co-ordinate of the edge, expanded by {@link ArrowShapeOptions.expandElbowLegLength}. May
 	 * be null if the target is a point.
 	 */
-	expanded: number | null
+	expanded: number | null;
 	/**
 	 * The usable range of the edge along its cross-axis. Y-coordinates if left/right, x-coordinated
 	 * if top/bottom.
 	 */
-	cross: ElbowArrowRange
+	cross: ElbowArrowRange;
 	/**
 	 * The point of the target along the edge, constrained to within {@link ElbowArrowEdge.cross}.
 	 */
-	crossTarget: number
+	crossTarget: number;
 	/**
 	 * Whether the cross-axis range is shrunk from the original range to make space for the other shape.
 	 */
-	isPartial: boolean
+	isPartial: boolean;
 }
 
 /**
@@ -194,10 +203,10 @@ export interface ElbowArrowEdge {
  * @public
  */
 export interface ElbowArrowBoxEdges {
-	top: ElbowArrowEdge | null
-	right: ElbowArrowEdge | null
-	bottom: ElbowArrowEdge | null
-	left: ElbowArrowEdge | null
+	top: ElbowArrowEdge | null;
+	right: ElbowArrowEdge | null;
+	bottom: ElbowArrowEdge | null;
+	left: ElbowArrowEdge | null;
 }
 
 /**
@@ -205,11 +214,11 @@ export interface ElbowArrowBoxEdges {
  */
 export interface ElbowArrowBox {
 	/** The original bounding box */
-	original: Box
+	original: Box;
 	/**
 	 * The bounding box, expanded by {@link ArrowShapeOptions.expandElbowLegLength}.
 	 */
-	expanded: Box
+	expanded: Box;
 }
 
 /**
@@ -217,33 +226,33 @@ export interface ElbowArrowBox {
  */
 export interface ElbowArrowTargetBox extends ElbowArrowBox {
 	/** What specific point in the box are we aiming for? */
-	target: Vec
+	target: Vec;
 	/**
 	 * If true, the arrow should end at `target`. If false, the arrow should end at the edge of the
 	 * shape, pointing at `target`.
 	 */
-	isExact: boolean
+	isExact: boolean;
 	/**
 	 * How far away from this box should the arrow terminate to leave space for the arrowhead?
 	 */
-	arrowheadOffset: number
+	arrowheadOffset: number;
 	/**
 	 * The minimum length of the segment of the arrow that actually reaches the target - and has the
 	 * arrowhead on it.
 	 */
-	minEndSegmentLength: number
+	minEndSegmentLength: number;
 	/**
 	 * The usable edges of the box.
 	 */
-	edges: ElbowArrowBoxEdges
+	edges: ElbowArrowBoxEdges;
 	/**
 	 * The geometry of the bound shape, in arrow space.
 	 */
-	geometry: Geometry2d | null
+	geometry: Geometry2d | null;
 	/**
 	 * Are we treating this target as a single point in space rather than a bounding box?
 	 */
-	isPoint: boolean
+	isPoint: boolean;
 }
 
 /** @public */
@@ -251,47 +260,47 @@ export interface ElbowArrowInfoWithoutRoute {
 	/**
 	 * The options used for this elbow arrow
 	 */
-	options: ElbowArrowOptions
+	options: ElbowArrowOptions;
 
 	/**
 	 * If false, A is the start shape and B is the end shape. If true, A is the end shape and B is
 	 * the start shape.
 	 */
-	swapOrder: boolean
+	swapOrder: boolean;
 
 	/**
 	 * One of the two shapes we're drawing an arrow between. Could be either the start or end
 	 * depending on `swapOrder`.
 	 */
-	A: ElbowArrowTargetBox
+	A: ElbowArrowTargetBox;
 	/**
 	 * The other shape we're drawing an arrow between. Could be either the start or end
 	 * depending on `swapOrder`.
 	 */
-	B: ElbowArrowTargetBox
+	B: ElbowArrowTargetBox;
 	/**
 	 * The common bounding box of A and B.
 	 */
-	common: ElbowArrowBox
+	common: ElbowArrowBox;
 
 	/**
 	 * The gap between the right edge of A and the left edge of B.
 	 */
-	gapX: number
+	gapX: number;
 	/**
 	 * The gap between the bottom edge of A and the top edge of B.
 	 */
-	gapY: number
+	gapY: number;
 	/**
 	 * The X coordinate of the middle line between the two boxes. If the boxes are too close or
 	 * overlap, this may be null.
 	 */
-	midX: number | null
+	midX: number | null;
 	/**
 	 * The Y coordinate of the middle line between the two boxes. If the boxes are too close or
 	 * overlap, this may be null.
 	 */
-	midY: number | null
+	midY: number | null;
 }
 
 /** @public */
@@ -299,52 +308,52 @@ export interface ElbowArrowInfo extends ElbowArrowInfoWithoutRoute {
 	/**
 	 * The route of the arrow.
 	 */
-	route: ElbowArrowRoute | null
+	route: ElbowArrowRoute | null;
 
-	midXRange: { lo: number; hi: number } | null
-	midYRange: { lo: number; hi: number } | null
+	midXRange: { lo: number; hi: number } | null;
+	midYRange: { lo: number; hi: number } | null;
 }
 
 export interface ElbowArrowTerminal {
 	/**
 	 * The id of the shape we're binding to, if any.
 	 */
-	targetShapeId: TLShapeId | null
+	targetShapeId: TLShapeId | null;
 	/**
 	 * The side of the box that the arrow should enter from.
 	 */
-	side: ElbowArrowSideWithAxis | null
+	side: ElbowArrowSideWithAxis | null;
 	/**
 	 * The bounding box of the shape. May have width/height of 0 if the shape is a point.
 	 */
-	bounds: Box
+	bounds: Box;
 	/**
 	 * The geometry of the we're binding to, if it exists.
 	 */
-	geometry: Geometry2d | null
+	geometry: Geometry2d | null;
 	/**
 	 * The target point of the arrow.
 	 */
-	target: Vec
+	target: Vec;
 	/**
 	 * How far away from the target should the arrow terminate to leave space for the arrowhead?
 	 */
-	arrowheadOffset: number
+	arrowheadOffset: number;
 	/**
 	 * The minimum length of the segment of the arrow that actually reaches the target - and has the
 	 * arrowhead on it.
 	 */
-	minEndSegmentLength: number
+	minEndSegmentLength: number;
 	/**
 	 * Whether the target is an exact point. within a shape's geometry.
 	 */
-	isExact: boolean
+	isExact: boolean;
 	/**
 	 * Whether the target is a point, rather than a bounding box
 	 */
-	isPoint: boolean
+	isPoint: boolean;
 	/**
 	 * How did this binding get snapped to the target shape?
 	 */
-	snap: ElbowArrowSnap
+	snap: ElbowArrowSnap;
 }

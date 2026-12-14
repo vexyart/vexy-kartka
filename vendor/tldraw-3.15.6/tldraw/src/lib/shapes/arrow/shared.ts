@@ -9,50 +9,50 @@ import {
 	TLShape,
 	TLShapeId,
 	Vec,
-} from '@tldraw/editor'
-import { createComputedCache } from '@tldraw/store'
-import { TLArrowInfo } from './arrow-types'
-import { getCurvedArrowInfo } from './curved-arrow'
-import { getElbowArrowInfo } from './elbow/getElbowArrowInfo'
-import { getStraightArrowInfo } from './straight-arrow'
+} from "@tldraw/editor";
+import { createComputedCache } from "@tldraw/store";
+import { TLArrowInfo } from "./arrow-types";
+import { getCurvedArrowInfo } from "./curved-arrow";
+import { getElbowArrowInfo } from "./elbow/getElbowArrowInfo";
+import { getStraightArrowInfo } from "./straight-arrow";
 
-const MIN_ARROW_BEND = 8
+const MIN_ARROW_BEND = 8;
 
 export function getIsArrowStraight(shape: TLArrowShape) {
-	if (shape.props.kind !== 'arc') return false
-	return Math.abs(shape.props.bend) < MIN_ARROW_BEND * shape.props.scale // snap to +-8px
+	if (shape.props.kind !== "arc") return false;
+	return Math.abs(shape.props.bend) < MIN_ARROW_BEND * shape.props.scale; // snap to +-8px
 }
 
 export interface BoundShapeInfo<T extends TLShape = TLShape> {
-	shape: T
-	didIntersect: boolean
-	isExact: boolean
-	isClosed: boolean
-	transform: Mat
-	geometry: Geometry2d
+	shape: T;
+	didIntersect: boolean;
+	isExact: boolean;
+	isClosed: boolean;
+	transform: Mat;
+	geometry: Geometry2d;
 }
 
 export function getBoundShapeInfoForTerminal(
 	editor: Editor,
 	arrow: TLArrowShape,
-	terminalName: 'start' | 'end'
+	terminalName: "start" | "end",
 ): BoundShapeInfo | undefined {
 	const binding = editor
-		.getBindingsFromShape<TLArrowBinding>(arrow, 'arrow')
-		.find((b) => b.props.terminal === terminalName)
-	if (!binding) return
+		.getBindingsFromShape<TLArrowBinding>(arrow, "arrow")
+		.find((b) => b.props.terminal === terminalName);
+	if (!binding) return;
 
-	const boundShape = editor.getShape(binding.toId)!
-	if (!boundShape) return
-	const transform = editor.getShapePageTransform(boundShape)!
+	const boundShape = editor.getShape(binding.toId)!;
+	if (!boundShape) return;
+	const transform = editor.getShapePageTransform(boundShape)!;
 	const hasArrowhead =
-		terminalName === 'start'
-			? arrow.props.arrowheadStart !== 'none'
-			: arrow.props.arrowheadEnd !== 'none'
+		terminalName === "start"
+			? arrow.props.arrowheadStart !== "none"
+			: arrow.props.arrowheadEnd !== "none";
 	const geometry = editor.getShapeGeometry(
 		boundShape,
-		hasArrowhead ? undefined : { context: '@tldraw/arrow-without-arrowhead' }
-	)
+		hasArrowhead ? undefined : { context: "@tldraw/arrow-without-arrowhead" },
+	);
 
 	return {
 		shape: boundShape,
@@ -61,25 +61,25 @@ export function getBoundShapeInfoForTerminal(
 		isExact: binding.props.isExact,
 		didIntersect: false,
 		geometry,
-	}
+	};
 }
 
 export function getArrowTerminalInArrowSpace(
 	editor: Editor,
 	arrowPageTransform: Mat,
 	binding: TLArrowBinding,
-	forceImprecise: boolean
+	forceImprecise: boolean,
 ) {
-	const boundShape = editor.getShape(binding.toId)
+	const boundShape = editor.getShape(binding.toId);
 
 	if (!boundShape) {
 		// this can happen in multiplayer contexts where the shape is being deleted
-		return new Vec(0, 0)
+		return new Vec(0, 0);
 	} else {
 		// Find the actual local point of the normalized terminal on
 		// the bound shape and transform it to page space, then transform
 		// it to arrow space
-		const { point, size } = editor.getShapeGeometry(boundShape).bounds
+		const { point, size } = editor.getShapeGeometry(boundShape).bounds;
 		const shapePoint = Vec.Add(
 			point,
 			Vec.MulV(
@@ -87,56 +87,69 @@ export function getArrowTerminalInArrowSpace(
 				binding.props.isPrecise || forceImprecise
 					? binding.props.normalizedAnchor
 					: { x: 0.5, y: 0.5 },
-				size
-			)
-		)
-		const pagePoint = Mat.applyToPoint(editor.getShapePageTransform(boundShape)!, shapePoint)
-		const arrowPoint = Mat.applyToPoint(Mat.Inverse(arrowPageTransform), pagePoint)
-		return arrowPoint
+				size,
+			),
+		);
+		const pagePoint = Mat.applyToPoint(
+			editor.getShapePageTransform(boundShape)!,
+			shapePoint,
+		);
+		const arrowPoint = Mat.applyToPoint(
+			Mat.Inverse(arrowPageTransform),
+			pagePoint,
+		);
+		return arrowPoint;
 	}
 }
 
 /** @public */
 export interface TLArrowBindings {
-	start: TLArrowBinding | undefined
-	end: TLArrowBinding | undefined
+	start: TLArrowBinding | undefined;
+	end: TLArrowBinding | undefined;
 }
 
 const arrowBindingsCache = createComputedCache(
-	'arrow bindings',
+	"arrow bindings",
 	(editor: Editor, arrow: TLArrowShape) => {
-		const bindings = editor.getBindingsFromShape<TLArrowBinding>(arrow.id, 'arrow')
+		const bindings = editor.getBindingsFromShape<TLArrowBinding>(
+			arrow.id,
+			"arrow",
+		);
 		return {
-			start: bindings.find((b) => b.props.terminal === 'start'),
-			end: bindings.find((b) => b.props.terminal === 'end'),
-		}
+			start: bindings.find((b) => b.props.terminal === "start"),
+			end: bindings.find((b) => b.props.terminal === "end"),
+		};
 	},
 	{
 		// we only look at the arrow IDs:
 		areRecordsEqual: (a, b) => a.id === b.id,
 		// the records should stay the same:
 		areResultsEqual: (a, b) => a.start === b.start && a.end === b.end,
-	}
-)
+	},
+);
 
 /** @public */
-export function getArrowBindings(editor: Editor, shape: TLArrowShape): TLArrowBindings {
-	return arrowBindingsCache.get(editor, shape.id)!
+export function getArrowBindings(
+	editor: Editor,
+	shape: TLArrowShape,
+): TLArrowBindings {
+	return arrowBindingsCache.get(editor, shape.id)!;
 }
 
 const arrowInfoCache = createComputedCache<Editor, TLArrowInfo, TLArrowShape>(
-	'arrow info',
+	"arrow info",
 	(editor: Editor, shape: TLArrowShape): TLArrowInfo => {
-		const bindings = getArrowBindings(editor, shape)
-		if (shape.props.kind === 'elbow') {
-			const elbowInfo = getElbowArrowInfo(editor, shape, bindings)
-			if (!elbowInfo?.route) return getStraightArrowInfo(editor, shape, bindings)
+		const bindings = getArrowBindings(editor, shape);
+		if (shape.props.kind === "elbow") {
+			const elbowInfo = getElbowArrowInfo(editor, shape, bindings);
+			if (!elbowInfo?.route)
+				return getStraightArrowInfo(editor, shape, bindings);
 
-			const start = elbowInfo.swapOrder ? elbowInfo.B : elbowInfo.A
-			const end = elbowInfo.swapOrder ? elbowInfo.A : elbowInfo.B
+			const start = elbowInfo.swapOrder ? elbowInfo.B : elbowInfo.A;
+			const end = elbowInfo.swapOrder ? elbowInfo.A : elbowInfo.B;
 
 			return {
-				type: 'elbow',
+				type: "elbow",
 				bindings,
 				start: {
 					handle: start.target,
@@ -151,62 +164,62 @@ const arrowInfoCache = createComputedCache<Editor, TLArrowInfo, TLArrowShape>(
 				elbow: elbowInfo,
 				route: elbowInfo.route,
 				isValid: true,
-			}
+			};
 		}
 
 		if (getIsArrowStraight(shape)) {
-			return getStraightArrowInfo(editor, shape, bindings)
+			return getStraightArrowInfo(editor, shape, bindings);
 		} else {
-			return getCurvedArrowInfo(editor, shape, bindings)
+			return getCurvedArrowInfo(editor, shape, bindings);
 		}
 	},
 	{
 		areRecordsEqual: (a, b) => a.props === b.props,
 		areResultsEqual: isEqualAllowingForFloatingPointErrors,
-	}
-)
+	},
+);
 
 /** @public */
 export function getArrowInfo(editor: Editor, shape: TLArrowShape | TLShapeId) {
-	const id = typeof shape === 'string' ? shape : shape.id
-	return arrowInfoCache.get(editor, id)
+	const id = typeof shape === "string" ? shape : shape.id;
+	return arrowInfoCache.get(editor, id);
 }
 
 /** @public */
 export function getArrowTerminalsInArrowSpace(
 	editor: Editor,
 	shape: TLArrowShape,
-	bindings: TLArrowBindings
+	bindings: TLArrowBindings,
 ) {
-	const arrowPageTransform = editor.getShapePageTransform(shape)!
+	const arrowPageTransform = editor.getShapePageTransform(shape)!;
 
 	const boundShapeRelationships = getBoundShapeRelationships(
 		editor,
 		bindings.start?.toId,
-		bindings.end?.toId
-	)
+		bindings.end?.toId,
+	);
 
 	const start = bindings.start
 		? getArrowTerminalInArrowSpace(
 				editor,
 				arrowPageTransform,
 				bindings.start,
-				boundShapeRelationships === 'double-bound' ||
-					boundShapeRelationships === 'start-contains-end'
+				boundShapeRelationships === "double-bound" ||
+					boundShapeRelationships === "start-contains-end",
 			)
-		: Vec.From(shape.props.start)
+		: Vec.From(shape.props.start);
 
 	const end = bindings.end
 		? getArrowTerminalInArrowSpace(
 				editor,
 				arrowPageTransform,
 				bindings.end,
-				boundShapeRelationships === 'double-bound' ||
-					boundShapeRelationships === 'end-contains-start'
+				boundShapeRelationships === "double-bound" ||
+					boundShapeRelationships === "end-contains-start",
 			)
-		: Vec.From(shape.props.end)
+		: Vec.From(shape.props.end);
 
-	return { start, end }
+	return { start, end };
 }
 
 /**
@@ -217,34 +230,34 @@ export function createOrUpdateArrowBinding(
 	editor: Editor,
 	arrow: TLArrowShape | TLShapeId,
 	target: TLShape | TLShapeId,
-	props: TLArrowBindingProps
+	props: TLArrowBindingProps,
 ) {
-	const arrowId = typeof arrow === 'string' ? arrow : arrow.id
-	const targetId = typeof target === 'string' ? target : target.id
+	const arrowId = typeof arrow === "string" ? arrow : arrow.id;
+	const targetId = typeof target === "string" ? target : target.id;
 
 	const existingMany = editor
-		.getBindingsFromShape<TLArrowBinding>(arrowId, 'arrow')
-		.filter((b) => b.props.terminal === props.terminal)
+		.getBindingsFromShape<TLArrowBinding>(arrowId, "arrow")
+		.filter((b) => b.props.terminal === props.terminal);
 
 	// if we've somehow ended up with too many bindings, delete the extras
 	if (existingMany.length > 1) {
-		editor.deleteBindings(existingMany.slice(1))
+		editor.deleteBindings(existingMany.slice(1));
 	}
 
-	const existing = existingMany[0]
+	const existing = existingMany[0];
 	if (existing) {
 		editor.updateBinding({
 			...existing,
 			toId: targetId,
 			props,
-		})
+		});
 	} else {
 		editor.createBinding({
-			type: 'arrow',
+			type: "arrow",
 			fromId: arrowId,
 			toId: targetId,
 			props,
-		})
+		});
 	}
 }
 
@@ -252,20 +265,24 @@ export function createOrUpdateArrowBinding(
  * Remove any arrow bindings for a particular terminal.
  * @internal
  */
-export function removeArrowBinding(editor: Editor, arrow: TLArrowShape, terminal: 'start' | 'end') {
+export function removeArrowBinding(
+	editor: Editor,
+	arrow: TLArrowShape,
+	terminal: "start" | "end",
+) {
 	const existing = editor
-		.getBindingsFromShape<TLArrowBinding>(arrow, 'arrow')
-		.filter((b) => b.props.terminal === terminal)
+		.getBindingsFromShape<TLArrowBinding>(arrow, "arrow")
+		.filter((b) => b.props.terminal === terminal);
 
-	editor.deleteBindings(existing)
+	editor.deleteBindings(existing);
 }
 
 /** @internal */
-export const MIN_ARROW_LENGTH = 10
+export const MIN_ARROW_LENGTH = 10;
 /** @internal */
-export const BOUND_ARROW_OFFSET = 10
+export const BOUND_ARROW_OFFSET = 10;
 /** @internal */
-export const WAY_TOO_BIG_ARROW_BEND_FACTOR = 10
+export const WAY_TOO_BIG_ARROW_BEND_FACTOR = 10;
 
 /** @public */
 export const STROKE_SIZES: Record<string, number> = {
@@ -273,7 +290,7 @@ export const STROKE_SIZES: Record<string, number> = {
 	m: 3.5,
 	l: 5,
 	xl: 10,
-}
+};
 
 /**
  * Get the relationships for an arrow that has two bound shape terminals.
@@ -291,15 +308,15 @@ export const STROKE_SIZES: Record<string, number> = {
 export function getBoundShapeRelationships(
 	editor: Editor,
 	startShapeId?: TLShapeId,
-	endShapeId?: TLShapeId
+	endShapeId?: TLShapeId,
 ) {
-	if (!startShapeId || !endShapeId) return 'safe'
-	if (startShapeId === endShapeId) return 'double-bound'
-	const startBounds = editor.getShapePageBounds(startShapeId)
-	const endBounds = editor.getShapePageBounds(endShapeId)
+	if (!startShapeId || !endShapeId) return "safe";
+	if (startShapeId === endShapeId) return "double-bound";
+	const startBounds = editor.getShapePageBounds(startShapeId);
+	const endBounds = editor.getShapePageBounds(endShapeId);
 	if (startBounds && endBounds) {
-		if (startBounds.contains(endBounds)) return 'start-contains-end'
-		if (endBounds.contains(startBounds)) return 'end-contains-start'
+		if (startBounds.contains(endBounds)) return "start-contains-end";
+		if (endBounds.contains(startBounds)) return "end-contains-start";
 	}
-	return 'safe'
+	return "safe";
 }

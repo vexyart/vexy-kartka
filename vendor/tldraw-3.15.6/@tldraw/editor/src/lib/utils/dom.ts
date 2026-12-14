@@ -13,14 +13,14 @@ if the user clicks on a handle but the pointerup does not fire for
 whatever reason.
 */
 
-import React from 'react'
-import { debugFlags, pointerCaptureTrackingObject } from './debug-flags'
+import React from "react";
+import { debugFlags, pointerCaptureTrackingObject } from "./debug-flags";
 
 /** @public */
 export function loopToHtmlElement(elm: Element): HTMLElement {
-	if (elm.nodeType === Node.ELEMENT_NODE) return elm as HTMLElement
-	if (elm.parentElement) return loopToHtmlElement(elm.parentElement)
-	else throw Error('Could not find a parent element of an HTML type!')
+	if (elm.nodeType === Node.ELEMENT_NODE) return elm as HTMLElement;
+	if (elm.parentElement) return loopToHtmlElement(elm.parentElement);
+	else throw Error("Could not find a parent element of an HTML type!");
 }
 
 /**
@@ -36,69 +36,71 @@ export function loopToHtmlElement(elm: Element): HTMLElement {
  * @public
  */
 export function preventDefault(event: React.BaseSyntheticEvent | Event) {
-	event.preventDefault()
+	event.preventDefault();
 	if (debugFlags.logPreventDefaults.get()) {
-		console.warn('preventDefault called on event:', event)
+		console.warn("preventDefault called on event:", event);
 	}
 }
 
 /** @public */
 export function setPointerCapture(
 	element: Element,
-	event: React.PointerEvent<Element> | PointerEvent
+	event: React.PointerEvent<Element> | PointerEvent,
 ) {
-	element.setPointerCapture(event.pointerId)
+	element.setPointerCapture(event.pointerId);
 	if (debugFlags.logPointerCaptures.get()) {
-		const trackingObj = pointerCaptureTrackingObject.get()
-		trackingObj.set(element, (trackingObj.get(element) ?? 0) + 1)
-		console.warn('setPointerCapture called on element:', element, event)
+		const trackingObj = pointerCaptureTrackingObject.get();
+		trackingObj.set(element, (trackingObj.get(element) ?? 0) + 1);
+		console.warn("setPointerCapture called on element:", element, event);
 	}
 }
 
 /** @public */
 export function releasePointerCapture(
 	element: Element,
-	event: React.PointerEvent<Element> | PointerEvent
+	event: React.PointerEvent<Element> | PointerEvent,
 ) {
 	if (!element.hasPointerCapture(event.pointerId)) {
-		return
+		return;
 	}
 
-	element.releasePointerCapture(event.pointerId)
+	element.releasePointerCapture(event.pointerId);
 	if (debugFlags.logPointerCaptures.get()) {
-		const trackingObj = pointerCaptureTrackingObject.get()
+		const trackingObj = pointerCaptureTrackingObject.get();
 		if (trackingObj.get(element) === 1) {
-			trackingObj.delete(element)
+			trackingObj.delete(element);
 		} else if (trackingObj.has(element)) {
-			trackingObj.set(element, trackingObj.get(element)! - 1)
+			trackingObj.set(element, trackingObj.get(element)! - 1);
 		} else {
-			console.warn('Release without capture')
+			console.warn("Release without capture");
 		}
-		console.warn('releasePointerCapture called on element:', element, event)
+		console.warn("releasePointerCapture called on element:", element, event);
 	}
 }
 
 /** @public */
-export const stopEventPropagation = (e: any) => e.stopPropagation()
+export const stopEventPropagation = (e: any) => e.stopPropagation();
 
 /** @internal */
 export const setStyleProperty = (
 	elm: HTMLElement | null,
 	property: string,
-	value: string | number
+	value: string | number,
 ) => {
-	if (!elm) return
-	elm.style.setProperty(property, value as string)
-}
+	if (!elm) return;
+	elm.style.setProperty(property, value as string);
+};
 
 /** @internal */
 export function activeElementShouldCaptureKeys(allowButtons = false) {
-	const { activeElement } = document
-	const elements = allowButtons ? ['input', 'textarea'] : ['input', 'select', 'button', 'textarea']
+	const { activeElement } = document;
+	const elements = allowButtons
+		? ["input", "textarea"]
+		: ["input", "select", "button", "textarea"];
 	return !!(
 		activeElement &&
 		((activeElement as HTMLElement).isContentEditable ||
 			elements.indexOf(activeElement.tagName.toLowerCase()) > -1 ||
-			activeElement.classList.contains('tlui-slider__thumb'))
-	)
+			activeElement.classList.contains("tlui-slider__thumb"))
+	);
 }

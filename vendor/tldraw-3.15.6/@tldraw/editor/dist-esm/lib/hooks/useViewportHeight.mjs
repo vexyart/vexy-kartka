@@ -10,27 +10,29 @@ import { useLayoutEffect, useState } from "react";
  * while using the virtual keyboard.
  */
 function useViewportHeight() {
-  const visualViewport = window.visualViewport;
-  const [height, setHeight] = useState(
-    () => visualViewport ? visualViewport.height + visualViewport.offsetTop : window.innerHeight
-  );
-  useLayoutEffect(() => {
-    const handleResize = () => {
-      const visualViewport2 = window.visualViewport;
-      setHeight(
-        () => visualViewport2 ? visualViewport2.height + visualViewport2.offsetTop : window.innerHeight
-      );
-    };
-    window.visualViewport?.addEventListener("resize", handleResize);
-    window.visualViewport?.addEventListener("scroll", handleResize);
-    return () => {
-      window.visualViewport?.removeEventListener("resize", handleResize);
-      window.visualViewport?.removeEventListener("scroll", handleResize);
-    };
-  }, []);
-  return height;
+	const visualViewport = window.visualViewport;
+	const [height, setHeight] = useState(() =>
+		visualViewport
+			? visualViewport.height + visualViewport.offsetTop
+			: window.innerHeight,
+	);
+	useLayoutEffect(() => {
+		const handleResize = () => {
+			const visualViewport2 = window.visualViewport;
+			setHeight(() =>
+				visualViewport2
+					? visualViewport2.height + visualViewport2.offsetTop
+					: window.innerHeight,
+			);
+		};
+		window.visualViewport?.addEventListener("resize", handleResize);
+		window.visualViewport?.addEventListener("scroll", handleResize);
+		return () => {
+			window.visualViewport?.removeEventListener("resize", handleResize);
+			window.visualViewport?.removeEventListener("scroll", handleResize);
+		};
+	}, []);
+	return height;
 }
-export {
-  useViewportHeight
-};
+export { useViewportHeight };
 //# sourceMappingURL=useViewportHeight.mjs.map

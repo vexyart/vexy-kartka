@@ -299,10 +299,7 @@
 			"lastCommittedPoint": null,
 			"startArrowhead": null,
 			"endArrowhead": null,
-			"points": [
-				[0, 0],
-				[31.612003930040373, -40.796572639443866]
-			]
+			"points": [[0, 0], [31.612003930040373, -40.796572639443866]]
 		},
 		{
 			"type": "line",
@@ -336,10 +333,7 @@
 			"lastCommittedPoint": null,
 			"startArrowhead": null,
 			"endArrowhead": null,
-			"points": [
-				[0, 0],
-				[30.25172824363335, 37.69945063278442]
-			]
+			"points": [[0, 0], [30.25172824363335, 37.69945063278442]]
 		},
 		{
 			"type": "ellipse",
@@ -515,10 +509,7 @@
 			"updated": 1716495544216,
 			"link": null,
 			"locked": false,
-			"points": [
-				[0, 0],
-				[0.0001, 0.0001]
-			],
+			"points": [[0, 0], [0.0001, 0.0001]],
 			"lastCommittedPoint": null,
 			"simulatePressure": true,
 			"pressures": []
@@ -550,10 +541,7 @@
 			"updated": 1716495544216,
 			"link": null,
 			"locked": false,
-			"points": [
-				[0, 0],
-				[0.0001, 0.0001]
-			],
+			"points": [[0, 0], [0.0001, 0.0001]],
 			"lastCommittedPoint": null,
 			"simulatePressure": true,
 			"pressures": []
@@ -590,10 +578,7 @@
 			"lastCommittedPoint": null,
 			"startArrowhead": null,
 			"endArrowhead": null,
-			"points": [
-				[0, 0],
-				[-3.1163746362394704, 39.21438083934686]
-			]
+			"points": [[0, 0], [-3.1163746362394704, 39.21438083934686]]
 		},
 		{
 			"type": "line",
@@ -863,10 +848,7 @@
 			"lastCommittedPoint": null,
 			"startArrowhead": null,
 			"endArrowhead": null,
-			"points": [
-				[0, 0],
-				[3.1163746362394704, 39.21438083934686]
-			]
+			"points": [[0, 0], [3.1163746362394704, 39.21438083934686]]
 		},
 		{
 			"type": "line",
@@ -1080,10 +1062,7 @@
 			"updated": 1716495544216,
 			"link": null,
 			"locked": false,
-			"points": [
-				[0, 0],
-				[0.0001, 0.0001]
-			],
+			"points": [[0, 0], [0.0001, 0.0001]],
 			"lastCommittedPoint": null,
 			"simulatePressure": true,
 			"pressures": []
@@ -1115,10 +1094,7 @@
 			"updated": 1716495544216,
 			"link": null,
 			"locked": false,
-			"points": [
-				[0, 0],
-				[0.0001, 0.0001]
-			],
+			"points": [[0, 0], [0.0001, 0.0001]],
 			"lastCommittedPoint": null,
 			"simulatePressure": true,
 			"pressures": []

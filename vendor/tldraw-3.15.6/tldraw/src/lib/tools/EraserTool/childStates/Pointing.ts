@@ -4,29 +4,30 @@ import {
 	TLGroupShape,
 	TLPointerEventInfo,
 	TLShapeId,
-} from '@tldraw/editor'
+} from "@tldraw/editor";
 
 export class Pointing extends StateNode {
-	static override id = 'pointing'
+	static override id = "pointing";
 
 	override onEnter() {
-		const zoomLevel = this.editor.getZoomLevel()
-		const currentPageShapesSorted = this.editor.getCurrentPageRenderingShapesSorted()
+		const zoomLevel = this.editor.getZoomLevel();
+		const currentPageShapesSorted =
+			this.editor.getCurrentPageRenderingShapesSorted();
 		const {
 			inputs: { currentPagePoint },
-		} = this.editor
+		} = this.editor;
 
-		const erasing = new Set<TLShapeId>()
+		const erasing = new Set<TLShapeId>();
 
-		const initialSize = erasing.size
+		const initialSize = erasing.size;
 
 		for (let n = currentPageShapesSorted.length, i = n - 1; i >= 0; i--) {
-			const shape = currentPageShapesSorted[i]
+			const shape = currentPageShapesSorted[i];
 			if (
 				this.editor.isShapeOrAncestorLocked(shape) ||
-				this.editor.isShapeOfType<TLGroupShape>(shape, 'group')
+				this.editor.isShapeOfType<TLGroupShape>(shape, "group")
 			) {
-				continue
+				continue;
 			}
 
 			if (
@@ -35,70 +36,70 @@ export class Pointing extends StateNode {
 					margin: this.editor.options.hitTestMargin / zoomLevel,
 				})
 			) {
-				const hitShape = this.editor.getOutermostSelectableShape(shape)
+				const hitShape = this.editor.getOutermostSelectableShape(shape);
 				// If we've hit a frame after hitting any other shape, stop here
 				if (
-					this.editor.isShapeOfType<TLFrameShape>(hitShape, 'frame') &&
+					this.editor.isShapeOfType<TLFrameShape>(hitShape, "frame") &&
 					erasing.size > initialSize
 				) {
-					break
+					break;
 				}
 
-				erasing.add(hitShape.id)
+				erasing.add(hitShape.id);
 			}
 		}
 
-		this.editor.setErasingShapes([...erasing])
+		this.editor.setErasingShapes([...erasing]);
 	}
 
 	override onLongPress(info: TLPointerEventInfo) {
-		this.startErasing(info)
+		this.startErasing(info);
 	}
 
 	override onExit(_info: any, to: string) {
-		if (to !== 'erasing') {
-			this.editor.setErasingShapes([])
+		if (to !== "erasing") {
+			this.editor.setErasingShapes([]);
 		}
 	}
 
 	override onPointerMove(info: TLPointerEventInfo) {
 		if (this.editor.inputs.isDragging) {
-			this.startErasing(info)
+			this.startErasing(info);
 		}
 	}
 
 	override onPointerUp() {
-		this.complete()
+		this.complete();
 	}
 
 	override onCancel() {
-		this.cancel()
+		this.cancel();
 	}
 
 	override onComplete() {
-		this.complete()
+		this.complete();
 	}
 
 	override onInterrupt() {
-		this.cancel()
+		this.cancel();
 	}
 
 	private startErasing(info: TLPointerEventInfo) {
-		this.parent.transition('erasing', info)
+		this.parent.transition("erasing", info);
 	}
 
 	complete() {
-		const erasingShapeIds = this.editor.getErasingShapeIds()
+		const erasingShapeIds = this.editor.getErasingShapeIds();
 
 		if (erasingShapeIds.length) {
-			this.editor.markHistoryStoppingPoint('erase end')
-			this.editor.deleteShapes(erasingShapeIds)
+			this.editor.markHistoryStoppingPoint("erase end");
+			this.editor.deleteShapes(erasingShapeIds);
 		}
 
-		this.parent.transition('idle')
+		this.parent.transition("idle");
 	}
 
 	cancel() {
-		this.parent.transition('idle')
+		this.parent.transition("idle");
 	}
 }

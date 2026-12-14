@@ -7,10 +7,10 @@ import {
 	TLDrawShapeSegment,
 	Vec,
 	modulate,
-} from '@tldraw/editor'
-import { StrokeOptions } from '../shared/freehand/types'
+} from "@tldraw/editor";
+import { StrokeOptions } from "../shared/freehand/types";
 
-const PEN_EASING = (t: number) => t * 0.65 + SIN((t * PI) / 2) * 0.35
+const PEN_EASING = (t: number) => t * 0.65 + SIN((t * PI) / 2) * 0.35;
 
 const simulatePressureSettings = (strokeWidth: number): StrokeOptions => {
 	return {
@@ -20,8 +20,8 @@ const simulatePressureSettings = (strokeWidth: number): StrokeOptions => {
 		smoothing: 0.62,
 		easing: EASINGS.easeOutSine,
 		simulatePressure: true,
-	}
-}
+	};
+};
 
 const realPressureSettings = (strokeWidth: number): StrokeOptions => {
 	return {
@@ -31,8 +31,8 @@ const realPressureSettings = (strokeWidth: number): StrokeOptions => {
 		smoothing: 0.62,
 		simulatePressure: false,
 		easing: PEN_EASING,
-	}
-}
+	};
+};
 
 const solidSettings = (strokeWidth: number): StrokeOptions => {
 	return {
@@ -42,8 +42,8 @@ const solidSettings = (strokeWidth: number): StrokeOptions => {
 		smoothing: 0.62,
 		simulatePressure: false,
 		easing: EASINGS.linear,
-	}
-}
+	};
+};
 
 const solidRealPressureSettings = (strokeWidth: number): StrokeOptions => {
 	return {
@@ -53,15 +53,15 @@ const solidRealPressureSettings = (strokeWidth: number): StrokeOptions => {
 		smoothing: 0.62,
 		simulatePressure: false,
 		easing: EASINGS.linear,
-	}
-}
+	};
+};
 
 export function getHighlightFreehandSettings({
 	strokeWidth,
 	showAsComplete,
 }: {
-	strokeWidth: number
-	showAsComplete: boolean
+	strokeWidth: number;
+	showAsComplete: boolean;
 }): StrokeOptions {
 	return {
 		size: 1 + strokeWidth,
@@ -71,63 +71,69 @@ export function getHighlightFreehandSettings({
 		simulatePressure: false,
 		easing: EASINGS.easeOutSine,
 		last: showAsComplete,
-	}
+	};
 }
 
 export function getFreehandOptions(
 	shapeProps: { dash: TLDefaultDashStyle; isPen: boolean; isComplete: boolean },
 	strokeWidth: number,
 	forceComplete: boolean,
-	forceSolid: boolean
+	forceSolid: boolean,
 ): StrokeOptions {
-	const last = shapeProps.isComplete || forceComplete
+	const last = shapeProps.isComplete || forceComplete;
 
 	if (forceSolid) {
 		if (shapeProps.isPen) {
-			return { ...solidRealPressureSettings(strokeWidth), last }
+			return { ...solidRealPressureSettings(strokeWidth), last };
 		} else {
-			return { ...solidSettings(strokeWidth), last }
+			return { ...solidSettings(strokeWidth), last };
 		}
 	}
 
-	if (shapeProps.dash === 'draw') {
+	if (shapeProps.dash === "draw") {
 		if (shapeProps.isPen) {
-			return { ...realPressureSettings(strokeWidth), last }
+			return { ...realPressureSettings(strokeWidth), last };
 		} else {
-			return { ...simulatePressureSettings(strokeWidth), last }
+			return { ...simulatePressureSettings(strokeWidth), last };
 		}
 	}
 
-	return { ...solidSettings(strokeWidth), last }
+	return { ...solidSettings(strokeWidth), last };
 }
 
 export function getPointsFromSegments(segments: TLDrawShapeSegment[]) {
-	const points: Vec[] = []
+	const points: Vec[] = [];
 
 	for (const segment of segments) {
-		if (segment.type === 'free' || segment.points.length < 2) {
-			points.push(...segment.points.map(Vec.Cast))
+		if (segment.type === "free" || segment.points.length < 2) {
+			points.push(...segment.points.map(Vec.Cast));
 		} else {
 			const pointsToInterpolate = Math.max(
 				4,
-				Math.floor(Vec.Dist(segment.points[0], segment.points[1]) / 16)
-			)
-			points.push(...Vec.PointsBetween(segment.points[0], segment.points[1], pointsToInterpolate))
+				Math.floor(Vec.Dist(segment.points[0], segment.points[1]) / 16),
+			);
+			points.push(
+				...Vec.PointsBetween(
+					segment.points[0],
+					segment.points[1],
+					pointsToInterpolate,
+				),
+			);
 		}
 	}
 
-	return points
+	return points;
 }
 
 export function getDrawShapeStrokeDashArray(
 	shape: TLDrawShape,
 	strokeWidth: number,
-	dotAdjustment: number
+	dotAdjustment: number,
 ) {
 	return {
-		draw: 'none',
+		draw: "none",
 		solid: `none`,
 		dotted: `${dotAdjustment} ${strokeWidth * 2}`,
 		dashed: `${strokeWidth * 2} ${strokeWidth * 2}`,
-	}[shape.props.dash]
+	}[shape.props.dash];
 }

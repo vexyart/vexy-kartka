@@ -1,8 +1,8 @@
-import { useCallback } from 'react'
-import { useTldrawUiComponents } from '../../context/components'
-import { useDialogs } from '../../context/dialogs'
-import { LanguageMenu } from '../LanguageMenu'
-import { TldrawUiMenuItem } from '../primitives/menus/TldrawUiMenuItem'
+import { useCallback } from "react";
+import { useTldrawUiComponents } from "../../context/components";
+import { useDialogs } from "../../context/dialogs";
+import { LanguageMenu } from "../LanguageMenu";
+import { TldrawUiMenuItem } from "../primitives/menus/TldrawUiMenuItem";
 
 /** @public @react */
 export function DefaultHelpMenuContent() {
@@ -11,18 +11,19 @@ export function DefaultHelpMenuContent() {
 			<LanguageMenu />
 			<KeyboardShortcutsMenuItem />
 		</>
-	)
+	);
 }
 /** @public @react */
 export function KeyboardShortcutsMenuItem() {
-	const { KeyboardShortcutsDialog } = useTldrawUiComponents()
-	const { addDialog } = useDialogs()
+	const { KeyboardShortcutsDialog } = useTldrawUiComponents();
+	const { addDialog } = useDialogs();
 
 	const handleSelect = useCallback(() => {
-		if (KeyboardShortcutsDialog) addDialog({ component: KeyboardShortcutsDialog })
-	}, [addDialog, KeyboardShortcutsDialog])
+		if (KeyboardShortcutsDialog)
+			addDialog({ component: KeyboardShortcutsDialog });
+	}, [addDialog, KeyboardShortcutsDialog]);
 
-	if (!KeyboardShortcutsDialog) return null
+	if (!KeyboardShortcutsDialog) return null;
 
 	return (
 		<TldrawUiMenuItem
@@ -31,5 +32,5 @@ export function KeyboardShortcutsMenuItem() {
 			readonlyOk
 			onSelect={handleSelect}
 		/>
-	)
+	);
 }

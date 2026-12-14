@@ -1,50 +1,58 @@
-import { Signal } from '@tldraw/state'
+import { Signal } from "@tldraw/state";
 import {
 	SerializedStore,
 	Store,
 	StoreSchema,
 	StoreSnapshot,
 	StoreValidationFailure,
-} from '@tldraw/store'
-import { IndexKey, JsonObject, annotateError, structuredClone } from '@tldraw/utils'
-import { TLAsset, TLAssetId } from './records/TLAsset'
-import { CameraRecordType, TLCameraId } from './records/TLCamera'
-import { DocumentRecordType, TLDOCUMENT_ID } from './records/TLDocument'
-import { TLINSTANCE_ID } from './records/TLInstance'
-import { PageRecordType, TLPageId } from './records/TLPage'
-import { InstancePageStateRecordType, TLInstancePageStateId } from './records/TLPageState'
-import { PointerRecordType, TLPOINTER_ID } from './records/TLPointer'
-import { TLRecord } from './records/TLRecord'
+} from "@tldraw/store";
+import {
+	IndexKey,
+	JsonObject,
+	annotateError,
+	structuredClone,
+} from "@tldraw/utils";
+import { TLAsset, TLAssetId } from "./records/TLAsset";
+import { CameraRecordType, TLCameraId } from "./records/TLCamera";
+import { DocumentRecordType, TLDOCUMENT_ID } from "./records/TLDocument";
+import { TLINSTANCE_ID } from "./records/TLInstance";
+import { PageRecordType, TLPageId } from "./records/TLPage";
+import {
+	InstancePageStateRecordType,
+	TLInstancePageStateId,
+} from "./records/TLPageState";
+import { PointerRecordType, TLPOINTER_ID } from "./records/TLPointer";
+import { TLRecord } from "./records/TLRecord";
 
 function sortByIndex<T extends { index: string }>(a: T, b: T) {
 	if (a.index < b.index) {
-		return -1
+		return -1;
 	} else if (a.index > b.index) {
-		return 1
+		return 1;
 	}
-	return 0
+	return 0;
 }
 
 function redactRecordForErrorReporting(record: any) {
-	if (record.typeName === 'asset') {
-		if ('src' in record) {
-			record.src = '<redacted>'
+	if (record.typeName === "asset") {
+		if ("src" in record) {
+			record.src = "<redacted>";
 		}
 
-		if ('src' in record.props) {
-			record.props.src = '<redacted>'
+		if ("src" in record.props) {
+			record.props.src = "<redacted>";
 		}
 	}
 }
 
 /** @public */
-export type TLStoreSchema = StoreSchema<TLRecord, TLStoreProps>
+export type TLStoreSchema = StoreSchema<TLRecord, TLStoreProps>;
 
 /** @public */
-export type TLSerializedStore = SerializedStore<TLRecord>
+export type TLSerializedStore = SerializedStore<TLRecord>;
 
 /** @public */
-export type TLStoreSnapshot = StoreSnapshot<TLRecord>
+export type TLStoreSnapshot = StoreSnapshot<TLRecord>;
 
 /** @public */
 export interface TLAssetContext {
@@ -55,24 +63,24 @@ export interface TLAssetContext {
 	 *
 	 * The scale measures CSS pixels, not device pixels.
 	 */
-	screenScale: number
+	screenScale: number;
 	/** The {@link TLAssetContext.screenScale}, stepped to the nearest power-of-2 multiple. */
-	steppedScreenScale: number
+	steppedScreenScale: number;
 	/** The device pixel ratio - how many CSS pixels are in one device pixel? */
-	dpr: number
+	dpr: number;
 	/**
 	 * An alias for
 	 * {@link https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation/effectiveType | `navigator.connection.effectiveType` }
 	 * if it's available in the current browser. Use this to e.g. serve lower-resolution images to
 	 * users on slow connections.
 	 */
-	networkEffectiveType: string | null
+	networkEffectiveType: string | null;
 	/**
 	 * In some circumstances, we need to resolve a URL that points to the original version of a
 	 * particular asset. This is used when the asset will leave the current tldraw instance - e.g.
 	 * for copy/paste, or exports.
 	 */
-	shouldResolveToOriginal: boolean
+	shouldResolveToOriginal: boolean;
 }
 
 /**
@@ -100,8 +108,8 @@ export interface TLAssetStore {
 	upload(
 		asset: TLAsset,
 		file: File,
-		abortSignal?: AbortSignal
-	): Promise<{ src: string; meta?: JsonObject }>
+		abortSignal?: AbortSignal,
+	): Promise<{ src: string; meta?: JsonObject }>;
 	/**
 	 * Resolve an asset to a URL. This is used when rendering the asset in the editor. By default,
 	 * this will just use `asset.props.src`, the URL returned by `upload()`. This can be used to
@@ -112,32 +120,35 @@ export interface TLAssetStore {
 	 * @param ctx - information about the current environment and where the asset is being used
 	 * @returns The URL of the resolved asset, or `null` if the asset is not available
 	 */
-	resolve?(asset: TLAsset, ctx: TLAssetContext): Promise<string | null> | string | null
+	resolve?(
+		asset: TLAsset,
+		ctx: TLAssetContext,
+	): Promise<string | null> | string | null;
 	/**
 	 * Remove an asset from storage. This is called when the asset is no longer needed, e.g. when
 	 * the user deletes it from the editor.
 	 * @param asset - the asset being removed
 	 * @returns A promise that resolves when the asset has been removed
 	 */
-	remove?(assetIds: TLAssetId[]): Promise<void>
+	remove?(assetIds: TLAssetId[]): Promise<void>;
 }
 
 /** @public */
 export interface TLStoreProps {
-	defaultName: string
-	assets: Required<TLAssetStore>
+	defaultName: string;
+	assets: Required<TLAssetStore>;
 	/**
 	 * Called an {@link @tldraw/editor#Editor} connected to this store is mounted.
 	 */
-	onMount(editor: unknown): void | (() => void)
+	onMount(editor: unknown): void | (() => void);
 	collaboration?: {
-		status: Signal<'online' | 'offline'> | null
-		mode?: Signal<'readonly' | 'readwrite'> | null
-	}
+		status: Signal<"online" | "offline"> | null;
+		mode?: Signal<"readonly" | "readwrite"> | null;
+	};
 }
 
 /** @public */
-export type TLStore = Store<TLRecord, TLStoreProps>
+export type TLStore = Store<TLRecord, TLStoreProps>;
 
 /** @public */
 export function onValidationFailure({
@@ -149,11 +160,11 @@ export function onValidationFailure({
 	const isExistingValidationIssue =
 		// if we're initializing the store for the first time, we should
 		// allow invalid records so people can load old buggy data:
-		phase === 'initialize'
+		phase === "initialize";
 
 	annotateError(error, {
 		tags: {
-			origin: 'store.validateRecord',
+			origin: "store.validateRecord",
 			storePhase: phase,
 			isExistingValidationIssue,
 		},
@@ -163,50 +174,58 @@ export function onValidationFailure({
 				: undefined,
 			recordAfter: redactRecordForErrorReporting(structuredClone(record)),
 		},
-	})
+	});
 
-	throw error
+	throw error;
 }
 
 function getDefaultPages() {
 	return [
 		PageRecordType.create({
-			id: 'page:page' as TLPageId,
-			name: 'Page 1',
-			index: 'a1' as IndexKey,
+			id: "page:page" as TLPageId,
+			name: "Page 1",
+			index: "a1" as IndexKey,
 			meta: {},
 		}),
-	]
+	];
 }
 
 /** @internal */
-export function createIntegrityChecker(store: Store<TLRecord, TLStoreProps>): () => void {
-	const $pageIds = store.query.ids('page')
-	const $pageStates = store.query.records('instance_page_state')
+export function createIntegrityChecker(
+	store: Store<TLRecord, TLStoreProps>,
+): () => void {
+	const $pageIds = store.query.ids("page");
+	const $pageStates = store.query.records("instance_page_state");
 
 	const ensureStoreIsUsable = (): void => {
 		// make sure we have exactly one document
 		if (!store.has(TLDOCUMENT_ID)) {
-			store.put([DocumentRecordType.create({ id: TLDOCUMENT_ID, name: store.props.defaultName })])
-			return ensureStoreIsUsable()
+			store.put([
+				DocumentRecordType.create({
+					id: TLDOCUMENT_ID,
+					name: store.props.defaultName,
+				}),
+			]);
+			return ensureStoreIsUsable();
 		}
 
 		if (!store.has(TLPOINTER_ID)) {
-			store.put([PointerRecordType.create({ id: TLPOINTER_ID })])
-			return ensureStoreIsUsable()
+			store.put([PointerRecordType.create({ id: TLPOINTER_ID })]);
+			return ensureStoreIsUsable();
 		}
 
 		// make sure there is at least one page
-		const pageIds = $pageIds.get()
+		const pageIds = $pageIds.get();
 		if (pageIds.size === 0) {
-			store.put(getDefaultPages())
-			return ensureStoreIsUsable()
+			store.put(getDefaultPages());
+			return ensureStoreIsUsable();
 		}
 
-		const getFirstPageId = () => [...pageIds].map((id) => store.get(id)!).sort(sortByIndex)[0].id!
+		const getFirstPageId = () =>
+			[...pageIds].map((id) => store.get(id)!).sort(sortByIndex)[0].id!;
 
 		// make sure we have state for the current user's current tab
-		const instanceState = store.get(TLINSTANCE_ID)
+		const instanceState = store.get(TLINSTANCE_ID);
 		if (!instanceState) {
 			store.put([
 				store.schema.types.instance.create({
@@ -214,26 +233,26 @@ export function createIntegrityChecker(store: Store<TLRecord, TLStoreProps>): ()
 					currentPageId: getFirstPageId(),
 					exportBackground: true,
 				}),
-			])
+			]);
 
-			return ensureStoreIsUsable()
+			return ensureStoreIsUsable();
 		} else if (!pageIds.has(instanceState.currentPageId)) {
-			store.put([{ ...instanceState, currentPageId: getFirstPageId() }])
-			return ensureStoreIsUsable()
+			store.put([{ ...instanceState, currentPageId: getFirstPageId() }]);
+			return ensureStoreIsUsable();
 		}
 
 		// make sure we have page states and cameras for all the pages
-		const missingPageStateIds = new Set<TLInstancePageStateId>()
-		const missingCameraIds = new Set<TLCameraId>()
+		const missingPageStateIds = new Set<TLInstancePageStateId>();
+		const missingCameraIds = new Set<TLCameraId>();
 		for (const id of pageIds) {
-			const pageStateId = InstancePageStateRecordType.createId(id)
-			const pageState = store.get(pageStateId)
+			const pageStateId = InstancePageStateRecordType.createId(id);
+			const pageState = store.get(pageStateId);
 			if (!pageState) {
-				missingPageStateIds.add(pageStateId)
+				missingPageStateIds.add(pageStateId);
 			}
-			const cameraId = CameraRecordType.createId(id)
+			const cameraId = CameraRecordType.createId(id);
 			if (!store.has(cameraId)) {
-				missingCameraIds.add(cameraId)
+				missingCameraIds.add(cameraId);
 			}
 		}
 
@@ -243,50 +262,58 @@ export function createIntegrityChecker(store: Store<TLRecord, TLStoreProps>): ()
 					InstancePageStateRecordType.create({
 						id,
 						pageId: InstancePageStateRecordType.parseId(id) as TLPageId,
-					})
-				)
-			)
+					}),
+				),
+			);
 		}
 
 		if (missingCameraIds.size > 0) {
-			store.put([...missingCameraIds].map((id) => CameraRecordType.create({ id })))
+			store.put(
+				[...missingCameraIds].map((id) => CameraRecordType.create({ id })),
+			);
 		}
 
-		const pageStates = $pageStates.get()
+		const pageStates = $pageStates.get();
 		for (const pageState of pageStates) {
 			if (!pageIds.has(pageState.pageId)) {
-				store.remove([pageState.id])
-				continue
+				store.remove([pageState.id]);
+				continue;
 			}
 			if (pageState.croppingShapeId && !store.has(pageState.croppingShapeId)) {
-				store.put([{ ...pageState, croppingShapeId: null }])
-				return ensureStoreIsUsable()
+				store.put([{ ...pageState, croppingShapeId: null }]);
+				return ensureStoreIsUsable();
 			}
 			if (pageState.focusedGroupId && !store.has(pageState.focusedGroupId)) {
-				store.put([{ ...pageState, focusedGroupId: null }])
-				return ensureStoreIsUsable()
+				store.put([{ ...pageState, focusedGroupId: null }]);
+				return ensureStoreIsUsable();
 			}
 			if (pageState.hoveredShapeId && !store.has(pageState.hoveredShapeId)) {
-				store.put([{ ...pageState, hoveredShapeId: null }])
-				return ensureStoreIsUsable()
+				store.put([{ ...pageState, hoveredShapeId: null }]);
+				return ensureStoreIsUsable();
 			}
-			const filteredSelectedIds = pageState.selectedShapeIds.filter((id) => store.has(id))
+			const filteredSelectedIds = pageState.selectedShapeIds.filter((id) =>
+				store.has(id),
+			);
 			if (filteredSelectedIds.length !== pageState.selectedShapeIds.length) {
-				store.put([{ ...pageState, selectedShapeIds: filteredSelectedIds }])
-				return ensureStoreIsUsable()
+				store.put([{ ...pageState, selectedShapeIds: filteredSelectedIds }]);
+				return ensureStoreIsUsable();
 			}
-			const filteredHintingIds = pageState.hintingShapeIds.filter((id) => store.has(id))
+			const filteredHintingIds = pageState.hintingShapeIds.filter((id) =>
+				store.has(id),
+			);
 			if (filteredHintingIds.length !== pageState.hintingShapeIds.length) {
-				store.put([{ ...pageState, hintingShapeIds: filteredHintingIds }])
-				return ensureStoreIsUsable()
+				store.put([{ ...pageState, hintingShapeIds: filteredHintingIds }]);
+				return ensureStoreIsUsable();
 			}
-			const filteredErasingIds = pageState.erasingShapeIds.filter((id) => store.has(id))
+			const filteredErasingIds = pageState.erasingShapeIds.filter((id) =>
+				store.has(id),
+			);
 			if (filteredErasingIds.length !== pageState.erasingShapeIds.length) {
-				store.put([{ ...pageState, erasingShapeIds: filteredErasingIds }])
-				return ensureStoreIsUsable()
+				store.put([{ ...pageState, erasingShapeIds: filteredErasingIds }]);
+				return ensureStoreIsUsable();
 			}
 		}
-	}
+	};
 
-	return ensureStoreIsUsable
+	return ensureStoreIsUsable;
 }

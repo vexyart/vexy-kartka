@@ -1,7 +1,5 @@
 const DefaultSvgDefs = () => {
-  return null;
+	return null;
 };
-export {
-  DefaultSvgDefs
-};
+export { DefaultSvgDefs };
 //# sourceMappingURL=DefaultSvgDefs.mjs.map

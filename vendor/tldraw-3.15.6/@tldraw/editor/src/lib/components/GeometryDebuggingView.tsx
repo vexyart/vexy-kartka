@@ -1,21 +1,21 @@
-import { track } from '@tldraw/state-react'
-import { modulate } from '@tldraw/utils'
-import { useEffect, useState } from 'react'
-import { useEditor } from '../hooks/useEditor'
-import { Geometry2d } from '../primitives/geometry/Geometry2d'
-import { Group2d } from '../primitives/geometry/Group2d'
+import { track } from "@tldraw/state-react";
+import { modulate } from "@tldraw/utils";
+import { useEffect, useState } from "react";
+import { useEditor } from "../hooks/useEditor";
+import { Geometry2d } from "../primitives/geometry/Geometry2d";
+import { Group2d } from "../primitives/geometry/Group2d";
 
 function useTick(isEnabled = true) {
-	const [_, setTick] = useState(0)
-	const editor = useEditor()
+	const [_, setTick] = useState(0);
+	const editor = useEditor();
 	useEffect(() => {
-		if (!isEnabled) return
-		const update = () => setTick((tick) => tick + 1)
-		editor.on('tick', update)
+		if (!isEnabled) return;
+		const update = () => setTick((tick) => tick + 1);
+		editor.on("tick", update);
 		return () => {
-			editor.off('tick', update)
-		}
-	}, [editor, isEnabled])
+			editor.off("tick", update);
+		};
+	}, [editor, isEnabled]);
 }
 
 export const GeometryDebuggingView = track(function GeometryDebuggingView({
@@ -23,57 +23,63 @@ export const GeometryDebuggingView = track(function GeometryDebuggingView({
 	showVertices = true,
 	showClosestPointOnOutline = true,
 }: {
-	showStroke?: boolean
-	showVertices?: boolean
-	showClosestPointOnOutline?: boolean
+	showStroke?: boolean;
+	showVertices?: boolean;
+	showClosestPointOnOutline?: boolean;
 }) {
-	const editor = useEditor()
+	const editor = useEditor();
 
-	useTick(showClosestPointOnOutline)
+	useTick(showClosestPointOnOutline);
 
-	const zoomLevel = editor.getZoomLevel()
-	const renderingShapes = editor.getRenderingShapes()
+	const zoomLevel = editor.getZoomLevel();
+	const renderingShapes = editor.getRenderingShapes();
 	const {
 		inputs: { currentPagePoint },
-	} = editor
+	} = editor;
 
 	return (
 		<svg
 			style={{
-				position: 'absolute',
-				pointerEvents: 'none',
+				position: "absolute",
+				pointerEvents: "none",
 				zIndex: 999999999,
 				top: 0,
 				left: 0,
-				overflow: 'visible',
+				overflow: "visible",
 			}}
 		>
 			{renderingShapes.map((result) => {
-				const shape = editor.getShape(result.id)!
+				const shape = editor.getShape(result.id)!;
 
-				if (shape.type === 'group') return null
+				if (shape.type === "group") return null;
 
-				const geometry = editor.getShapeGeometry(shape)
-				const pageTransform = editor.getShapePageTransform(shape)!
+				const geometry = editor.getShapeGeometry(shape);
+				const pageTransform = editor.getShapePageTransform(shape)!;
 
-				const pointInShapeSpace = editor.getPointInShapeSpace(shape, currentPagePoint)
-				const nearestPointOnShape = geometry.nearestPoint(pointInShapeSpace)
-				const distanceToPoint = geometry.distanceToPoint(pointInShapeSpace, true)
-				const dist = Math.abs(distanceToPoint) * zoomLevel
-				const hitInside = distanceToPoint < 0
+				const pointInShapeSpace = editor.getPointInShapeSpace(
+					shape,
+					currentPagePoint,
+				);
+				const nearestPointOnShape = geometry.nearestPoint(pointInShapeSpace);
+				const distanceToPoint = geometry.distanceToPoint(
+					pointInShapeSpace,
+					true,
+				);
+				const dist = Math.abs(distanceToPoint) * zoomLevel;
+				const hitInside = distanceToPoint < 0;
 
-				const { vertices } = geometry
+				const { vertices } = geometry;
 
 				return (
 					<g
-						key={result.id + '_outline'}
+						key={result.id + "_outline"}
 						transform={pageTransform.toCssString()}
 						strokeLinecap="round"
 						strokeLinejoin="round"
 					>
 						{showStroke && (
 							<g
-								stroke={geometry.debugColor ?? 'red'}
+								stroke={geometry.debugColor ?? "red"}
 								opacity="1"
 								strokeWidth={2 / zoomLevel}
 								fill="none"
@@ -100,16 +106,16 @@ export const GeometryDebuggingView = track(function GeometryDebuggingView({
 								x2={pointInShapeSpace.x}
 								y2={pointInShapeSpace.y}
 								opacity={1 - dist / 150}
-								stroke={hitInside ? 'goldenrod' : 'dodgerblue'}
+								stroke={hitInside ? "goldenrod" : "dodgerblue"}
 								strokeWidth={2 / zoomLevel}
 							/>
 						)}
 					</g>
-				)
+				);
 			})}
 		</svg>
-	)
-})
+	);
+});
 
 function GeometryStroke({ geometry }: { geometry: Geometry2d }) {
 	if (geometry instanceof Group2d) {
@@ -119,8 +125,8 @@ function GeometryStroke({ geometry }: { geometry: Geometry2d }) {
 					<GeometryStroke geometry={child} key={i} />
 				))}
 			</g>
-		)
+		);
 	}
 
-	return <path d={geometry.toSimpleSvgPath()} stroke={geometry.debugColor} />
+	return <path d={geometry.toSimpleSvgPath()} stroke={geometry.debugColor} />;
 }

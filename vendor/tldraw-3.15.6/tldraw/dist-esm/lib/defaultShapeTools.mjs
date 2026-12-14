@@ -7,16 +7,14 @@ import { LineShapeTool } from "./shapes/line/LineShapeTool.mjs";
 import { NoteShapeTool } from "./shapes/note/NoteShapeTool.mjs";
 import { TextShapeTool } from "./shapes/text/TextShapeTool.mjs";
 const defaultShapeTools = [
-  TextShapeTool,
-  DrawShapeTool,
-  GeoShapeTool,
-  NoteShapeTool,
-  LineShapeTool,
-  FrameShapeTool,
-  ArrowShapeTool,
-  HighlightShapeTool
+	TextShapeTool,
+	DrawShapeTool,
+	GeoShapeTool,
+	NoteShapeTool,
+	LineShapeTool,
+	FrameShapeTool,
+	ArrowShapeTool,
+	HighlightShapeTool,
 ];
-export {
-  defaultShapeTools
-};
+export { defaultShapeTools };
 //# sourceMappingURL=defaultShapeTools.mjs.map

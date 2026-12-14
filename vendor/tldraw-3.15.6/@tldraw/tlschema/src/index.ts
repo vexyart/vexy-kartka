@@ -1,8 +1,12 @@
-import { registerTldrawLibraryVersion } from '@tldraw/utils'
-export { assetIdValidator, createAssetValidator, type TLBaseAsset } from './assets/TLBaseAsset'
-export { type TLBookmarkAsset } from './assets/TLBookmarkAsset'
-export { type TLImageAsset } from './assets/TLImageAsset'
-export { type TLVideoAsset } from './assets/TLVideoAsset'
+import { registerTldrawLibraryVersion } from "@tldraw/utils";
+export {
+	assetIdValidator,
+	createAssetValidator,
+	type TLBaseAsset,
+} from "./assets/TLBaseAsset";
+export { type TLBookmarkAsset } from "./assets/TLBookmarkAsset";
+export { type TLImageAsset } from "./assets/TLImageAsset";
+export { type TLVideoAsset } from "./assets/TLVideoAsset";
 export {
 	arrowBindingMigrations,
 	arrowBindingProps,
@@ -10,42 +14,58 @@ export {
 	ElbowArrowSnap,
 	type TLArrowBinding,
 	type TLArrowBindingProps,
-} from './bindings/TLArrowBinding'
+} from "./bindings/TLArrowBinding";
 export {
 	bindingIdValidator,
 	createBindingValidator,
 	type TLBaseBinding,
-} from './bindings/TLBaseBinding'
+} from "./bindings/TLBaseBinding";
 export {
 	createPresenceStateDerivation,
 	getDefaultUserPresence,
 	type TLPresenceStateInfo,
 	type TLPresenceUserInfo,
-} from './createPresenceStateDerivation'
+} from "./createPresenceStateDerivation";
 export {
 	createTLSchema,
 	defaultBindingSchemas,
 	defaultShapeSchemas,
 	type SchemaPropsInfo,
 	type TLSchema,
-} from './createTLSchema'
+} from "./createTLSchema";
 export {
 	boxModelValidator,
 	vecModelValidator,
 	type BoxModel,
 	type VecModel,
-} from './misc/geometry-types'
-export { idValidator } from './misc/id-validator'
+} from "./misc/geometry-types";
+export { idValidator } from "./misc/id-validator";
 export {
 	canvasUiColorTypeValidator,
 	TL_CANVAS_UI_COLOR_TYPES,
 	type TLCanvasUiColor,
-} from './misc/TLColor'
-export { TL_CURSOR_TYPES, type TLCursor, type TLCursorType } from './misc/TLCursor'
-export { TL_HANDLE_TYPES, type TLHandle, type TLHandleType } from './misc/TLHandle'
-export { opacityValidator, type TLOpacityType } from './misc/TLOpacity'
-export { richTextValidator, toRichText, type TLRichText } from './misc/TLRichText'
-export { scribbleValidator, TL_SCRIBBLE_STATES, type TLScribble } from './misc/TLScribble'
+} from "./misc/TLColor";
+export {
+	TL_CURSOR_TYPES,
+	type TLCursor,
+	type TLCursorType,
+} from "./misc/TLCursor";
+export {
+	TL_HANDLE_TYPES,
+	type TLHandle,
+	type TLHandleType,
+} from "./misc/TLHandle";
+export { opacityValidator, type TLOpacityType } from "./misc/TLOpacity";
+export {
+	richTextValidator,
+	toRichText,
+	type TLRichText,
+} from "./misc/TLRichText";
+export {
+	scribbleValidator,
+	TL_SCRIBBLE_STATES,
+	type TLScribble,
+} from "./misc/TLScribble";
 export {
 	assetMigrations,
 	AssetRecordType,
@@ -54,7 +74,7 @@ export {
 	type TLAssetId,
 	type TLAssetPartial,
 	type TLAssetShape,
-} from './records/TLAsset'
+} from "./records/TLAsset";
 export {
 	createBindingId,
 	createBindingPropsMigrationIds,
@@ -68,44 +88,48 @@ export {
 	type TLBindingUpdate,
 	type TLDefaultBinding,
 	type TLUnknownBinding,
-} from './records/TLBinding'
-export { CameraRecordType, type TLCamera, type TLCameraId } from './records/TLCamera'
+} from "./records/TLBinding";
+export {
+	CameraRecordType,
+	type TLCamera,
+	type TLCameraId,
+} from "./records/TLCamera";
 export {
 	DocumentRecordType,
 	isDocument,
 	TLDOCUMENT_ID,
 	type TLDocument,
-} from './records/TLDocument'
+} from "./records/TLDocument";
 export {
 	pluckPreservingValues,
 	TLINSTANCE_ID,
 	type TLInstance,
 	type TLInstanceId,
-} from './records/TLInstance'
+} from "./records/TLInstance";
 export {
 	isPageId,
 	pageIdValidator,
 	PageRecordType,
 	type TLPage,
 	type TLPageId,
-} from './records/TLPage'
+} from "./records/TLPage";
 export {
 	InstancePageStateRecordType,
 	type TLInstancePageState,
 	type TLInstancePageStateId,
-} from './records/TLPageState'
+} from "./records/TLPageState";
 export {
 	PointerRecordType,
 	TLPOINTER_ID,
 	type TLPointer,
 	type TLPointerId,
-} from './records/TLPointer'
+} from "./records/TLPointer";
 export {
 	InstancePresenceRecordType,
 	type TLInstancePresence,
 	type TLInstancePresenceID,
-} from './records/TLPresence'
-export { type TLRecord } from './records/TLRecord'
+} from "./records/TLPresence";
+export { type TLRecord } from "./records/TLRecord";
 export {
 	createShapeId,
 	createShapePropsMigrationIds,
@@ -120,14 +144,14 @@ export {
 	type TLShapeId,
 	type TLShapePartial,
 	type TLUnknownShape,
-} from './records/TLShape'
+} from "./records/TLShape";
 export {
 	type RecordProps,
 	type RecordPropsType,
 	type TLPropsMigration,
 	type TLPropsMigrations,
-} from './recordsWithProps'
-export { type ShapeWithCrop, type TLShapeCrop } from './shapes/ShapeWithCrop'
+} from "./recordsWithProps";
+export { type ShapeWithCrop, type TLShapeCrop } from "./shapes/ShapeWithCrop";
 export {
 	ArrowShapeArrowheadEndStyle,
 	ArrowShapeArrowheadStartStyle,
@@ -139,38 +163,38 @@ export {
 	type TLArrowShapeArrowheadStyle,
 	type TLArrowShapeKind,
 	type TLArrowShapeProps,
-} from './shapes/TLArrowShape'
+} from "./shapes/TLArrowShape";
 export {
 	createShapeValidator,
 	parentIdValidator,
 	shapeIdValidator,
 	type TLBaseShape,
-} from './shapes/TLBaseShape'
+} from "./shapes/TLBaseShape";
 export {
 	bookmarkShapeMigrations,
 	bookmarkShapeProps,
 	type TLBookmarkShape,
 	type TLBookmarkShapeProps,
-} from './shapes/TLBookmarkShape'
+} from "./shapes/TLBookmarkShape";
 export {
 	drawShapeMigrations,
 	drawShapeProps,
 	type TLDrawShape,
 	type TLDrawShapeProps,
 	type TLDrawShapeSegment,
-} from './shapes/TLDrawShape'
+} from "./shapes/TLDrawShape";
 export {
 	embedShapeMigrations,
 	embedShapeProps,
 	type TLEmbedShape,
 	type TLEmbedShapeProps,
-} from './shapes/TLEmbedShape'
+} from "./shapes/TLEmbedShape";
 export {
 	frameShapeMigrations,
 	frameShapeProps,
 	type TLFrameShape,
 	type TLFrameShapeProps,
-} from './shapes/TLFrameShape'
+} from "./shapes/TLFrameShape";
 export {
 	GeoShapeGeoStyle,
 	geoShapeMigrations,
@@ -178,26 +202,26 @@ export {
 	type TLGeoShape,
 	type TLGeoShapeGeoStyle,
 	type TLGeoShapeProps,
-} from './shapes/TLGeoShape'
+} from "./shapes/TLGeoShape";
 export {
 	groupShapeMigrations,
 	groupShapeProps,
 	type TLGroupShape,
 	type TLGroupShapeProps,
-} from './shapes/TLGroupShape'
+} from "./shapes/TLGroupShape";
 export {
 	highlightShapeMigrations,
 	highlightShapeProps,
 	type TLHighlightShape,
 	type TLHighlightShapeProps,
-} from './shapes/TLHighlightShape'
+} from "./shapes/TLHighlightShape";
 export {
 	ImageShapeCrop,
 	imageShapeMigrations,
 	imageShapeProps,
 	type TLImageShape,
 	type TLImageShapeProps,
-} from './shapes/TLImageShape'
+} from "./shapes/TLImageShape";
 export {
 	lineShapeMigrations,
 	lineShapeProps,
@@ -206,26 +230,30 @@ export {
 	type TLLineShapePoint,
 	type TLLineShapeProps,
 	type TLLineShapeSplineStyle,
-} from './shapes/TLLineShape'
+} from "./shapes/TLLineShape";
 export {
 	noteShapeMigrations,
 	noteShapeProps,
 	type TLNoteShape,
 	type TLNoteShapeProps,
-} from './shapes/TLNoteShape'
+} from "./shapes/TLNoteShape";
 export {
 	textShapeMigrations,
 	textShapeProps,
 	type TLTextShape,
 	type TLTextShapeProps,
-} from './shapes/TLTextShape'
+} from "./shapes/TLTextShape";
 export {
 	videoShapeMigrations,
 	videoShapeProps,
 	type TLVideoShape,
 	type TLVideoShapeProps,
-} from './shapes/TLVideoShape'
-export { EnumStyleProp, StyleProp, type StylePropValue } from './styles/StyleProp'
+} from "./shapes/TLVideoShape";
+export {
+	EnumStyleProp,
+	StyleProp,
+	type StylePropValue,
+} from "./styles/StyleProp";
 export {
 	defaultColorNames,
 	DefaultColorStyle,
@@ -234,24 +262,36 @@ export {
 	type TLDefaultColorStyle,
 	type TLDefaultColorTheme,
 	type TLDefaultColorThemeColor,
-} from './styles/TLColorStyle'
-export { DefaultDashStyle, type TLDefaultDashStyle } from './styles/TLDashStyle'
-export { DefaultFillStyle, type TLDefaultFillStyle } from './styles/TLFillStyle'
+} from "./styles/TLColorStyle";
+export {
+	DefaultDashStyle,
+	type TLDefaultDashStyle,
+} from "./styles/TLDashStyle";
+export {
+	DefaultFillStyle,
+	type TLDefaultFillStyle,
+} from "./styles/TLFillStyle";
 export {
 	DefaultFontFamilies,
 	DefaultFontStyle,
 	type TLDefaultFontStyle,
-} from './styles/TLFontStyle'
+} from "./styles/TLFontStyle";
 export {
 	DefaultHorizontalAlignStyle,
 	type TLDefaultHorizontalAlignStyle,
-} from './styles/TLHorizontalAlignStyle'
-export { DefaultSizeStyle, type TLDefaultSizeStyle } from './styles/TLSizeStyle'
-export { DefaultTextAlignStyle, type TLDefaultTextAlignStyle } from './styles/TLTextAlignStyle'
+} from "./styles/TLHorizontalAlignStyle";
+export {
+	DefaultSizeStyle,
+	type TLDefaultSizeStyle,
+} from "./styles/TLSizeStyle";
+export {
+	DefaultTextAlignStyle,
+	type TLDefaultTextAlignStyle,
+} from "./styles/TLTextAlignStyle";
 export {
 	DefaultVerticalAlignStyle,
 	type TLDefaultVerticalAlignStyle,
-} from './styles/TLVerticalAlignStyle'
+} from "./styles/TLVerticalAlignStyle";
 export {
 	type TLAssetContext,
 	type TLAssetStore,
@@ -260,16 +300,16 @@ export {
 	type TLStoreProps,
 	type TLStoreSchema,
 	type TLStoreSnapshot,
-} from './TLStore'
+} from "./TLStore";
 export {
 	getDefaultTranslationLocale,
 	LANGUAGES,
 	type TLLanguage,
-} from './translations/translations'
-export { type SetValue } from './util-types'
+} from "./translations/translations";
+export { type SetValue } from "./util-types";
 
 registerTldrawLibraryVersion(
 	(globalThis as any).TLDRAW_LIBRARY_NAME,
 	(globalThis as any).TLDRAW_LIBRARY_VERSION,
-	(globalThis as any).TLDRAW_LIBRARY_MODULES
-)
+	(globalThis as any).TLDRAW_LIBRARY_MODULES,
+);

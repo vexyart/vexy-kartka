@@ -1,19 +1,19 @@
-import { useEditor, usePassThroughWheelEvents, useValue } from '@tldraw/editor'
-import { ReactNode, memo, useRef } from 'react'
-import { PORTRAIT_BREAKPOINT } from '../../constants'
-import { useBreakpoint } from '../../context/breakpoints'
-import { useTldrawUiComponents } from '../../context/components'
-import { useReadonly } from '../../hooks/useReadonly'
-import { useTranslation } from '../../hooks/useTranslation/useTranslation'
-import { MobileStylePanel } from '../MobileStylePanel'
-import { TldrawUiToolbar } from '../primitives/TldrawUiToolbar'
-import { DefaultToolbarContent } from './DefaultToolbarContent'
-import { OverflowingToolbar } from './OverflowingToolbar'
-import { ToggleToolLockedButton } from './ToggleToolLockedButton'
+import { useEditor, usePassThroughWheelEvents, useValue } from "@tldraw/editor";
+import { ReactNode, memo, useRef } from "react";
+import { PORTRAIT_BREAKPOINT } from "../../constants";
+import { useBreakpoint } from "../../context/breakpoints";
+import { useTldrawUiComponents } from "../../context/components";
+import { useReadonly } from "../../hooks/useReadonly";
+import { useTranslation } from "../../hooks/useTranslation/useTranslation";
+import { MobileStylePanel } from "../MobileStylePanel";
+import { TldrawUiToolbar } from "../primitives/TldrawUiToolbar";
+import { DefaultToolbarContent } from "./DefaultToolbarContent";
+import { OverflowingToolbar } from "./OverflowingToolbar";
+import { ToggleToolLockedButton } from "./ToggleToolLockedButton";
 
 /** @public */
 export interface DefaultToolbarProps {
-	children?: ReactNode
+	children?: ReactNode;
 }
 
 /**
@@ -24,24 +24,30 @@ export interface DefaultToolbarProps {
  * @public
  * @react
  */
-export const DefaultToolbar = memo(function DefaultToolbar({ children }: DefaultToolbarProps) {
-	const editor = useEditor()
-	const msg = useTranslation()
-	const breakpoint = useBreakpoint()
-	const isReadonlyMode = useReadonly()
-	const activeToolId = useValue('current tool id', () => editor.getCurrentToolId(), [editor])
+export const DefaultToolbar = memo(function DefaultToolbar({
+	children,
+}: DefaultToolbarProps) {
+	const editor = useEditor();
+	const msg = useTranslation();
+	const breakpoint = useBreakpoint();
+	const isReadonlyMode = useReadonly();
+	const activeToolId = useValue(
+		"current tool id",
+		() => editor.getCurrentToolId(),
+		[editor],
+	);
 
-	const ref = useRef<HTMLDivElement>(null)
-	usePassThroughWheelEvents(ref)
+	const ref = useRef<HTMLDivElement>(null);
+	usePassThroughWheelEvents(ref);
 
-	const { ActionsMenu, QuickActions } = useTldrawUiComponents()
+	const { ActionsMenu, QuickActions } = useTldrawUiComponents();
 
 	const showQuickActions =
-		editor.options.actionShortcutsLocation === 'menu'
+		editor.options.actionShortcutsLocation === "menu"
 			? false
-			: editor.options.actionShortcutsLocation === 'toolbar'
+			: editor.options.actionShortcutsLocation === "toolbar"
 				? true
-				: breakpoint < PORTRAIT_BREAKPOINT.TABLET
+				: breakpoint < PORTRAIT_BREAKPOINT.TABLET;
 
 	return (
 		<div ref={ref} className="tlui-toolbar">
@@ -52,7 +58,7 @@ export const DefaultToolbar = memo(function DefaultToolbar({ children }: Default
 							{showQuickActions && (
 								<TldrawUiToolbar
 									className="tlui-toolbar__extras__controls tlui-buttons__horizontal"
-									label={msg('actions-menu.title')}
+									label={msg("actions-menu.title")}
 								>
 									{QuickActions && <QuickActions />}
 									{ActionsMenu && <ActionsMenu />}
@@ -61,7 +67,9 @@ export const DefaultToolbar = memo(function DefaultToolbar({ children }: Default
 							<ToggleToolLockedButton activeToolId={activeToolId} />
 						</div>
 					)}
-					<OverflowingToolbar>{children ?? <DefaultToolbarContent />}</OverflowingToolbar>
+					<OverflowingToolbar>
+						{children ?? <DefaultToolbarContent />}
+					</OverflowingToolbar>
 				</div>
 				{breakpoint < PORTRAIT_BREAKPOINT.TABLET_SM && !isReadonlyMode && (
 					<div className="tlui-toolbar__tools">
@@ -70,5 +78,5 @@ export const DefaultToolbar = memo(function DefaultToolbar({ children }: Default
 				)}
 			</div>
 		</div>
-	)
-})
+	);
+});

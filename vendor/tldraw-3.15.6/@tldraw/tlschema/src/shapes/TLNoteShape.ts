@@ -1,41 +1,44 @@
-import { T } from '@tldraw/validate'
-import { TLRichText, richTextValidator, toRichText } from '../misc/TLRichText'
-import { createShapePropsMigrationIds, createShapePropsMigrationSequence } from '../records/TLShape'
-import { RecordProps } from '../recordsWithProps'
+import { T } from "@tldraw/validate";
+import { TLRichText, richTextValidator, toRichText } from "../misc/TLRichText";
+import {
+	createShapePropsMigrationIds,
+	createShapePropsMigrationSequence,
+} from "../records/TLShape";
+import { RecordProps } from "../recordsWithProps";
 import {
 	DefaultColorStyle,
 	DefaultLabelColorStyle,
 	TLDefaultColorStyle,
-} from '../styles/TLColorStyle'
-import { DefaultFontStyle, TLDefaultFontStyle } from '../styles/TLFontStyle'
+} from "../styles/TLColorStyle";
+import { DefaultFontStyle, TLDefaultFontStyle } from "../styles/TLFontStyle";
 import {
 	DefaultHorizontalAlignStyle,
 	TLDefaultHorizontalAlignStyle,
-} from '../styles/TLHorizontalAlignStyle'
-import { DefaultSizeStyle, TLDefaultSizeStyle } from '../styles/TLSizeStyle'
+} from "../styles/TLHorizontalAlignStyle";
+import { DefaultSizeStyle, TLDefaultSizeStyle } from "../styles/TLSizeStyle";
 import {
 	DefaultVerticalAlignStyle,
 	TLDefaultVerticalAlignStyle,
-} from '../styles/TLVerticalAlignStyle'
-import { TLBaseShape } from './TLBaseShape'
+} from "../styles/TLVerticalAlignStyle";
+import { TLBaseShape } from "./TLBaseShape";
 
 /** @public */
 export interface TLNoteShapeProps {
-	color: TLDefaultColorStyle
-	labelColor: TLDefaultColorStyle
-	size: TLDefaultSizeStyle
-	font: TLDefaultFontStyle
-	fontSizeAdjustment: number
-	align: TLDefaultHorizontalAlignStyle
-	verticalAlign: TLDefaultVerticalAlignStyle
-	growY: number
-	url: string
-	richText: TLRichText
-	scale: number
+	color: TLDefaultColorStyle;
+	labelColor: TLDefaultColorStyle;
+	size: TLDefaultSizeStyle;
+	font: TLDefaultFontStyle;
+	fontSizeAdjustment: number;
+	align: TLDefaultHorizontalAlignStyle;
+	verticalAlign: TLDefaultVerticalAlignStyle;
+	growY: number;
+	url: string;
+	richText: TLRichText;
+	scale: number;
 }
 
 /** @public */
-export type TLNoteShape = TLBaseShape<'note', TLNoteShapeProps>
+export type TLNoteShape = TLBaseShape<"note", TLNoteShapeProps>;
 
 /** @public */
 export const noteShapeProps: RecordProps<TLNoteShape> = {
@@ -50,9 +53,9 @@ export const noteShapeProps: RecordProps<TLNoteShape> = {
 	url: T.linkUrl,
 	richText: richTextValidator,
 	scale: T.nonZeroNumber,
-}
+};
 
-const Versions = createShapePropsMigrationIds('note', {
+const Versions = createShapePropsMigrationIds("note", {
 	AddUrlProp: 1,
 	RemoveJustify: 2,
 	MigrateLegacyAlign: 3,
@@ -62,9 +65,9 @@ const Versions = createShapePropsMigrationIds('note', {
 	AddScale: 7,
 	AddLabelColor: 8,
 	AddRichText: 9,
-})
+});
 
-export { Versions as noteShapeVersions }
+export { Versions as noteShapeVersions };
 
 /** @public */
 export const noteShapeMigrations = createShapePropsMigrationSequence({
@@ -72,48 +75,48 @@ export const noteShapeMigrations = createShapePropsMigrationSequence({
 		{
 			id: Versions.AddUrlProp,
 			up: (props) => {
-				props.url = ''
+				props.url = "";
 			},
-			down: 'retired',
+			down: "retired",
 		},
 		{
 			id: Versions.RemoveJustify,
 			up: (props) => {
-				if (props.align === 'justify') {
-					props.align = 'start'
+				if (props.align === "justify") {
+					props.align = "start";
 				}
 			},
-			down: 'retired',
+			down: "retired",
 		},
 		{
 			id: Versions.MigrateLegacyAlign,
 			up: (props) => {
 				switch (props.align) {
-					case 'start':
-						props.align = 'start-legacy'
-						return
-					case 'end':
-						props.align = 'end-legacy'
-						return
+					case "start":
+						props.align = "start-legacy";
+						return;
+					case "end":
+						props.align = "end-legacy";
+						return;
 					default:
-						props.align = 'middle-legacy'
-						return
+						props.align = "middle-legacy";
+						return;
 				}
 			},
-			down: 'retired',
+			down: "retired",
 		},
 		{
 			id: Versions.AddVerticalAlign,
 			up: (props) => {
-				props.verticalAlign = 'middle'
+				props.verticalAlign = "middle";
 			},
-			down: 'retired',
+			down: "retired",
 		},
 		{
 			id: Versions.MakeUrlsValid,
 			up: (props) => {
 				if (!T.linkUrl.isValid(props.url)) {
-					props.url = ''
+					props.url = "";
 				}
 			},
 			down: (_props) => {
@@ -123,35 +126,35 @@ export const noteShapeMigrations = createShapePropsMigrationSequence({
 		{
 			id: Versions.AddFontSizeAdjustment,
 			up: (props) => {
-				props.fontSizeAdjustment = 0
+				props.fontSizeAdjustment = 0;
 			},
 			down: (props) => {
-				delete props.fontSizeAdjustment
+				delete props.fontSizeAdjustment;
 			},
 		},
 		{
 			id: Versions.AddScale,
 			up: (props) => {
-				props.scale = 1
+				props.scale = 1;
 			},
 			down: (props) => {
-				delete props.scale
+				delete props.scale;
 			},
 		},
 		{
 			id: Versions.AddLabelColor,
 			up: (props) => {
-				props.labelColor = 'black'
+				props.labelColor = "black";
 			},
 			down: (props) => {
-				delete props.labelColor
+				delete props.labelColor;
 			},
 		},
 		{
 			id: Versions.AddRichText,
 			up: (props) => {
-				props.richText = toRichText(props.text)
-				delete props.text
+				props.richText = toRichText(props.text);
+				delete props.text;
 			},
 			// N.B. Explicitly no down state so that we force clients to update.
 			// down: (props) => {
@@ -159,4 +162,4 @@ export const noteShapeMigrations = createShapePropsMigrationSequence({
 			// },
 		},
 	],
-})
+});

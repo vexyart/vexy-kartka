@@ -1,5 +1,5 @@
-import { StyleProp } from '@tldraw/tlschema'
-import { exhaustiveSwitchError } from '@tldraw/utils'
+import { StyleProp } from "@tldraw/tlschema";
+import { exhaustiveSwitchError } from "@tldraw/utils";
 
 /**
  * The value of a particular {@link @tldraw/tlschema#StyleProp}.
@@ -12,18 +12,21 @@ import { exhaustiveSwitchError } from '@tldraw/utils'
  * @public
  */
 export type SharedStyle<T> =
-	| { readonly type: 'mixed' }
-	| { readonly type: 'shared'; readonly value: T }
+	| { readonly type: "mixed" }
+	| { readonly type: "shared"; readonly value: T };
 
-function sharedStyleEquals<T>(a: SharedStyle<T>, b: SharedStyle<T> | undefined) {
-	if (!b) return false
+function sharedStyleEquals<T>(
+	a: SharedStyle<T>,
+	b: SharedStyle<T> | undefined,
+) {
+	if (!b) return false;
 	switch (a.type) {
-		case 'mixed':
-			return b.type === 'mixed'
-		case 'shared':
-			return b.type === 'shared' && a.value === b.value
+		case "mixed":
+			return b.type === "mixed";
+		case "shared":
+			return b.type === "shared" && a.value === b.value;
 		default:
-			throw exhaustiveSwitchError(a)
+			throw exhaustiveSwitchError(a);
 	}
 }
 
@@ -35,88 +38,88 @@ function sharedStyleEquals<T>(a: SharedStyle<T>, b: SharedStyle<T> | undefined) 
  */
 export class ReadonlySharedStyleMap {
 	/** @internal */
-	protected map: Map<StyleProp<any>, SharedStyle<unknown>>
+	protected map: Map<StyleProp<any>, SharedStyle<unknown>>;
 
 	constructor(entries?: Iterable<[StyleProp<unknown>, SharedStyle<unknown>]>) {
-		this.map = new Map(entries)
+		this.map = new Map(entries);
 	}
 
 	get<T>(prop: StyleProp<T>): SharedStyle<T> | undefined {
-		return this.map.get(prop) as SharedStyle<T> | undefined
+		return this.map.get(prop) as SharedStyle<T> | undefined;
 	}
 
 	getAsKnownValue<T>(prop: StyleProp<T>): T | undefined {
-		const value = this.get(prop)
-		if (!value) return undefined
-		if (value.type === 'mixed') return undefined
-		return value.value
+		const value = this.get(prop);
+		if (!value) return undefined;
+		if (value.type === "mixed") return undefined;
+		return value.value;
 	}
 
 	// eslint-disable-next-line no-restricted-syntax
 	get size() {
-		return this.map.size
+		return this.map.size;
 	}
 
 	equals(other: ReadonlySharedStyleMap) {
-		if (this.size !== other.size) return false
+		if (this.size !== other.size) return false;
 
-		const checkedKeys = new Set()
+		const checkedKeys = new Set();
 		for (const [styleProp, value] of this) {
-			if (!sharedStyleEquals(value, other.get(styleProp))) return false
-			checkedKeys.add(styleProp)
+			if (!sharedStyleEquals(value, other.get(styleProp))) return false;
+			checkedKeys.add(styleProp);
 		}
 		for (const [styleProp, value] of other) {
-			if (checkedKeys.has(styleProp)) continue
-			if (!sharedStyleEquals(value, this.get(styleProp))) return false
+			if (checkedKeys.has(styleProp)) continue;
+			if (!sharedStyleEquals(value, this.get(styleProp))) return false;
 		}
 
-		return true
+		return true;
 	}
 
 	keys() {
-		return this.map.keys()
+		return this.map.keys();
 	}
 
 	values() {
-		return this.map.values()
+		return this.map.values();
 	}
 
 	entries() {
-		return this.map.entries()
+		return this.map.entries();
 	}
 
 	[Symbol.iterator]() {
-		return this.map[Symbol.iterator]()
+		return this.map[Symbol.iterator]();
 	}
 }
 
 /** @internal */
 export class SharedStyleMap extends ReadonlySharedStyleMap {
 	set<T>(prop: StyleProp<T>, value: SharedStyle<T>) {
-		this.map.set(prop, value)
+		this.map.set(prop, value);
 	}
 
 	applyValue<T>(prop: StyleProp<T>, value: T) {
-		const existingValue = this.get(prop)
+		const existingValue = this.get(prop);
 
 		// if we don't have a value yet, set it
 		if (!existingValue) {
-			this.set(prop, { type: 'shared', value })
-			return
+			this.set(prop, { type: "shared", value });
+			return;
 		}
 
 		switch (existingValue.type) {
-			case 'mixed':
+			case "mixed":
 				// we're already mixed, adding new values won't help
-				return
-			case 'shared':
+				return;
+			case "shared":
 				if (existingValue.value !== value) {
 					// if the value is different, we're now mixed:
-					this.set(prop, { type: 'mixed' })
+					this.set(prop, { type: "mixed" });
 				}
-				return
+				return;
 			default:
-				exhaustiveSwitchError(existingValue, 'type')
+				exhaustiveSwitchError(existingValue, "type");
 		}
 	}
 }

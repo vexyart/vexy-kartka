@@ -1,4 +1,4 @@
-import { T } from '@tldraw/validate'
+import { T } from "@tldraw/validate";
 
 /**
  * A `StyleProp` is a property of a shape that follows some special rules.
@@ -46,10 +46,10 @@ export class StyleProp<Type> implements T.Validatable<Type> {
 	 */
 	static define<Type>(
 		uniqueId: string,
-		options: { defaultValue: Type; type?: T.Validatable<Type> }
+		options: { defaultValue: Type; type?: T.Validatable<Type> },
 	) {
-		const { defaultValue, type = T.any } = options
-		return new StyleProp<Type>(uniqueId, defaultValue, type)
+		const { defaultValue, type = T.any } = options;
+		return new StyleProp<Type>(uniqueId, defaultValue, type);
 	}
 
 	/**
@@ -74,32 +74,32 @@ export class StyleProp<Type> implements T.Validatable<Type> {
 	 */
 	static defineEnum<const Values extends readonly unknown[]>(
 		uniqueId: string,
-		options: { defaultValue: Values[number]; values: Values }
+		options: { defaultValue: Values[number]; values: Values },
 	) {
-		const { defaultValue, values } = options
-		return new EnumStyleProp<Values[number]>(uniqueId, defaultValue, values)
+		const { defaultValue, values } = options;
+		return new EnumStyleProp<Values[number]>(uniqueId, defaultValue, values);
 	}
 
 	/** @internal */
 	protected constructor(
 		readonly id: string,
 		public defaultValue: Type,
-		readonly type: T.Validatable<Type>
+		readonly type: T.Validatable<Type>,
 	) {}
 
 	setDefaultValue(value: Type) {
-		this.defaultValue = value
+		this.defaultValue = value;
 	}
 
 	validate(value: unknown) {
-		return this.type.validate(value)
+		return this.type.validate(value);
 	}
 
 	validateUsingKnownGoodVersion(prevValue: Type, newValue: unknown) {
 		if (this.type.validateUsingKnownGoodVersion) {
-			return this.type.validateUsingKnownGoodVersion(prevValue, newValue)
+			return this.type.validateUsingKnownGoodVersion(prevValue, newValue);
 		} else {
-			return this.validate(newValue)
+			return this.validate(newValue);
 		}
 	}
 }
@@ -114,13 +114,14 @@ export class EnumStyleProp<T> extends StyleProp<T> {
 	constructor(
 		id: string,
 		defaultValue: T,
-		readonly values: readonly T[]
+		readonly values: readonly T[],
 	) {
-		super(id, defaultValue, T.literalEnum(...values))
+		super(id, defaultValue, T.literalEnum(...values));
 	}
 }
 
 /**
  * @public
  */
-export type StylePropValue<T extends StyleProp<any>> = T extends StyleProp<infer U> ? U : never
+export type StylePropValue<T extends StyleProp<any>> =
+	T extends StyleProp<infer U> ? U : never;

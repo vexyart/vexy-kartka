@@ -1,6 +1,6 @@
-import { runtime } from './runtime'
+import { runtime } from "./runtime";
 
 /** @public */
 export function hardResetEditor() {
-	runtime.hardReset()
+	runtime.hardReset();
 }

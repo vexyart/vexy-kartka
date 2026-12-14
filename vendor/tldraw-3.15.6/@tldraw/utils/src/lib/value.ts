@@ -4,8 +4,10 @@
  * @param value - The value to check.
  * @public
  */
-export function isDefined<T>(value: T): value is typeof value extends undefined ? never : T {
-	return value !== undefined
+export function isDefined<T>(
+	value: T,
+): value is typeof value extends undefined ? never : T {
+	return value !== undefined;
 }
 
 /**
@@ -14,8 +16,10 @@ export function isDefined<T>(value: T): value is typeof value extends undefined 
  * @param value - The value to check.
  * @public
  */
-export function isNonNull<T>(value: T): value is typeof value extends null ? never : T {
-	return value !== null
+export function isNonNull<T>(
+	value: T,
+): value is typeof value extends null ? never : T {
+	return value !== null;
 }
 
 /**
@@ -25,40 +29,47 @@ export function isNonNull<T>(value: T): value is typeof value extends null ? nev
  * @public
  */
 export function isNonNullish<T>(
-	value: T
-): value is typeof value extends undefined ? never : typeof value extends null ? never : T {
-	return value !== null && value !== undefined
+	value: T,
+): value is typeof value extends undefined
+	? never
+	: typeof value extends null
+		? never
+		: T {
+	return value !== null && value !== undefined;
 }
 
 function getStructuredClone(): [<T>(i: T) => T, boolean] {
-	if (typeof globalThis !== 'undefined' && (globalThis as any).structuredClone) {
-		return [globalThis.structuredClone as <T>(i: T) => T, true]
+	if (
+		typeof globalThis !== "undefined" &&
+		(globalThis as any).structuredClone
+	) {
+		return [globalThis.structuredClone as <T>(i: T) => T, true];
 	}
 
-	if (typeof global !== 'undefined' && (global as any).structuredClone) {
-		return [global.structuredClone as <T>(i: T) => T, true]
+	if (typeof global !== "undefined" && (global as any).structuredClone) {
+		return [global.structuredClone as <T>(i: T) => T, true];
 	}
 
-	if (typeof window !== 'undefined' && (window as any).structuredClone) {
-		return [window.structuredClone as <T>(i: T) => T, true]
+	if (typeof window !== "undefined" && (window as any).structuredClone) {
+		return [window.structuredClone as <T>(i: T) => T, true];
 	}
 
-	return [<T>(i: T): T => (i ? JSON.parse(JSON.stringify(i)) : i), false]
+	return [<T>(i: T): T => (i ? JSON.parse(JSON.stringify(i)) : i), false];
 }
 
-const _structuredClone = getStructuredClone()
+const _structuredClone = getStructuredClone();
 
 /**
  * Create a deep copy of a value. Uses the structuredClone API if available, otherwise uses JSON.parse(JSON.stringify()).
  *
  * @param i - The value to clone.
  * @public */
-export const structuredClone = _structuredClone[0]
+export const structuredClone = _structuredClone[0];
 
 /**
  * @internal
  */
-export const isNativeStructuredClone = _structuredClone[1]
+export const isNativeStructuredClone = _structuredClone[1];
 
 /**
  * When we patch structuredClone in jsdom for testing (see https://github.com/jsdom/jsdom/issues/3363),
@@ -70,4 +81,6 @@ export const isNativeStructuredClone = _structuredClone[1]
  * Array.isArray() check.
  * @internal
  */
-export const STRUCTURED_CLONE_OBJECT_PROTOTYPE = Object.getPrototypeOf(structuredClone({}))
+export const STRUCTURED_CLONE_OBJECT_PROTOTYPE = Object.getPrototypeOf(
+	structuredClone({}),
+);

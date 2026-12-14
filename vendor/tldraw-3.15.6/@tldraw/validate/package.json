@@ -1,73 +1,73 @@
 {
-  "name": "@tldraw/validate",
-  "description": "A runtime validation library by tldraw.",
-  "version": "3.15.6",
-  "author": {
-    "name": "tldraw Inc.",
-    "email": "hello@tldraw.com"
-  },
-  "homepage": "https://tldraw.dev",
-  "license": "SEE LICENSE IN LICENSE.md",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/tldraw/tldraw"
-  },
-  "bugs": {
-    "url": "https://github.com/tldraw/tldraw/issues"
-  },
-  "keywords": [
-    "tldraw",
-    "sdk",
-    "drawing",
-    "app",
-    "development",
-    "whiteboard",
-    "canvas",
-    "infinite"
-  ],
-  "main": "dist-cjs/index.js",
-  "files": [
-    "dist-esm",
-    "dist-cjs",
-    "src"
-  ],
-  "scripts": {
-    "test-ci": "lazy inherit",
-    "test": "yarn run -T jest",
-    "test-coverage": "lazy inherit",
-    "build": "yarn run -T tsx ../../internal/scripts/build-package.ts",
-    "build-api": "yarn run -T tsx ../../internal/scripts/build-api.ts",
-    "prepack": "yarn run -T tsx ../../internal/scripts/prepack.ts",
-    "postpack": "../../internal/scripts/postpack.sh",
-    "pack-tarball": "yarn pack",
-    "lint": "yarn run -T tsx ../../internal/scripts/lint.ts"
-  },
-  "dependencies": {
-    "@tldraw/utils": "file:../utils"
-  },
-  "jest": {
-    "preset": "../../internal/config/jest/node/jest-preset.js",
-    "setupFiles": [
-      "raf/polyfill"
-    ],
-    "moduleNameMapper": {
-      "^~(.*)": "<rootDir>/src/$1"
-    }
-  },
-  "devDependencies": {
-    "lazyrepo": "0.0.0-alpha.27"
-  },
-  "module": "dist-esm/index.mjs",
-  "source": "src/index.ts",
-  "exports": {
-    ".": {
-      "import": "./dist-esm/index.mjs",
-      "require": "./dist-cjs/index.js"
-    }
-  },
-  "vexyKartkaVendor": {
-    "source": "tldraw npm package graph copied from installed tldraw@3.15.6 and @tldraw/*@3.15.6 packages",
-    "baseline": "reference/tldraw-3 v3.15.6 commit 1e9ed3513b626e85c7affabfa0732b402f07c4fc",
-    "note": "Do not replace with registry tldraw packages without explicit project approval."
-  }
+	"name": "@tldraw/validate",
+	"description": "A runtime validation library by tldraw.",
+	"version": "3.15.6",
+	"author": {
+		"name": "tldraw Inc.",
+		"email": "hello@tldraw.com"
+	},
+	"homepage": "https://tldraw.dev",
+	"license": "SEE LICENSE IN LICENSE.md",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/tldraw/tldraw"
+	},
+	"bugs": {
+		"url": "https://github.com/tldraw/tldraw/issues"
+	},
+	"keywords": [
+		"tldraw",
+		"sdk",
+		"drawing",
+		"app",
+		"development",
+		"whiteboard",
+		"canvas",
+		"infinite"
+	],
+	"main": "dist-cjs/index.js",
+	"files": [
+		"dist-esm",
+		"dist-cjs",
+		"src"
+	],
+	"scripts": {
+		"test-ci": "lazy inherit",
+		"test": "yarn run -T jest",
+		"test-coverage": "lazy inherit",
+		"build": "yarn run -T tsx ../../internal/scripts/build-package.ts",
+		"build-api": "yarn run -T tsx ../../internal/scripts/build-api.ts",
+		"prepack": "yarn run -T tsx ../../internal/scripts/prepack.ts",
+		"postpack": "../../internal/scripts/postpack.sh",
+		"pack-tarball": "yarn pack",
+		"lint": "yarn run -T tsx ../../internal/scripts/lint.ts"
+	},
+	"dependencies": {
+		"@tldraw/utils": "file:../utils"
+	},
+	"jest": {
+		"preset": "../../internal/config/jest/node/jest-preset.js",
+		"setupFiles": [
+			"raf/polyfill"
+		],
+		"moduleNameMapper": {
+			"^~(.*)": "<rootDir>/src/$1"
+		}
+	},
+	"devDependencies": {
+		"lazyrepo": "0.0.0-alpha.27"
+	},
+	"module": "dist-esm/index.mjs",
+	"source": "src/index.ts",
+	"exports": {
+		".": {
+			"import": "./dist-esm/index.mjs",
+			"require": "./dist-cjs/index.js"
+		}
+	},
+	"vexyKartkaVendor": {
+		"source": "tldraw npm package graph copied from installed tldraw@3.15.6 and @tldraw/*@3.15.6 packages",
+		"baseline": "reference/tldraw-3 v3.15.6 commit 1e9ed3513b626e85c7affabfa0732b402f07c4fc",
+		"note": "Do not replace with registry tldraw packages without explicit project approval."
+	}
 }

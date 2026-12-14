@@ -14,7 +14,7 @@ import {
 	useIsEditing,
 	useSvgExportContext,
 	useValue,
-} from '@tldraw/editor'
+} from "@tldraw/editor";
 
 import {
 	DEFAULT_EMBED_DEFINITIONS,
@@ -22,117 +22,118 @@ import {
 	TLEmbedDefinition,
 	TLEmbedShapePermissions,
 	embedShapePermissionDefaults,
-} from '../../defaultEmbedDefinitions'
-import { TLEmbedResult, getEmbedInfo } from '../../utils/embeds/embeds'
-import { getRotatedBoxShadow } from '../shared/rotated-box-shadow'
+} from "../../defaultEmbedDefinitions";
+import { TLEmbedResult, getEmbedInfo } from "../../utils/embeds/embeds";
+import { getRotatedBoxShadow } from "../shared/rotated-box-shadow";
 
 const getSandboxPermissions = (permissions: TLEmbedShapePermissions) => {
 	return Object.entries(permissions)
 		.filter(([_perm, isEnabled]) => isEnabled)
 		.map(([perm]) => perm)
-		.join(' ')
-}
+		.join(" ");
+};
 
 /** @public */
 export class EmbedShapeUtil extends BaseBoxShapeUtil<TLEmbedShape> {
-	static override type = 'embed' as const
-	static override props = embedShapeProps
-	static override migrations = embedShapeMigrations
-	private static embedDefinitions: readonly EmbedDefinition[] = DEFAULT_EMBED_DEFINITIONS
+	static override type = "embed" as const;
+	static override props = embedShapeProps;
+	static override migrations = embedShapeMigrations;
+	private static embedDefinitions: readonly EmbedDefinition[] =
+		DEFAULT_EMBED_DEFINITIONS;
 
 	static setEmbedDefinitions(embedDefinitions: readonly TLEmbedDefinition[]) {
-		EmbedShapeUtil.embedDefinitions = embedDefinitions
+		EmbedShapeUtil.embedDefinitions = embedDefinitions;
 	}
 
 	getEmbedDefinitions(): readonly TLEmbedDefinition[] {
-		return EmbedShapeUtil.embedDefinitions
+		return EmbedShapeUtil.embedDefinitions;
 	}
 
 	getEmbedDefinition(url: string): TLEmbedResult {
-		return getEmbedInfo(EmbedShapeUtil.embedDefinitions, url)
+		return getEmbedInfo(EmbedShapeUtil.embedDefinitions, url);
 	}
 
 	override getText(shape: TLEmbedShape) {
-		return shape.props.url
+		return shape.props.url;
 	}
 
 	override getAriaDescriptor(shape: TLEmbedShape) {
-		const embedInfo = this.getEmbedDefinition(shape.props.url)
-		return embedInfo?.definition.title
+		const embedInfo = this.getEmbedDefinition(shape.props.url);
+		return embedInfo?.definition.title;
 	}
 
 	override hideSelectionBoundsFg(shape: TLEmbedShape) {
-		return !this.canResize(shape)
+		return !this.canResize(shape);
 	}
 	override canEdit() {
-		return true
+		return true;
 	}
 	override canResize(shape: TLEmbedShape) {
-		return !!this.getEmbedDefinition(shape.props.url)?.definition?.doesResize
+		return !!this.getEmbedDefinition(shape.props.url)?.definition?.doesResize;
 	}
 	override canEditInReadonly() {
-		return true
+		return true;
 	}
 
-	override getDefaultProps(): TLEmbedShape['props'] {
+	override getDefaultProps(): TLEmbedShape["props"] {
 		return {
 			w: 300,
 			h: 300,
-			url: '',
-		}
+			url: "",
+		};
 	}
 
 	override isAspectRatioLocked(shape: TLEmbedShape) {
-		const embedInfo = this.getEmbedDefinition(shape.props.url)
-		return embedInfo?.definition.isAspectRatioLocked ?? false
+		const embedInfo = this.getEmbedDefinition(shape.props.url);
+		return embedInfo?.definition.isAspectRatioLocked ?? false;
 	}
 
 	override onResize(shape: TLEmbedShape, info: TLResizeInfo<TLEmbedShape>) {
-		const isAspectRatioLocked = this.isAspectRatioLocked(shape)
-		const embedInfo = this.getEmbedDefinition(shape.props.url)
-		let minWidth = embedInfo?.definition.minWidth ?? 200
-		let minHeight = embedInfo?.definition.minHeight ?? 200
+		const isAspectRatioLocked = this.isAspectRatioLocked(shape);
+		const embedInfo = this.getEmbedDefinition(shape.props.url);
+		let minWidth = embedInfo?.definition.minWidth ?? 200;
+		let minHeight = embedInfo?.definition.minHeight ?? 200;
 		if (isAspectRatioLocked) {
 			// Enforce aspect ratio
 			// Neither the width or height can be less than 200
-			const aspectRatio = shape.props.w / shape.props.h
+			const aspectRatio = shape.props.w / shape.props.h;
 			if (aspectRatio > 1) {
 				// Landscape
-				minWidth *= aspectRatio
+				minWidth *= aspectRatio;
 			} else {
 				// Portrait
-				minHeight /= aspectRatio
+				minHeight /= aspectRatio;
 			}
 		}
 
-		return resizeBox(shape, info, { minWidth, minHeight })
+		return resizeBox(shape, info, { minWidth, minHeight });
 	}
 
 	override component(shape: TLEmbedShape) {
-		const svgExport = useSvgExportContext()
-		const { w, h, url } = shape.props
-		const isEditing = useIsEditing(shape.id)
+		const svgExport = useSvgExportContext();
+		const { w, h, url } = shape.props;
+		const isEditing = useIsEditing(shape.id);
 
-		const embedInfo = this.getEmbedDefinition(url)
+		const embedInfo = this.getEmbedDefinition(url);
 
-		const isHoveringWhileEditingSameShape = useValue(
-			'is hovering',
-			() => {
-				const { editingShapeId, hoveredShapeId } = this.editor.getCurrentPageState()
+		const isHoveringWhileEditingSameShape = useValue("is hovering", () => {
+			const { editingShapeId, hoveredShapeId } =
+				this.editor.getCurrentPageState();
 
-				if (editingShapeId && hoveredShapeId !== editingShapeId) {
-					const editingShape = this.editor.getShape(editingShapeId)
-					if (editingShape && this.editor.isShapeOfType<TLEmbedShape>(editingShape, 'embed')) {
-						return true
-					}
+			if (editingShapeId && hoveredShapeId !== editingShapeId) {
+				const editingShape = this.editor.getShape(editingShapeId);
+				if (
+					editingShape &&
+					this.editor.isShapeOfType<TLEmbedShape>(editingShape, "embed")
+				) {
+					return true;
 				}
+			}
 
-				return false
-			},
-			[]
-		)
+			return false;
+		}, []);
 
-		const pageRotation = this.editor.getShapePageTransform(shape)!.rotation()
+		const pageRotation = this.editor.getShapePageTransform(shape)!.rotation();
 
 		if (svgExport) {
 			// for SVG exports, we show a blank embed
@@ -144,25 +145,28 @@ export class EmbedShapeUtil extends BaseBoxShapeUtil<TLEmbedShape> {
 							border: 0,
 							boxShadow: getRotatedBoxShadow(pageRotation),
 							borderRadius: embedInfo?.definition.overrideOutlineRadius ?? 8,
-							background: embedInfo?.definition.backgroundColor ?? 'var(--color-background)',
+							background:
+								embedInfo?.definition.backgroundColor ??
+								"var(--color-background)",
 							width: w,
 							height: h,
 						}}
 					/>
 				</HTMLContainer>
-			)
+			);
 		}
 
-		const isInteractive = isEditing || isHoveringWhileEditingSameShape
+		const isInteractive = isEditing || isHoveringWhileEditingSameShape;
 
 		// Prevent nested embedding of tldraw
 		const isIframe =
-			typeof window !== 'undefined' && (window !== window.top || window.self !== window.parent)
-		if (isIframe && embedInfo?.definition.type === 'tldraw') return null
+			typeof window !== "undefined" &&
+			(window !== window.top || window.self !== window.parent);
+		if (isIframe && embedInfo?.definition.type === "tldraw") return null;
 
-		if (embedInfo?.definition.type === 'github_gist') {
-			const idFromGistUrl = embedInfo.url.split('/').pop()
-			if (!idFromGistUrl) throw Error('No gist id!')
+		if (embedInfo?.definition.type === "github_gist") {
+			const idFromGistUrl = embedInfo.url.split("/").pop();
+			if (!idFromGistUrl) throw Error("No gist id!");
 
 			return (
 				<HTMLContainer className="tl-embed-container" id={shape.id}>
@@ -174,13 +178,13 @@ export class EmbedShapeUtil extends BaseBoxShapeUtil<TLEmbedShape> {
 						pageRotation={pageRotation}
 					/>
 				</HTMLContainer>
-			)
+			);
 		}
 
 		const sandbox = getSandboxPermissions({
 			...embedShapePermissionDefaults,
 			...(embedInfo?.definition.overridePermissions ?? {}),
-		})
+		});
 
 		return (
 			<HTMLContainer className="tl-embed-container" id={shape.id}>
@@ -198,9 +202,9 @@ export class EmbedShapeUtil extends BaseBoxShapeUtil<TLEmbedShape> {
 						tabIndex={isEditing ? 0 : -1}
 						style={{
 							border: 0,
-							pointerEvents: isInteractive ? 'auto' : 'none',
+							pointerEvents: isInteractive ? "auto" : "none",
 							// Fix for safari <https://stackoverflow.com/a/49150908>
-							zIndex: isInteractive ? '' : '-1',
+							zIndex: isInteractive ? "" : "-1",
 							boxShadow: getRotatedBoxShadow(pageRotation),
 							borderRadius: embedInfo?.definition.overrideOutlineRadius ?? 8,
 							background: embedInfo?.definition.backgroundColor,
@@ -208,11 +212,11 @@ export class EmbedShapeUtil extends BaseBoxShapeUtil<TLEmbedShape> {
 					/>
 				) : null}
 			</HTMLContainer>
-		)
+		);
 	}
 
 	override indicator(shape: TLEmbedShape) {
-		const embedInfo = this.getEmbedDefinition(shape.props.url)
+		const embedInfo = this.getEmbedDefinition(shape.props.url);
 		return (
 			<rect
 				width={toDomPrecision(shape.props.w)}
@@ -220,18 +224,18 @@ export class EmbedShapeUtil extends BaseBoxShapeUtil<TLEmbedShape> {
 				rx={embedInfo?.definition.overrideOutlineRadius ?? 8}
 				ry={embedInfo?.definition.overrideOutlineRadius ?? 8}
 			/>
-		)
+		);
 	}
 	override getInterpolatedProps(
 		startShape: TLEmbedShape,
 		endShape: TLEmbedShape,
-		t: number
+		t: number,
 	): TLEmbedShapeProps {
 		return {
 			...(t > 0.5 ? endShape.props : startShape.props),
 			w: lerp(startShape.props.w, endShape.props.w, t),
 			h: lerp(startShape.props.h, endShape.props.h, t),
-		}
+		};
 	}
 }
 
@@ -243,12 +247,12 @@ function Gist({
 	style,
 	pageRotation,
 }: {
-	id: string
-	isInteractive: boolean
-	width: number
-	height: number
-	pageRotation: number
-	style?: React.CSSProperties
+	id: string;
+	isInteractive: boolean;
+	width: number;
+	height: number;
+	pageRotation: number;
+	style?: React.CSSProperties;
 }) {
 	// Security warning:
 	// Gists allow adding .json extensions to the URL which return JSONP.
@@ -258,7 +262,7 @@ function Gist({
 	// Read more:
 	//   https://github.com/bhaveshk90/Content-Security-Policy-CSP-Bypass-Techniques
 	//   https://github.com/renniepak/CSPBypass
-	if (!id.match(/^[0-9a-f]+$/)) throw Error('No gist id!')
+	if (!id.match(/^[0-9a-f]+$/)) throw Error("No gist id!");
 
 	return (
 		<iframe
@@ -274,9 +278,9 @@ function Gist({
 			tabIndex={isInteractive ? 0 : -1}
 			style={{
 				...style,
-				pointerEvents: isInteractive ? 'all' : 'none',
+				pointerEvents: isInteractive ? "all" : "none",
 				// Fix for safari <https://stackoverflow.com/a/49150908>
-				zIndex: isInteractive ? '' : '-1',
+				zIndex: isInteractive ? "" : "-1",
 				boxShadow: getRotatedBoxShadow(pageRotation),
 			}}
 			srcDoc={`
@@ -295,5 +299,5 @@ function Gist({
 				</body>
 			</html>`}
 		/>
-	)
+	);
 }

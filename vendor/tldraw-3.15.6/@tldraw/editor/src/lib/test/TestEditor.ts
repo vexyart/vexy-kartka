@@ -1,18 +1,18 @@
-import { createTLStore } from '../config/createTLStore'
-import { Editor, TLEditorOptions } from '../editor/Editor'
-import { StateNode } from '../editor/tools/StateNode'
+import { createTLStore } from "../config/createTLStore";
+import { Editor, TLEditorOptions } from "../editor/Editor";
+import { StateNode } from "../editor/tools/StateNode";
 
 class CustomTool extends StateNode {
-	static override id = 'custom'
+	static override id = "custom";
 }
 
 export class TestEditor extends Editor {
-	constructor(options: Partial<Omit<TLEditorOptions, 'store'>> = {}) {
-		const elm = document.createElement('div')
-		elm.tabIndex = 0
+	constructor(options: Partial<Omit<TLEditorOptions, "store">> = {}) {
+		const elm = document.createElement("div");
+		elm.tabIndex = 0;
 
-		const shapeUtils = [...(options.shapeUtils ?? [])]
-		const bindingUtils = [...(options.bindingUtils ?? [])]
+		const shapeUtils = [...(options.shapeUtils ?? [])];
+		const bindingUtils = [...(options.bindingUtils ?? [])];
 
 		super({
 			...options,
@@ -24,7 +24,7 @@ export class TestEditor extends Editor {
 				bindingUtils,
 			}),
 			getContainer: () => elm,
-			initialState: options.initialState ?? 'custom',
-		})
+			initialState: options.initialState ?? "custom",
+		});
 	}
 }

@@ -4,21 +4,21 @@ import {
 	TLImageExportOptions,
 	TLShapeId,
 	exhaustiveSwitchError,
-} from '@tldraw/editor'
+} from "@tldraw/editor";
 import {
 	clipboardWrite,
 	doesClipboardSupportType,
 	getAdditionalClipboardWriteType,
-} from '../clipboard'
-import { exportToImagePromiseForClipboard } from './export'
+} from "../clipboard";
+import { exportToImagePromiseForClipboard } from "./export";
 
 /** @public */
-export type TLCopyType = 'svg' | 'png'
+export type TLCopyType = "svg" | "png";
 
 /** @public */
 export interface CopyAsOptions extends TLImageExportOptions {
 	/** The format to copy as. */
-	format: TLCopyType
+	format: TLCopyType;
 }
 
 /**
@@ -31,7 +31,11 @@ export interface CopyAsOptions extends TLImageExportOptions {
  *
  * @public
  */
-export function copyAs(editor: Editor, ids: TLShapeId[], opts: CopyAsOptions): Promise<void>
+export function copyAs(
+	editor: Editor,
+	ids: TLShapeId[],
+	opts: CopyAsOptions,
+): Promise<void>;
 /**
  * @deprecated The format parameter is now part of the opts object.
  * @public
@@ -40,11 +44,15 @@ export function copyAs(
 	editor: Editor,
 	ids: TLShapeId[],
 	format: TLCopyType,
-	opts?: TLImageExportOptions & { format?: undefined }
-): Promise<void>
+	opts?: TLImageExportOptions & { format?: undefined },
+): Promise<void>;
 export function copyAs(
 	...args:
-		| [editor: Editor, ids: TLShapeId[], opts: TLImageExportOptions & { format: TLCopyType }]
+		| [
+				editor: Editor,
+				ids: TLShapeId[],
+				opts: TLImageExportOptions & { format: TLCopyType },
+		  ]
 		| [
 				editor: Editor,
 				ids: TLShapeId[],
@@ -53,45 +61,52 @@ export function copyAs(
 		  ]
 ) {
 	const [editor, ids, opts] =
-		typeof args[2] === 'string' ? [args[0], args[1], { ...args[3], format: args[2] }] : args
+		typeof args[2] === "string"
+			? [args[0], args[1], { ...args[3], format: args[2] }]
+			: args;
 
 	// Note:  it's important that this function itself isn't async and doesn't really use promises -
 	// we need to create the relevant `ClipboardItem`s and call navigator.clipboard.write
 	// synchronously to make sure safari knows that the user _wants_ to copy See
 	// https://bugs.webkit.org/show_bug.cgi?id=222262
 
-	if (!navigator.clipboard) return Promise.reject(new Error('Copy not supported'))
+	if (!navigator.clipboard)
+		return Promise.reject(new Error("Copy not supported"));
 	if (navigator.clipboard.write as any) {
-		const { blobPromise, mimeType } = exportToImagePromiseForClipboard(editor, ids, opts)
+		const { blobPromise, mimeType } = exportToImagePromiseForClipboard(
+			editor,
+			ids,
+			opts,
+		);
 
-		const types: Record<string, Promise<Blob>> = { [mimeType]: blobPromise }
-		const additionalMimeType = getAdditionalClipboardWriteType(opts.format)
+		const types: Record<string, Promise<Blob>> = { [mimeType]: blobPromise };
+		const additionalMimeType = getAdditionalClipboardWriteType(opts.format);
 		if (additionalMimeType && doesClipboardSupportType(additionalMimeType)) {
 			types[additionalMimeType] = blobPromise.then((blob) =>
-				FileHelpers.rewriteMimeType(blob, additionalMimeType)
-			)
+				FileHelpers.rewriteMimeType(blob, additionalMimeType),
+			);
 		}
 
-		return clipboardWrite(types)
+		return clipboardWrite(types);
 	}
 
 	switch (opts.format) {
-		case 'svg': {
+		case "svg": {
 			return fallbackWriteTextAsync(async () => {
-				const result = await editor.getSvgString(ids, opts)
+				const result = await editor.getSvgString(ids, opts);
 
-				if (!result) throw new Error('Failed to copy')
-				return result.svg
-			})
+				if (!result) throw new Error("Failed to copy");
+				return result.svg;
+			});
 		}
 
-		case 'png':
-			throw new Error('Copy not supported')
+		case "png":
+			throw new Error("Copy not supported");
 		default:
-			exhaustiveSwitchError(opts.format)
+			exhaustiveSwitchError(opts.format);
 	}
 }
 
 async function fallbackWriteTextAsync(getText: () => Promise<string>) {
-	await navigator.clipboard?.writeText?.(await getText())
+	await navigator.clipboard?.writeText?.(await getText());
 }

@@ -1,5 +1,5 @@
-import React, { forwardRef, FunctionComponent, memo } from 'react'
-import { useStateTracking } from './useStateTracking'
+import React, { forwardRef, FunctionComponent, memo } from "react";
+import { useStateTracking } from "./useStateTracking";
 
 export const ProxyHandlers = {
 	/**
@@ -15,14 +15,15 @@ export const ProxyHandlers = {
 	 */
 	apply(Component: FunctionComponent, thisArg: any, argumentsList: any) {
 		// eslint-disable-next-line react-hooks/rules-of-hooks
-		return useStateTracking(Component.displayName ?? Component.name ?? 'tracked(???)', () =>
-			Component.apply(thisArg, argumentsList)
-		)
+		return useStateTracking(
+			Component.displayName ?? Component.name ?? "tracked(???)",
+			() => Component.apply(thisArg, argumentsList),
+		);
 	},
-}
+};
 
-export const ReactMemoSymbol = Symbol.for('react.memo')
-export const ReactForwardRefSymbol = Symbol.for('react.forward_ref')
+export const ReactMemoSymbol = Symbol.for("react.memo");
+export const ReactForwardRefSymbol = Symbol.for("react.forward_ref");
 
 /**
  * Returns a tracked version of the given component.
@@ -44,17 +45,21 @@ export const ReactForwardRefSymbol = Symbol.for('react.forward_ref')
  * @public
  */
 export function track<T extends FunctionComponent<any>>(
-	baseComponent: T
+	baseComponent: T,
 ): React.NamedExoticComponent<React.ComponentProps<T>> {
-	let compare = null
-	const $$typeof = baseComponent['$$typeof' as keyof typeof baseComponent]
+	let compare = null;
+	const $$typeof = baseComponent["$$typeof" as keyof typeof baseComponent];
 	if ($$typeof === ReactMemoSymbol) {
-		baseComponent = (baseComponent as any).type
-		compare = (baseComponent as any).compare
+		baseComponent = (baseComponent as any).type;
+		compare = (baseComponent as any).compare;
 	}
 	if ($$typeof === ReactForwardRefSymbol) {
-		return memo(forwardRef(new Proxy((baseComponent as any).render, ProxyHandlers) as any)) as any
+		return memo(
+			forwardRef(
+				new Proxy((baseComponent as any).render, ProxyHandlers) as any,
+			),
+		) as any;
 	}
 
-	return memo(new Proxy(baseComponent, ProxyHandlers) as any, compare) as any
+	return memo(new Proxy(baseComponent, ProxyHandlers) as any, compare) as any;
 }

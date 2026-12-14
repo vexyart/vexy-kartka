@@ -1,4 +1,4 @@
-import { ComponentType, Fragment } from 'react'
+import { ComponentType, Fragment } from "react";
 
 /**
  * Options for configuring tldraw. For defaults, see {@link defaultTldrawOptions}.
@@ -18,72 +18,72 @@ import { ComponentType, Fragment } from 'react'
  * @public
  */
 export interface TldrawOptions {
-	readonly maxShapesPerPage: number
-	readonly maxFilesAtOnce: number
-	readonly maxPages: number
-	readonly animationMediumMs: number
-	readonly followChaseViewportSnap: number
-	readonly doubleClickDurationMs: number
-	readonly multiClickDurationMs: number
-	readonly coarseDragDistanceSquared: number
-	readonly dragDistanceSquared: number
-	readonly defaultSvgPadding: number
-	readonly cameraSlideFriction: number
+	readonly maxShapesPerPage: number;
+	readonly maxFilesAtOnce: number;
+	readonly maxPages: number;
+	readonly animationMediumMs: number;
+	readonly followChaseViewportSnap: number;
+	readonly doubleClickDurationMs: number;
+	readonly multiClickDurationMs: number;
+	readonly coarseDragDistanceSquared: number;
+	readonly dragDistanceSquared: number;
+	readonly defaultSvgPadding: number;
+	readonly cameraSlideFriction: number;
 	readonly gridSteps: readonly {
-		readonly min: number
-		readonly mid: number
-		readonly step: number
-	}[]
-	readonly collaboratorInactiveTimeoutMs: number
-	readonly collaboratorIdleTimeoutMs: number
-	readonly collaboratorCheckIntervalMs: number
-	readonly cameraMovingTimeoutMs: number
-	readonly hitTestMargin: number
-	readonly edgeScrollDelay: number
-	readonly edgeScrollEaseDuration: number
-	readonly edgeScrollSpeed: number
-	readonly edgeScrollDistance: number
-	readonly coarsePointerWidth: number
-	readonly coarseHandleRadius: number
-	readonly handleRadius: number
-	readonly longPressDurationMs: number
-	readonly textShadowLod: number
-	readonly adjacentShapeMargin: number
-	readonly flattenImageBoundsExpand: number
-	readonly flattenImageBoundsPadding: number
-	readonly laserDelayMs: number
-	readonly maxExportDelayMs: number
+		readonly min: number;
+		readonly mid: number;
+		readonly step: number;
+	}[];
+	readonly collaboratorInactiveTimeoutMs: number;
+	readonly collaboratorIdleTimeoutMs: number;
+	readonly collaboratorCheckIntervalMs: number;
+	readonly cameraMovingTimeoutMs: number;
+	readonly hitTestMargin: number;
+	readonly edgeScrollDelay: number;
+	readonly edgeScrollEaseDuration: number;
+	readonly edgeScrollSpeed: number;
+	readonly edgeScrollDistance: number;
+	readonly coarsePointerWidth: number;
+	readonly coarseHandleRadius: number;
+	readonly handleRadius: number;
+	readonly longPressDurationMs: number;
+	readonly textShadowLod: number;
+	readonly adjacentShapeMargin: number;
+	readonly flattenImageBoundsExpand: number;
+	readonly flattenImageBoundsPadding: number;
+	readonly laserDelayMs: number;
+	readonly maxExportDelayMs: number;
 	/**
 	 * How long should previews created by {@link Editor.createTemporaryAssetPreview} last before
 	 * they expire? Defaults to 3 minutes.
 	 */
-	readonly temporaryAssetPreviewLifetimeMs: number
-	readonly actionShortcutsLocation: 'menu' | 'toolbar' | 'swap'
-	readonly createTextOnCanvasDoubleClick: boolean
+	readonly temporaryAssetPreviewLifetimeMs: number;
+	readonly actionShortcutsLocation: "menu" | "toolbar" | "swap";
+	readonly createTextOnCanvasDoubleClick: boolean;
 	/**
 	 * The react provider to use when exporting an image. This is useful if your shapes depend on
 	 * external context providers. By default, this is `React.Fragment`.
 	 */
-	readonly exportProvider: ComponentType<{ children: React.ReactNode }>
+	readonly exportProvider: ComponentType<{ children: React.ReactNode }>;
 	/**
 	 * By default, the toolbar items are accessible via number shortcuts according to their order. To disable this, set this option to false.
 	 */
-	readonly enableToolbarKeyboardShortcuts: boolean
+	readonly enableToolbarKeyboardShortcuts: boolean;
 	/**
 	 * The maximum number of fonts that will be loaded while blocking the main rendering of the
 	 * canvas. If there are more than this number of fonts needed, we'll just show the canvas right
 	 * away and let the fonts load in in the background.
 	 */
-	readonly maxFontsToLoadBeforeRender: number
+	readonly maxFontsToLoadBeforeRender: number;
 	/**
 	 * If you have a CSP policy that blocks inline styles, you can use this prop to provide a
 	 * nonce to use in the editor's styles.
 	 */
-	readonly nonce: string | undefined
+	readonly nonce: string | undefined;
 	/**
 	 * Branding name of the app, currently only used for adding aria-label for the application.
 	 */
-	readonly branding?: string
+	readonly branding?: string;
 }
 
 /** @public */
@@ -125,10 +125,10 @@ export const defaultTldrawOptions = {
 	laserDelayMs: 1200,
 	maxExportDelayMs: 5000,
 	temporaryAssetPreviewLifetimeMs: 180000,
-	actionShortcutsLocation: 'swap',
+	actionShortcutsLocation: "swap",
 	createTextOnCanvasDoubleClick: true,
 	exportProvider: Fragment,
 	enableToolbarKeyboardShortcuts: true,
 	maxFontsToLoadBeforeRender: Infinity,
 	nonce: undefined,
-} as const satisfies TldrawOptions
+} as const satisfies TldrawOptions;

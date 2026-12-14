@@ -1,9 +1,7 @@
 import { StyleProp } from "./StyleProp.mjs";
 const DefaultSizeStyle = StyleProp.defineEnum("tldraw:size", {
-  defaultValue: "m",
-  values: ["s", "m", "l", "xl"]
+	defaultValue: "m",
+	values: ["s", "m", "l", "xl"],
 });
-export {
-  DefaultSizeStyle
-};
+export { DefaultSizeStyle };
 //# sourceMappingURL=TLSizeStyle.mjs.map

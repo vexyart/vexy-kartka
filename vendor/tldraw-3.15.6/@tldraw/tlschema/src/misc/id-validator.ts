@@ -1,14 +1,14 @@
-import type { RecordId, UnknownRecord } from '@tldraw/store'
-import { T } from '@tldraw/validate'
+import type { RecordId, UnknownRecord } from "@tldraw/store";
+import { T } from "@tldraw/validate";
 
 /** @public */
 export function idValidator<Id extends RecordId<UnknownRecord>>(
-	prefix: Id['__type__']['typeName']
+	prefix: Id["__type__"]["typeName"],
 ): T.Validator<Id> {
 	return T.string.refine((id) => {
 		if (!id.startsWith(`${prefix}:`)) {
-			throw new Error(`${prefix} ID must start with "${prefix}:"`)
+			throw new Error(`${prefix} ID must start with "${prefix}:"`);
 		}
-		return id as Id
-	})
+		return id as Id;
+	});
 }

@@ -1,7 +1,7 @@
-import { TestEditor } from './TestEditor'
+import { TestEditor } from "./TestEditor";
 
-it('loads the test app', () => {
+it("loads the test app", () => {
 	expect(() => {
-		new TestEditor()
-	}).not.toThrow()
-})
+		new TestEditor();
+	}).not.toThrow();
+});

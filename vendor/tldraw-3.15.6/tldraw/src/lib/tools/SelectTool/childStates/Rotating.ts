@@ -9,82 +9,91 @@ import {
 	kickoutOccludedShapes,
 	shortAngleDist,
 	snapAngle,
-} from '@tldraw/editor'
-import { CursorTypeMap } from './PointingResizeHandle'
+} from "@tldraw/editor";
+import { CursorTypeMap } from "./PointingResizeHandle";
 
-const ONE_DEGREE = Math.PI / 180
+const ONE_DEGREE = Math.PI / 180;
 
 export class Rotating extends StateNode {
-	static override id = 'rotating'
+	static override id = "rotating";
 
-	snapshot = {} as TLRotationSnapshot
+	snapshot = {} as TLRotationSnapshot;
 
-	info = {} as Extract<TLPointerEventInfo, { target: 'selection' }> & { onInteractionEnd?: string }
+	info = {} as Extract<TLPointerEventInfo, { target: "selection" }> & {
+		onInteractionEnd?: string;
+	};
 
-	markId = ''
+	markId = "";
 
-	override onEnter(info: TLPointerEventInfo & { target: 'selection'; onInteractionEnd?: string }) {
+	override onEnter(
+		info: TLPointerEventInfo & {
+			target: "selection";
+			onInteractionEnd?: string;
+		},
+	) {
 		// Store the event information
-		this.info = info
-		this.parent.setCurrentToolIdMask(info.onInteractionEnd)
+		this.info = info;
+		this.parent.setCurrentToolIdMask(info.onInteractionEnd);
 
-		this.markId = this.editor.markHistoryStoppingPoint('rotate start')
+		this.markId = this.editor.markHistoryStoppingPoint("rotate start");
 
 		const snapshot = getRotationSnapshot({
 			editor: this.editor,
 			ids: this.editor.getSelectedShapeIds(),
-		})
-		if (!snapshot) return this.parent.transition('idle', this.info)
-		this.snapshot = snapshot
+		});
+		if (!snapshot) return this.parent.transition("idle", this.info);
+		this.snapshot = snapshot;
 
 		// Trigger a pointer move
 		const newSelectionRotation = this._getRotationFromPointerPosition({
 			snapToNearestDegree: false,
-		})
+		});
 
 		applyRotationToSnapshotShapes({
 			editor: this.editor,
-			delta: this._getRotationFromPointerPosition({ snapToNearestDegree: false }),
+			delta: this._getRotationFromPointerPosition({
+				snapToNearestDegree: false,
+			}),
 			snapshot: this.snapshot,
-			stage: 'start',
-		})
+			stage: "start",
+		});
 
 		// Update cursor
 		this.editor.setCursor({
 			type: CursorTypeMap[this.info.handle as RotateCorner],
 			rotation: newSelectionRotation + this.snapshot.initialShapesRotation,
-		})
+		});
 	}
 
 	override onExit() {
-		this.editor.setCursor({ type: 'default', rotation: 0 })
-		this.parent.setCurrentToolIdMask(undefined)
+		this.editor.setCursor({ type: "default", rotation: 0 });
+		this.parent.setCurrentToolIdMask(undefined);
 
-		this.snapshot = {} as TLRotationSnapshot
+		this.snapshot = {} as TLRotationSnapshot;
 	}
 
 	override onPointerMove() {
-		this.update()
+		this.update();
 	}
 
 	override onKeyDown() {
-		this.update()
+		this.update();
 	}
 
 	override onKeyUp() {
-		this.update()
+		this.update();
 	}
 
 	override onPointerUp() {
-		this.complete()
+		this.complete();
 	}
 
 	override onComplete() {
-		this.complete()
+		this.complete();
 	}
 
 	override onCancel() {
-		this.cancel()
+		this.cancel();
 	}
 
 	// ---
@@ -92,84 +101,96 @@ export class Rotating extends StateNode {
 	private update() {
 		const newSelectionRotation = this._getRotationFromPointerPosition({
 			snapToNearestDegree: false,
-		})
+		});
 
 		applyRotationToSnapshotShapes({
 			editor: this.editor,
 			delta: newSelectionRotation,
 			snapshot: this.snapshot,
-			stage: 'update',
-		})
+			stage: "update",
+		});
 
 		// Update cursor
 		this.editor.setCursor({
 			type: CursorTypeMap[this.info.handle as RotateCorner],
 			rotation: newSelectionRotation + this.snapshot.initialShapesRotation,
-		})
+		});
 	}
 
 	private cancel() {
 		// Call onRotateCancel callback before bailing to mark
-		const { shapeSnapshots } = this.snapshot
+		const { shapeSnapshots } = this.snapshot;
 
 		shapeSnapshots.forEach(({ shape }) => {
-			const current = this.editor.getShape(shape.id)
+			const current = this.editor.getShape(shape.id);
 			if (current) {
-				const util = this.editor.getShapeUtil(shape)
-				util.onRotateCancel?.(shape, current)
+				const util = this.editor.getShapeUtil(shape);
+				util.onRotateCancel?.(shape, current);
 			}
-		})
+		});
 
-		this.editor.bailToMark(this.markId)
+		this.editor.bailToMark(this.markId);
 		if (this.info.onInteractionEnd) {
-			this.editor.setCurrentTool(this.info.onInteractionEnd, this.info)
+			this.editor.setCurrentTool(this.info.onInteractionEnd, this.info);
 		} else {
-			this.parent.transition('idle', this.info)
+			this.parent.transition("idle", this.info);
 		}
 	}
 
 	private complete() {
 		applyRotationToSnapshotShapes({
 			editor: this.editor,
-			delta: this._getRotationFromPointerPosition({ snapToNearestDegree: true }),
+			delta: this._getRotationFromPointerPosition({
+				snapToNearestDegree: true,
+			}),
 			snapshot: this.snapshot,
-			stage: 'end',
-		})
+			stage: "end",
+		});
 		kickoutOccludedShapes(
 			this.editor,
-			this.snapshot.shapeSnapshots.map((s) => s.shape.id)
-		)
+			this.snapshot.shapeSnapshots.map((s) => s.shape.id),
+		);
 		if (this.info.onInteractionEnd) {
-			this.editor.setCurrentTool(this.info.onInteractionEnd, this.info)
+			this.editor.setCurrentTool(this.info.onInteractionEnd, this.info);
 		} else {
-			this.parent.transition('idle', this.info)
+			this.parent.transition("idle", this.info);
 		}
 	}
 
-	_getRotationFromPointerPosition({ snapToNearestDegree }: { snapToNearestDegree: boolean }) {
+	_getRotationFromPointerPosition({
+		snapToNearestDegree,
+	}: {
+		snapToNearestDegree: boolean;
+	}) {
 		const {
 			inputs: { shiftKey, currentPagePoint },
-		} = this.editor
-		const { initialCursorAngle, initialShapesRotation, initialPageCenter } = this.snapshot
+		} = this.editor;
+		const { initialCursorAngle, initialShapesRotation, initialPageCenter } =
+			this.snapshot;
 
 		// The delta is the difference between the current angle and the initial angle
-		const preSnapRotationDelta = initialPageCenter.angle(currentPagePoint) - initialCursorAngle
-		let newSelectionRotation = initialShapesRotation + preSnapRotationDelta
+		const preSnapRotationDelta =
+			initialPageCenter.angle(currentPagePoint) - initialCursorAngle;
+		let newSelectionRotation = initialShapesRotation + preSnapRotationDelta;
 
 		if (shiftKey) {
-			newSelectionRotation = snapAngle(newSelectionRotation, 24)
+			newSelectionRotation = snapAngle(newSelectionRotation, 24);
 		} else if (snapToNearestDegree) {
-			newSelectionRotation = Math.round(newSelectionRotation / ONE_DEGREE) * ONE_DEGREE
+			newSelectionRotation =
+				Math.round(newSelectionRotation / ONE_DEGREE) * ONE_DEGREE;
 
 			if (this.editor.getInstanceState().isCoarsePointer) {
-				const snappedToRightAngle = snapAngle(newSelectionRotation, 4)
-				const angleToRightAngle = shortAngleDist(newSelectionRotation, snappedToRightAngle)
+				const snappedToRightAngle = snapAngle(newSelectionRotation, 4);
+				const angleToRightAngle = shortAngleDist(
+					newSelectionRotation,
+					snappedToRightAngle,
+				);
 				if (Math.abs(angleToRightAngle) < degreesToRadians(5)) {
-					newSelectionRotation = snappedToRightAngle
+					newSelectionRotation = snappedToRightAngle;
 				}
 			}
 		}
 
-		return newSelectionRotation - initialShapesRotation
+		return newSelectionRotation - initialShapesRotation;
 	}
 }

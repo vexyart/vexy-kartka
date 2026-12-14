@@ -1,3 +1,3 @@
-export {}
+export {};
 
-it.todo('Editor.animateToShape')
+it.todo("Editor.animateToShape");

@@ -1,24 +1,24 @@
 {
-  "vendor": "tldraw-3.15.6",
-  "baseline": {
-    "tag": "v3.15.6",
-    "commit": "1e9ed3513b626e85c7affabfa0732b402f07c4fc",
-    "reference": "reference/tldraw-3"
-  },
-  "copiedPackages": [
-    "tldraw",
-    "@tldraw/editor",
-    "@tldraw/state",
-    "@tldraw/state-react",
-    "@tldraw/store",
-    "@tldraw/tlschema",
-    "@tldraw/utils",
-    "@tldraw/validate"
-  ],
-  "policy": [
-    "This project vendors the tldraw 3.15.6 package graph to avoid depending on registry availability for tldraw packages.",
-    "The Vexy Kartka app extends this copied canvas code through the local application shell in src/.",
-    "Do not copy code from reference/tldraw-dev into this vendor tree.",
-    "Keep tldraw watermark and license-key behavior intact."
-  ]
+	"vendor": "tldraw-3.15.6",
+	"baseline": {
+		"tag": "v3.15.6",
+		"commit": "1e9ed3513b626e85c7affabfa0732b402f07c4fc",
+		"reference": "reference/tldraw-3"
+	},
+	"copiedPackages": [
+		"tldraw",
+		"@tldraw/editor",
+		"@tldraw/state",
+		"@tldraw/state-react",
+		"@tldraw/store",
+		"@tldraw/tlschema",
+		"@tldraw/utils",
+		"@tldraw/validate"
+	],
+	"policy": [
+		"This project vendors the tldraw 3.15.6 package graph to avoid depending on registry availability for tldraw packages.",
+		"The Vexy Kartka app extends this copied canvas code through the local application shell in src/.",
+		"Do not copy code from reference/tldraw-dev into this vendor tree.",
+		"Keep tldraw watermark and license-key behavior intact."
+	]
 }

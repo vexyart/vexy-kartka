@@ -1,14 +1,18 @@
-import { TldrawUiIcon, TLUiIconJsx } from '../TldrawUiIcon'
+import { TldrawUiIcon, TLUiIconJsx } from "../TldrawUiIcon";
 
 /** @public */
 export interface TLUiButtonIconProps {
-	icon: string | TLUiIconJsx
-	small?: boolean
-	invertIcon?: boolean
+	icon: string | TLUiIconJsx;
+	small?: boolean;
+	invertIcon?: boolean;
 }
 
 /** @public @react */
-export function TldrawUiButtonIcon({ icon, small, invertIcon }: TLUiButtonIconProps) {
+export function TldrawUiButtonIcon({
+	icon,
+	small,
+	invertIcon,
+}: TLUiButtonIconProps) {
 	return (
 		<TldrawUiIcon
 			aria-hidden="true"
@@ -18,5 +22,5 @@ export function TldrawUiButtonIcon({ icon, small, invertIcon }: TLUiButtonIconPr
 			small={small}
 			invertIcon={invertIcon}
 		/>
-	)
+	);
 }

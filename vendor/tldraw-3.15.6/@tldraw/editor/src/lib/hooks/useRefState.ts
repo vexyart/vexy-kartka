@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useCallback, useRef, useState } from 'react'
+import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
 
 /**
  * A `useState` that uses a `ref` to keep the state in sync with the last value assigned to it.
@@ -33,23 +33,25 @@ import { Dispatch, SetStateAction, useCallback, useRef, useState } from 'react'
  *
  * @internal
  */
-export function useRefState<T>(initialValue: T): [T, Dispatch<SetStateAction<T>>] {
-	const ref = useRef(initialValue)
-	const [state, setState] = useState(initialValue)
+export function useRefState<T>(
+	initialValue: T,
+): [T, Dispatch<SetStateAction<T>>] {
+	const ref = useRef(initialValue);
+	const [state, setState] = useState(initialValue);
 
 	if (state !== ref.current) {
-		setState(ref.current)
+		setState(ref.current);
 	}
 
 	const update: Dispatch<SetStateAction<T>> = useCallback((value) => {
-		if (typeof value === 'function') {
-			ref.current = (value as any)(ref.current)
+		if (typeof value === "function") {
+			ref.current = (value as any)(ref.current);
 		} else {
-			ref.current = value
+			ref.current = value;
 		}
 
-		setState(ref.current)
-	}, [])
+		setState(ref.current);
+	}, []);
 
-	return [state, update]
+	return [state, update];
 }

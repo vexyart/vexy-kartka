@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState } from "react";
 
 /*!
  * BSD License: https://github.com/outline/rich-markdown-editor/blob/main/LICENSE
@@ -12,26 +12,30 @@ import { useLayoutEffect, useState } from 'react'
  */
 /** @public */
 export function useViewportHeight(): number {
-	const visualViewport = window.visualViewport
+	const visualViewport = window.visualViewport;
 	const [height, setHeight] = useState<number>(() =>
-		visualViewport ? visualViewport.height + visualViewport.offsetTop : window.innerHeight
-	)
+		visualViewport
+			? visualViewport.height + visualViewport.offsetTop
+			: window.innerHeight,
+	);
 
 	useLayoutEffect(() => {
 		const handleResize = () => {
-			const visualViewport = window.visualViewport
+			const visualViewport = window.visualViewport;
 			setHeight(() =>
-				visualViewport ? visualViewport.height + visualViewport.offsetTop : window.innerHeight
-			)
-		}
+				visualViewport
+					? visualViewport.height + visualViewport.offsetTop
+					: window.innerHeight,
+			);
+		};
 
-		window.visualViewport?.addEventListener('resize', handleResize)
-		window.visualViewport?.addEventListener('scroll', handleResize)
+		window.visualViewport?.addEventListener("resize", handleResize);
+		window.visualViewport?.addEventListener("scroll", handleResize);
 
 		return () => {
-			window.visualViewport?.removeEventListener('resize', handleResize)
-			window.visualViewport?.removeEventListener('scroll', handleResize)
-		}
-	}, [])
-	return height
+			window.visualViewport?.removeEventListener("resize", handleResize);
+			window.visualViewport?.removeEventListener("scroll", handleResize);
+		};
+	}, []);
+	return height;
 }

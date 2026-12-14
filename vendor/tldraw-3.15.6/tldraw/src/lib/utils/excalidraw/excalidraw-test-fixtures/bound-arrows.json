@@ -84,10 +84,7 @@
 			"updated": 1716494684634,
 			"link": null,
 			"locked": false,
-			"points": [
-				[0, 0],
-				[77.18359375, 13.573000528631098]
-			],
+			"points": [[0, 0], [77.18359375, 13.573000528631098]],
 			"lastCommittedPoint": null,
 			"startBinding": {
 				"elementId": "PZcAULwVLLyQ4Z9av5DmV",

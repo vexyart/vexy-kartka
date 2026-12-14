@@ -1,9 +1,7 @@
 import { StyleProp } from "./StyleProp.mjs";
 const DefaultTextAlignStyle = StyleProp.defineEnum("tldraw:textAlign", {
-  defaultValue: "start",
-  values: ["start", "middle", "end"]
+	defaultValue: "start",
+	values: ["start", "middle", "end"],
 });
-export {
-  DefaultTextAlignStyle
-};
+export { DefaultTextAlignStyle };
 //# sourceMappingURL=TLTextAlignStyle.mjs.map

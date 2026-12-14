@@ -1,4 +1,4 @@
-import { PeopleMenu } from './PeopleMenu'
+import { PeopleMenu } from "./PeopleMenu";
 
 /** @public @react */
 export function DefaultSharePanel() {
@@ -6,5 +6,5 @@ export function DefaultSharePanel() {
 		<div className="tlui-share-zone" draggable={false}>
 			<PeopleMenu />
 		</div>
-	)
+	);
 }

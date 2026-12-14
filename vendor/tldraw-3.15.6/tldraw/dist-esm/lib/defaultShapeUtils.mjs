@@ -11,20 +11,18 @@ import { NoteShapeUtil } from "./shapes/note/NoteShapeUtil.mjs";
 import { TextShapeUtil } from "./shapes/text/TextShapeUtil.mjs";
 import { VideoShapeUtil } from "./shapes/video/VideoShapeUtil.mjs";
 const defaultShapeUtils = [
-  TextShapeUtil,
-  BookmarkShapeUtil,
-  DrawShapeUtil,
-  GeoShapeUtil,
-  NoteShapeUtil,
-  LineShapeUtil,
-  FrameShapeUtil,
-  ArrowShapeUtil,
-  HighlightShapeUtil,
-  EmbedShapeUtil,
-  ImageShapeUtil,
-  VideoShapeUtil
+	TextShapeUtil,
+	BookmarkShapeUtil,
+	DrawShapeUtil,
+	GeoShapeUtil,
+	NoteShapeUtil,
+	LineShapeUtil,
+	FrameShapeUtil,
+	ArrowShapeUtil,
+	HighlightShapeUtil,
+	EmbedShapeUtil,
+	ImageShapeUtil,
+	VideoShapeUtil,
 ];
-export {
-  defaultShapeUtils
-};
+export { defaultShapeUtils };
 //# sourceMappingURL=defaultShapeUtils.mjs.map

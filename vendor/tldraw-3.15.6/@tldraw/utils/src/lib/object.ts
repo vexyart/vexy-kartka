@@ -1,26 +1,29 @@
-import isEqualWith from 'lodash.isequalwith'
+import isEqualWith from "lodash.isequalwith";
 
 /** @internal */
 export function hasOwnProperty(obj: object, key: string): boolean {
-	return Object.prototype.hasOwnProperty.call(obj, key)
+	return Object.prototype.hasOwnProperty.call(obj, key);
 }
 
 /** @internal */
 export function getOwnProperty<K extends string, V>(
 	obj: Partial<Record<K, V>>,
-	key: K
-): V | undefined
+	key: K,
+): V | undefined;
 /** @internal */
-export function getOwnProperty<O extends object>(obj: O, key: string): O[keyof O] | undefined
+export function getOwnProperty<O extends object>(
+	obj: O,
+	key: string,
+): O[keyof O] | undefined;
 /** @internal */
-export function getOwnProperty(obj: object, key: string): unknown
+export function getOwnProperty(obj: object, key: string): unknown;
 /** @internal */
 export function getOwnProperty(obj: object, key: string): unknown {
 	if (!hasOwnProperty(obj, key)) {
-		return undefined
+		return undefined;
 	}
 	// @ts-expect-error we know the property exists
-	return obj[key]
+	return obj[key];
 }
 
 /**
@@ -28,10 +31,12 @@ export function getOwnProperty(obj: object, key: string): unknown {
  *
  * @internal
  */
-export function objectMapKeys<Key extends string>(object: {
-	readonly [K in Key]: unknown
-}): Array<Key> {
-	return Object.keys(object) as Key[]
+export function objectMapKeys<Key extends string>(
+	object: {
+		readonly [K in Key]: unknown;
+	},
+): Array<Key> {
+	return Object.keys(object) as Key[];
 }
 
 /**
@@ -40,10 +45,12 @@ export function objectMapKeys<Key extends string>(object: {
  *
  * @internal
  */
-export function objectMapValues<Key extends string, Value>(object: {
-	[K in Key]: Value
-}): Array<Value> {
-	return Object.values(object) as Value[]
+export function objectMapValues<Key extends string, Value>(
+	object: {
+		[K in Key]: Value;
+	},
+): Array<Value> {
+	return Object.values(object) as Value[];
 }
 
 /**
@@ -52,10 +59,12 @@ export function objectMapValues<Key extends string, Value>(object: {
  *
  * @internal
  */
-export function objectMapEntries<Key extends string, Value>(object: {
-	[K in Key]: Value
-}): Array<[Key, Value]> {
-	return Object.entries(object) as [Key, Value][]
+export function objectMapEntries<Key extends string, Value>(
+	object: {
+		[K in Key]: Value;
+	},
+): Array<[Key, Value]> {
+	return Object.entries(object) as [Key, Value][];
 }
 
 /**
@@ -65,9 +74,9 @@ export function objectMapEntries<Key extends string, Value>(object: {
  * @internal
  */
 export function objectMapFromEntries<Key extends string, Value>(
-	entries: ReadonlyArray<readonly [Key, Value]>
+	entries: ReadonlyArray<readonly [Key, Value]>,
 ): { [K in Key]: Value } {
-	return Object.fromEntries(entries) as { [K in Key]: Value }
+	return Object.fromEntries(entries) as { [K in Key]: Value };
 }
 
 /**
@@ -77,18 +86,18 @@ export function objectMapFromEntries<Key extends string, Value>(
  */
 export function filterEntries<Key extends string, Value>(
 	object: { [K in Key]: Value },
-	predicate: (key: Key, value: Value) => boolean
+	predicate: (key: Key, value: Value) => boolean,
 ): { [K in Key]: Value } {
-	const result: { [K in Key]?: Value } = {}
-	let didChange = false
+	const result: { [K in Key]?: Value } = {};
+	let didChange = false;
 	for (const [key, value] of objectMapEntries(object)) {
 		if (predicate(key, value)) {
-			result[key] = value
+			result[key] = value;
 		} else {
-			didChange = true
+			didChange = true;
 		}
 	}
-	return didChange ? (result as { [K in Key]: Value }) : object
+	return didChange ? (result as { [K in Key]: Value }) : object;
 }
 
 /**
@@ -98,76 +107,82 @@ export function filterEntries<Key extends string, Value>(
  */
 export function mapObjectMapValues<Key extends string, ValueBefore, ValueAfter>(
 	object: { readonly [K in Key]: ValueBefore },
-	mapper: (key: Key, value: ValueBefore) => ValueAfter
+	mapper: (key: Key, value: ValueBefore) => ValueAfter,
 ): { [K in Key]: ValueAfter } {
-	const result = {} as { [K in Key]: ValueAfter }
+	const result = {} as { [K in Key]: ValueAfter };
 	for (const [key, value] of objectMapEntries(object)) {
-		const newValue = mapper(key, value)
-		result[key] = newValue
+		const newValue = mapper(key, value);
+		result[key] = newValue;
 	}
-	return result
+	return result;
 }
 
 /** @internal */
-export function areObjectsShallowEqual<T extends object>(obj1: T, obj2: T): boolean {
-	if (obj1 === obj2) return true
-	const keys1 = new Set(Object.keys(obj1))
-	const keys2 = new Set(Object.keys(obj2))
-	if (keys1.size !== keys2.size) return false
+export function areObjectsShallowEqual<T extends object>(
+	obj1: T,
+	obj2: T,
+): boolean {
+	if (obj1 === obj2) return true;
+	const keys1 = new Set(Object.keys(obj1));
+	const keys2 = new Set(Object.keys(obj2));
+	if (keys1.size !== keys2.size) return false;
 	for (const key of keys1) {
-		if (!keys2.has(key)) return false
-		if (!Object.is((obj1 as any)[key], (obj2 as any)[key])) return false
+		if (!keys2.has(key)) return false;
+		if (!Object.is((obj1 as any)[key], (obj2 as any)[key])) return false;
 	}
-	return true
+	return true;
 }
 
 /** @internal */
 export function groupBy<K extends string, V>(
 	array: ReadonlyArray<V>,
-	keySelector: (value: V) => K
+	keySelector: (value: V) => K,
 ): Record<K, V[]> {
-	const result: Record<K, V[]> = {} as any
+	const result: Record<K, V[]> = {} as any;
 	for (const value of array) {
-		const key = keySelector(value)
-		if (!result[key]) result[key] = []
-		result[key].push(value)
+		const key = keySelector(value);
+		if (!result[key]) result[key] = [];
+		result[key].push(value);
 	}
-	return result
+	return result;
 }
 
 /** @internal */
 export function omit(
 	obj: Record<string, unknown>,
-	keys: ReadonlyArray<string>
+	keys: ReadonlyArray<string>,
 ): Record<string, unknown> {
-	const result = { ...obj }
+	const result = { ...obj };
 	for (const key of keys) {
-		delete result[key]
+		delete result[key];
 	}
-	return result
+	return result;
 }
 
 /** @internal */
-export function getChangedKeys<T extends object>(obj1: T, obj2: T): (keyof T)[] {
-	const result: (keyof T)[] = []
+export function getChangedKeys<T extends object>(
+	obj1: T,
+	obj2: T,
+): (keyof T)[] {
+	const result: (keyof T)[] = [];
 	for (const key in obj1) {
 		if (!Object.is(obj1[key], obj2[key])) {
-			result.push(key)
+			result.push(key);
 		}
 	}
-	return result
+	return result;
 }
 
 /** @internal */
 export function isEqualAllowingForFloatingPointErrors(
 	obj1: object,
 	obj2: object,
-	threshold = 0.000001
+	threshold = 0.000001,
 ): boolean {
 	return isEqualWith(obj1, obj2, (value1, value2) => {
-		if (typeof value1 === 'number' && typeof value2 === 'number') {
-			return Math.abs(value1 - value2) < threshold
+		if (typeof value1 === "number" && typeof value2 === "number") {
+			return Math.abs(value1 - value2) < threshold;
 		}
-		return undefined
-	})
+		return undefined;
+	});
 }

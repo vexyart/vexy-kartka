@@ -1,7 +1,5 @@
 function getStrokeRadius(size, thinning, pressure, easing = (t) => t) {
-  return size * easing(0.5 - thinning * (0.5 - pressure));
+	return size * easing(0.5 - thinning * (0.5 - pressure));
 }
-export {
-  getStrokeRadius
-};
+export { getStrokeRadius };
 //# sourceMappingURL=getStrokeRadius.mjs.map

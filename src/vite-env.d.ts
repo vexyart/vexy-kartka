@@ -1,2 +1,2 @@
-declare module '*.css'
-declare module 'tldraw/tldraw.css'
+declare module "*.css";
+declare module "tldraw/tldraw.css";

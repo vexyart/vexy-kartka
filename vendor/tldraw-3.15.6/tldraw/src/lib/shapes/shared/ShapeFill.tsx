@@ -5,16 +5,16 @@ import {
 	useEditor,
 	useSvgExportContext,
 	useValue,
-} from '@tldraw/editor'
-import React from 'react'
-import { useGetHashPatternZoomName } from './defaultStyleDefs'
+} from "@tldraw/editor";
+import React from "react";
+import { useGetHashPatternZoomName } from "./defaultStyleDefs";
 
 interface ShapeFillProps {
-	d: string
-	fill: TLDefaultFillStyle
-	color: TLDefaultColorStyle
-	theme: TLDefaultColorTheme
-	scale: number
+	d: string;
+	fill: TLDefaultFillStyle;
+	color: TLDefaultColorStyle;
+	theme: TLDefaultColorTheme;
+	scale: number;
 }
 
 export const ShapeFill = React.memo(function ShapeFill({
@@ -25,31 +25,41 @@ export const ShapeFill = React.memo(function ShapeFill({
 	scale,
 }: ShapeFillProps) {
 	switch (fill) {
-		case 'none': {
-			return null
+		case "none": {
+			return null;
 		}
-		case 'solid': {
-			return <path fill={theme[color].semi} d={d} />
+		case "solid": {
+			return <path fill={theme[color].semi} d={d} />;
 		}
-		case 'semi': {
-			return <path fill={theme.solid} d={d} />
+		case "semi": {
+			return <path fill={theme.solid} d={d} />;
 		}
-		case 'fill': {
-			return <path fill={theme[color].fill} d={d} />
+		case "fill": {
+			return <path fill={theme[color].fill} d={d} />;
 		}
-		case 'pattern': {
-			return <PatternFill theme={theme} color={color} fill={fill} d={d} scale={scale} />
+		case "pattern": {
+			return (
+				<PatternFill
+					theme={theme}
+					color={color}
+					fill={fill}
+					d={d}
+					scale={scale}
+				/>
+			);
 		}
 	}
-})
+});
 
 export function PatternFill({ d, color, theme }: ShapeFillProps) {
-	const editor = useEditor()
-	const svgExport = useSvgExportContext()
-	const zoomLevel = useValue('zoomLevel', () => editor.getZoomLevel(), [editor])
-	const getHashPatternZoomName = useGetHashPatternZoomName()
+	const editor = useEditor();
+	const svgExport = useSvgExportContext();
+	const zoomLevel = useValue("zoomLevel", () => editor.getZoomLevel(), [
+		editor,
+	]);
+	const getHashPatternZoomName = useGetHashPatternZoomName();
 
-	const teenyTiny = editor.getZoomLevel() <= 0.18
+	const teenyTiny = editor.getZoomLevel() <= 0.18;
 
 	return (
 		<>
@@ -65,5 +75,5 @@ export function PatternFill({ d, color, theme }: ShapeFillProps) {
 				d={d}
 			/>
 		</>
-	)
+	);
 }

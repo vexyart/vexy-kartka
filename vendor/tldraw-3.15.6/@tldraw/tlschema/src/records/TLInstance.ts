@@ -4,17 +4,17 @@ import {
 	createRecordMigrationSequence,
 	createRecordType,
 	RecordId,
-} from '@tldraw/store'
-import { filterEntries, JsonObject } from '@tldraw/utils'
-import { T } from '@tldraw/validate'
-import { BoxModel, boxModelValidator } from '../misc/geometry-types'
-import { idValidator } from '../misc/id-validator'
-import { cursorValidator, TLCursor } from '../misc/TLCursor'
-import { opacityValidator, TLOpacityType } from '../misc/TLOpacity'
-import { scribbleValidator, TLScribble } from '../misc/TLScribble'
-import { StyleProp } from '../styles/StyleProp'
-import { pageIdValidator, TLPageId } from './TLPage'
-import { TLShapeId } from './TLShape'
+} from "@tldraw/store";
+import { filterEntries, JsonObject } from "@tldraw/utils";
+import { T } from "@tldraw/validate";
+import { BoxModel, boxModelValidator } from "../misc/geometry-types";
+import { idValidator } from "../misc/id-validator";
+import { cursorValidator, TLCursor } from "../misc/TLCursor";
+import { opacityValidator, TLOpacityType } from "../misc/TLOpacity";
+import { scribbleValidator, TLScribble } from "../misc/TLScribble";
+import { StyleProp } from "../styles/StyleProp";
+import { pageIdValidator, TLPageId } from "./TLPage";
+import { TLShapeId } from "./TLShape";
 
 /**
  * TLInstance
@@ -23,49 +23,49 @@ import { TLShapeId } from './TLShape'
  *
  * @public
  */
-export interface TLInstance extends BaseRecord<'instance', TLInstanceId> {
-	currentPageId: TLPageId
-	opacityForNextShape: TLOpacityType
-	stylesForNextShape: Record<string, unknown>
-	followingUserId: string | null
-	highlightedUserIds: string[]
-	brush: BoxModel | null
-	cursor: TLCursor
-	scribbles: TLScribble[]
-	isFocusMode: boolean
-	isDebugMode: boolean
-	isToolLocked: boolean
-	exportBackground: boolean
-	screenBounds: BoxModel
-	insets: boolean[]
-	zoomBrush: BoxModel | null
-	chatMessage: string
-	isChatting: boolean
-	isPenMode: boolean
-	isGridMode: boolean
-	isFocused: boolean
-	devicePixelRatio: number
+export interface TLInstance extends BaseRecord<"instance", TLInstanceId> {
+	currentPageId: TLPageId;
+	opacityForNextShape: TLOpacityType;
+	stylesForNextShape: Record<string, unknown>;
+	followingUserId: string | null;
+	highlightedUserIds: string[];
+	brush: BoxModel | null;
+	cursor: TLCursor;
+	scribbles: TLScribble[];
+	isFocusMode: boolean;
+	isDebugMode: boolean;
+	isToolLocked: boolean;
+	exportBackground: boolean;
+	screenBounds: BoxModel;
+	insets: boolean[];
+	zoomBrush: BoxModel | null;
+	chatMessage: string;
+	isChatting: boolean;
+	isPenMode: boolean;
+	isGridMode: boolean;
+	isFocused: boolean;
+	devicePixelRatio: number;
 	/**
 	 * This is whether the primary input mechanism includes a pointing device of limited accuracy,
 	 * such as a finger on a touchscreen.
 	 */
-	isCoarsePointer: boolean
+	isCoarsePointer: boolean;
 	/**
 	 * Will be null if the pointer doesn't support hovering (e.g. touch), but true or false
 	 * otherwise
 	 */
-	isHoveringCanvas: boolean | null
-	openMenus: string[]
-	isChangingStyle: boolean
-	isReadonly: boolean
-	meta: JsonObject
+	isHoveringCanvas: boolean | null;
+	openMenus: string[];
+	isChangingStyle: boolean;
+	isReadonly: boolean;
+	meta: JsonObject;
 	duplicateProps: {
-		shapeIds: TLShapeId[]
+		shapeIds: TLShapeId[];
 		offset: {
-			x: number
-			y: number
-		}
-	} | null
+			x: number;
+			y: number;
+		};
+	} | null;
 }
 
 /** @internal */
@@ -106,34 +106,41 @@ export const shouldKeyBePreservedBetweenSessions = {
 	isReadonly: true, // preserves because it's a config option
 	meta: false, // does not preserve because who knows what's in there, leave it up to sdk users to save and reinstate
 	duplicateProps: false, //
-} as const satisfies { [K in keyof TLInstance]: boolean }
+} as const satisfies { [K in keyof TLInstance]: boolean };
 
 /** @internal */
-export function pluckPreservingValues(val?: TLInstance | null): null | Partial<TLInstance> {
+export function pluckPreservingValues(
+	val?: TLInstance | null,
+): null | Partial<TLInstance> {
 	return val
 		? (filterEntries(val, (key) => {
-				return shouldKeyBePreservedBetweenSessions[key as keyof TLInstance]
+				return shouldKeyBePreservedBetweenSessions[key as keyof TLInstance];
 			}) as Partial<TLInstance>)
-		: null
+		: null;
 }
 
 /** @public */
-export type TLInstanceId = RecordId<TLInstance>
+export type TLInstanceId = RecordId<TLInstance>;
 
 /** @public */
-export const instanceIdValidator = idValidator<TLInstanceId>('instance')
+export const instanceIdValidator = idValidator<TLInstanceId>("instance");
 
-export function createInstanceRecordType(stylesById: Map<string, StyleProp<unknown>>) {
-	const stylesForNextShapeValidators = {} as Record<string, T.Validator<unknown>>
+export function createInstanceRecordType(
+	stylesById: Map<string, StyleProp<unknown>>,
+) {
+	const stylesForNextShapeValidators = {} as Record<
+		string,
+		T.Validator<unknown>
+	>;
 	for (const [id, style] of stylesById) {
-		stylesForNextShapeValidators[id] = T.optional(style)
+		stylesForNextShapeValidators[id] = T.optional(style);
 	}
 
 	const instanceTypeValidator: T.Validator<TLInstance> = T.model(
-		'instance',
+		"instance",
 		T.object({
-			typeName: T.literal('instance'),
-			id: idValidator<TLInstanceId>('instance'),
+			typeName: T.literal("instance"),
+			id: idValidator<TLInstanceId>("instance"),
 			currentPageId: pageIdValidator,
 			followingUserId: T.string.nullable(),
 			brush: boxModelValidator.nullable(),
@@ -162,18 +169,18 @@ export function createInstanceRecordType(stylesById: Map<string, StyleProp<unkno
 			isReadonly: T.boolean,
 			meta: T.jsonValue as T.ObjectValidator<JsonObject>,
 			duplicateProps: T.object({
-				shapeIds: T.arrayOf(idValidator<TLShapeId>('shape')),
+				shapeIds: T.arrayOf(idValidator<TLShapeId>("shape")),
 				offset: T.object({
 					x: T.number,
 					y: T.number,
 				}),
 			}).nullable(),
-		})
-	)
+		}),
+	);
 
-	return createRecordType<TLInstance>('instance', {
+	return createRecordType<TLInstance>("instance", {
 		validator: instanceTypeValidator,
-		scope: 'session',
+		scope: "session",
 		ephemeralKeys: {
 			currentPageId: false,
 			meta: false,
@@ -206,14 +213,14 @@ export function createInstanceRecordType(stylesById: Map<string, StyleProp<unkno
 			duplicateProps: true,
 		},
 	}).withDefaultProperties(
-		(): Omit<TLInstance, 'typeName' | 'id' | 'currentPageId'> => ({
+		(): Omit<TLInstance, "typeName" | "id" | "currentPageId"> => ({
 			followingUserId: null,
 			opacityForNextShape: 1,
 			stylesForNextShape: {},
 			brush: null,
 			scribbles: [],
 			cursor: {
-				type: 'default',
+				type: "default",
 				rotation: 0,
 			},
 			isFocusMode: false,
@@ -225,11 +232,12 @@ export function createInstanceRecordType(stylesById: Map<string, StyleProp<unkno
 			zoomBrush: null,
 			isGridMode: false,
 			isPenMode: false,
-			chatMessage: '',
+			chatMessage: "",
 			isChatting: false,
 			highlightedUserIds: [],
 			isFocused: false,
-			devicePixelRatio: typeof window === 'undefined' ? 1 : window.devicePixelRatio,
+			devicePixelRatio:
+				typeof window === "undefined" ? 1 : window.devicePixelRatio,
 			isCoarsePointer: false,
 			isHoveringCanvas: null,
 			openMenus: [] as string[],
@@ -237,12 +245,12 @@ export function createInstanceRecordType(stylesById: Map<string, StyleProp<unkno
 			isReadonly: false,
 			meta: {},
 			duplicateProps: null,
-		})
-	)
+		}),
+	);
 }
 
 /** @public */
-export const instanceVersions = createMigrationIds('com.tldraw.instance', {
+export const instanceVersions = createMigrationIds("com.tldraw.instance", {
 	AddTransparentExportBgs: 1,
 	RemoveDialog: 2,
 	AddToolLockMode: 3,
@@ -268,32 +276,32 @@ export const instanceVersions = createMigrationIds('com.tldraw.instance', {
 	AddInset: 23,
 	AddDuplicateProps: 24,
 	RemoveCanMoveCamera: 25,
-} as const)
+} as const);
 
 // TODO: rewrite these to use mutation
 
 /** @public */
 export const instanceMigrations = createRecordMigrationSequence({
-	sequenceId: 'com.tldraw.instance',
-	recordType: 'instance',
+	sequenceId: "com.tldraw.instance",
+	recordType: "instance",
 	sequence: [
 		{
 			id: instanceVersions.AddTransparentExportBgs,
 			up: (instance) => {
-				return { ...instance, exportBackground: true }
+				return { ...instance, exportBackground: true };
 			},
 		},
 		{
 			id: instanceVersions.RemoveDialog,
 			up: ({ dialog: _, ...instance }: any) => {
-				return instance
+				return instance;
 			},
 		},
 
 		{
 			id: instanceVersions.AddToolLockMode,
 			up: (instance) => {
-				return { ...instance, isToolLocked: false }
+				return { ...instance, isToolLocked: false };
 			},
 		},
 		{
@@ -304,23 +312,23 @@ export const instanceMigrations = createRecordMigrationSequence({
 					propsForNextShape: Object.fromEntries(
 						Object.entries(propsForNextShape).filter(([key]) =>
 							[
-								'color',
-								'labelColor',
-								'dash',
-								'fill',
-								'size',
-								'font',
-								'align',
-								'verticalAlign',
-								'icon',
-								'geo',
-								'arrowheadStart',
-								'arrowheadEnd',
-								'spline',
-							].includes(key)
-						)
+								"color",
+								"labelColor",
+								"dash",
+								"fill",
+								"size",
+								"font",
+								"align",
+								"verticalAlign",
+								"icon",
+								"geo",
+								"arrowheadStart",
+								"arrowheadEnd",
+								"spline",
+							].includes(key),
+						),
 					),
-				}
+				};
 			},
 		},
 		{
@@ -330,23 +338,23 @@ export const instanceMigrations = createRecordMigrationSequence({
 					...instance,
 					propsForNextShape: {
 						...propsForNextShape,
-						labelColor: 'black',
+						labelColor: "black",
 					},
-				}
+				};
 			},
 		},
 		{
 			id: instanceVersions.AddFollowingUserId,
 			up: (instance) => {
-				return { ...instance, followingUserId: null }
+				return { ...instance, followingUserId: null };
 			},
 		},
 		{
 			id: instanceVersions.RemoveAlignJustify,
 			up: (instance: any) => {
-				let newAlign = instance.propsForNextShape.align
-				if (newAlign === 'justify') {
-					newAlign = 'start'
+				let newAlign = instance.propsForNextShape.align;
+				if (newAlign === "justify") {
+					newAlign = "start";
 				}
 
 				return {
@@ -355,13 +363,13 @@ export const instanceMigrations = createRecordMigrationSequence({
 						...instance.propsForNextShape,
 						align: newAlign,
 					},
-				}
+				};
 			},
 		},
 		{
 			id: instanceVersions.AddZoom,
 			up: (instance) => {
-				return { ...instance, zoomBrush: null }
+				return { ...instance, zoomBrush: null };
 			},
 		},
 		{
@@ -371,54 +379,61 @@ export const instanceMigrations = createRecordMigrationSequence({
 					...instance,
 					propsForNextShape: {
 						...instance.propsForNextShape,
-						verticalAlign: 'middle',
+						verticalAlign: "middle",
 					},
-				}
+				};
 			},
 		},
 		{
 			id: instanceVersions.AddScribbleDelay,
 			up: (instance: any) => {
 				if (instance.scribble !== null) {
-					return { ...instance, scribble: { ...instance.scribble, delay: 0 } }
+					return { ...instance, scribble: { ...instance.scribble, delay: 0 } };
 				}
-				return { ...instance }
+				return { ...instance };
 			},
 		},
 		{
 			id: instanceVersions.RemoveUserId,
 			up: ({ userId: _, ...instance }: any) => {
-				return instance
+				return instance;
 			},
 		},
 		{
 			id: instanceVersions.AddIsPenModeAndIsGridMode,
 			up: (instance) => {
-				return { ...instance, isPenMode: false, isGridMode: false }
+				return { ...instance, isPenMode: false, isGridMode: false };
 			},
 		},
 		{
 			id: instanceVersions.HoistOpacity,
-			up: ({ propsForNextShape: { opacity, ...propsForNextShape }, ...instance }: any) => {
-				return { ...instance, opacityForNextShape: Number(opacity ?? '1'), propsForNextShape }
+			up: ({
+				propsForNextShape: { opacity, ...propsForNextShape },
+				...instance
+			}: any) => {
+				return {
+					...instance,
+					opacityForNextShape: Number(opacity ?? "1"),
+					propsForNextShape,
+				};
 			},
 		},
 		{
 			id: instanceVersions.AddChat,
 			up: (instance) => {
-				return { ...instance, chatMessage: '', isChatting: false }
+				return { ...instance, chatMessage: "", isChatting: false };
 			},
 		},
 		{
 			id: instanceVersions.AddHighlightedUserIds,
 			up: (instance) => {
-				return { ...instance, highlightedUserIds: [] }
+				return { ...instance, highlightedUserIds: [] };
 			},
 		},
 		{
 			id: instanceVersions.ReplacePropsForNextShapeWithStylesForNextShape,
 			up: ({ propsForNextShape: _, ...instance }: any) => {
-				return { ...instance, stylesForNextShape: {} }
+				return { ...instance, stylesForNextShape: {} };
 			},
 		},
 		{
@@ -427,17 +442,17 @@ export const instanceMigrations = createRecordMigrationSequence({
 				return {
 					...record,
 					meta: {},
-				}
+				};
 			},
 		},
 		{
 			id: instanceVersions.RemoveCursorColor,
 			up: (record: any) => {
-				const { color: _, ...cursor } = record.cursor
+				const { color: _, ...cursor } = record.cursor;
 				return {
 					...record,
 					cursor,
-				}
+				};
 			},
 		},
 		{
@@ -452,7 +467,7 @@ export const instanceMigrations = createRecordMigrationSequence({
 					openMenus: [],
 					isChangingStyle: false,
 					isReadOnly: false,
-				}
+				};
 			},
 		},
 		{
@@ -461,7 +476,7 @@ export const instanceMigrations = createRecordMigrationSequence({
 				return {
 					...record,
 					isReadonly: _isReadOnly,
-				}
+				};
 			},
 		},
 		{
@@ -470,7 +485,7 @@ export const instanceMigrations = createRecordMigrationSequence({
 				return {
 					...record,
 					isHoveringCanvas: null,
-				}
+				};
 			},
 		},
 		{
@@ -479,7 +494,7 @@ export const instanceMigrations = createRecordMigrationSequence({
 				return {
 					...record,
 					scribbles: [],
-				}
+				};
 			},
 		},
 		{
@@ -488,12 +503,12 @@ export const instanceMigrations = createRecordMigrationSequence({
 				return {
 					...record,
 					insets: [false, false, false, false],
-				}
+				};
 			},
 			down: ({ insets: _, ...record }: any) => {
 				return {
 					...record,
-				}
+				};
 			},
 		},
 		{
@@ -502,12 +517,12 @@ export const instanceMigrations = createRecordMigrationSequence({
 				return {
 					...record,
 					duplicateProps: null,
-				}
+				};
 			},
 			down: ({ duplicateProps: _, ...record }: any) => {
 				return {
 					...record,
-				}
+				};
 			},
 		},
 		{
@@ -515,14 +530,14 @@ export const instanceMigrations = createRecordMigrationSequence({
 			up: ({ canMoveCamera: _, ...record }: any) => {
 				return {
 					...record,
-				}
+				};
 			},
 			down: (instance) => {
-				return { ...instance, canMoveCamera: true }
+				return { ...instance, canMoveCamera: true };
 			},
 		},
 	],
-})
+});
 
 /** @public */
-export const TLINSTANCE_ID = 'instance:instance' as TLInstanceId
+export const TLINSTANCE_ID = "instance:instance" as TLInstanceId;

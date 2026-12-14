@@ -1,12 +1,12 @@
-import { useShowCollaborationUi } from '../../hooks/useCollaborationStatus'
-import { TldrawUiMenuActionItem } from '../primitives/menus/TldrawUiMenuActionItem'
-import { TldrawUiMenuGroup } from '../primitives/menus/TldrawUiMenuGroup'
-import { TldrawUiMenuItem } from '../primitives/menus/TldrawUiMenuItem'
-import { TldrawUiMenuToolItem } from '../primitives/menus/TldrawUiMenuToolItem'
+import { useShowCollaborationUi } from "../../hooks/useCollaborationStatus";
+import { TldrawUiMenuActionItem } from "../primitives/menus/TldrawUiMenuActionItem";
+import { TldrawUiMenuGroup } from "../primitives/menus/TldrawUiMenuGroup";
+import { TldrawUiMenuItem } from "../primitives/menus/TldrawUiMenuItem";
+import { TldrawUiMenuToolItem } from "../primitives/menus/TldrawUiMenuToolItem";
 
 /** @public @react */
 export function DefaultKeyboardShortcutsDialogContent() {
-	const showCollaborationUi = useShowCollaborationUi()
+	const showCollaborationUi = useShowCollaborationUi();
 	return (
 		<>
 			<TldrawUiMenuGroup label="shortcuts-dialog.tools" id="tools">
@@ -223,10 +223,13 @@ export function DefaultKeyboardShortcutsDialogContent() {
 				/>
 			</TldrawUiMenuGroup>
 			{showCollaborationUi && (
-				<TldrawUiMenuGroup label="shortcuts-dialog.collaboration" id="collaboration">
+				<TldrawUiMenuGroup
+					label="shortcuts-dialog.collaboration"
+					id="collaboration"
+				>
 					<TldrawUiMenuActionItem actionId="open-cursor-chat" />
 				</TldrawUiMenuGroup>
 			)}
 		</>
-	)
+	);
 }

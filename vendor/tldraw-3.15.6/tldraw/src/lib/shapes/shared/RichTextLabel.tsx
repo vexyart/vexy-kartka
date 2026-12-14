@@ -12,36 +12,36 @@ import {
 	useEditor,
 	useReactor,
 	useValue,
-} from '@tldraw/editor'
-import React, { useMemo } from 'react'
-import { renderHtmlFromRichText } from '../../utils/text/richText'
-import { RichTextArea } from '../text/RichTextArea'
-import { TEXT_PROPS } from './default-shape-constants'
-import { isLegacyAlign } from './legacyProps'
-import { useEditableRichText } from './useEditableRichText'
+} from "@tldraw/editor";
+import React, { useMemo } from "react";
+import { renderHtmlFromRichText } from "../../utils/text/richText";
+import { RichTextArea } from "../text/RichTextArea";
+import { TEXT_PROPS } from "./default-shape-constants";
+import { isLegacyAlign } from "./legacyProps";
+import { useEditableRichText } from "./useEditableRichText";
 
 /** @public */
 export interface RichTextLabelProps {
-	shapeId: TLShapeId
-	type: string
-	font: TLDefaultFontStyle
-	fontSize: number
-	lineHeight: number
-	fill?: TLDefaultFillStyle
-	align: TLDefaultHorizontalAlignStyle
-	verticalAlign: TLDefaultVerticalAlignStyle
-	wrap?: boolean
-	richText?: TLRichText
-	labelColor: string
-	bounds?: Box
-	isSelected: boolean
-	onKeyDown?(e: KeyboardEvent): void
-	classNamePrefix?: string
-	style?: React.CSSProperties
-	textWidth?: number
-	textHeight?: number
-	padding?: number
-	hasCustomTabBehavior?: boolean
+	shapeId: TLShapeId;
+	type: string;
+	font: TLDefaultFontStyle;
+	fontSize: number;
+	lineHeight: number;
+	fill?: TLDefaultFillStyle;
+	align: TLDefaultHorizontalAlignStyle;
+	verticalAlign: TLDefaultVerticalAlignStyle;
+	wrap?: boolean;
+	richText?: TLRichText;
+	labelColor: string;
+	bounds?: Box;
+	isSelected: boolean;
+	onKeyDown?(e: KeyboardEvent): void;
+	classNamePrefix?: string;
+	style?: React.CSSProperties;
+	textWidth?: number;
+	textHeight?: number;
+	padding?: number;
+	hasCustomTabBehavior?: boolean;
 }
 
 /**
@@ -71,60 +71,59 @@ export const RichTextLabel = React.memo(function RichTextLabel({
 	textHeight,
 	hasCustomTabBehavior,
 }: RichTextLabelProps) {
-	const editor = useEditor()
-	const isDragging = React.useRef(false)
+	const editor = useEditor();
+	const isDragging = React.useRef(false);
 	const { rInput, isEmpty, isEditing, isReadyForEditing, ...editableTextRest } =
-		useEditableRichText(shapeId, type, richText)
+		useEditableRichText(shapeId, type, richText);
 
 	const html = useMemo(() => {
 		if (richText) {
-			return renderHtmlFromRichText(editor, richText)
+			return renderHtmlFromRichText(editor, richText);
 		}
-	}, [editor, richText])
+	}, [editor, richText]);
 
 	const selectToolActive = useValue(
-		'isSelectToolActive',
-		() => editor.getCurrentToolId() === 'select',
-		[editor]
-	)
+		"isSelectToolActive",
+		() => editor.getCurrentToolId() === "select",
+		[editor],
+	);
 
-	useReactor(
-		'isDragging',
-		() => {
-			editor.getInstanceState()
-			isDragging.current = editor.inputs.isDragging
-		},
-		[editor]
-	)
+	useReactor("isDragging", () => {
+		editor.getInstanceState();
+		isDragging.current = editor.inputs.isDragging;
+	}, [editor]);
 
-	const legacyAlign = isLegacyAlign(align)
+	const legacyAlign = isLegacyAlign(align);
 
 	const handlePointerDown = (e: React.MouseEvent<HTMLDivElement>) => {
-		if (e.target instanceof HTMLElement && (e.target.tagName === 'A' || e.target.closest('a'))) {
+		if (
+			e.target instanceof HTMLElement &&
+			(e.target.tagName === "A" || e.target.closest("a"))
+		) {
 			// This mousedown prevent default is to let dragging when over a link work.
-			preventDefault(e)
+			preventDefault(e);
 
-			if (!selectToolActive) return
-			const link = e.target.closest('a')?.getAttribute('href') ?? ''
+			if (!selectToolActive) return;
+			const link = e.target.closest("a")?.getAttribute("href") ?? "";
 			// We don't get the mouseup event later because we preventDefault
 			// so we have to do it manually.
 			const handlePointerUp = (e: TLEventInfo) => {
-				if (e.name !== 'pointer_up') return
+				if (e.name !== "pointer_up") return;
 
 				if (!isDragging.current) {
-					window.open(link, '_blank', 'noopener, noreferrer')
+					window.open(link, "_blank", "noopener, noreferrer");
 				}
-				editor.off('event', handlePointerUp)
-			}
-			editor.on('event', handlePointerUp)
+				editor.off("event", handlePointerUp);
+			};
+			editor.on("event", handlePointerUp);
 		}
-	}
+	};
 
 	// Should be guarded higher up so that this doesn't render... but repeated here. This should never be true.
-	if (!isEditing && isEmpty) return null
+	if (!isEditing && isEmpty) return null;
 
 	// TODO: probably combine tl-text and tl-arrow eventually
-	const cssPrefix = classNamePrefix || 'tl-text'
+	const cssPrefix = classNamePrefix || "tl-text";
 	return (
 		<div
 			className={`${cssPrefix}-label tl-text-wrapper tl-rich-text-wrapper`}
@@ -136,8 +135,8 @@ export const RichTextLabel = React.memo(function RichTextLabel({
 			data-textwrap={!!wrap}
 			data-isselected={isSelected}
 			style={{
-				justifyContent: align === 'middle' || legacyAlign ? 'center' : align,
-				alignItems: verticalAlign === 'middle' ? 'center' : verticalAlign,
+				justifyContent: align === "middle" || legacyAlign ? "center" : align,
+				alignItems: verticalAlign === "middle" ? "center" : verticalAlign,
 				padding,
 				...style,
 			}}
@@ -147,7 +146,7 @@ export const RichTextLabel = React.memo(function RichTextLabel({
 				style={{
 					fontSize,
 					lineHeight: lineHeight.toString(),
-					minHeight: Math.floor(fontSize * lineHeight) + 'px',
+					minHeight: Math.floor(fontSize * lineHeight) + "px",
 					minWidth: Math.ceil(textWidth || 0),
 					color: labelColor,
 					width: textWidth ? Math.ceil(textWidth) : undefined,
@@ -160,7 +159,7 @@ export const RichTextLabel = React.memo(function RichTextLabel({
 							className="tl-rich-text"
 							data-is-select-tool-active={selectToolActive}
 							// todo: see if I can abuse this
-							dangerouslySetInnerHTML={{ __html: html || '' }}
+							dangerouslySetInnerHTML={{ __html: html || "" }}
 							onPointerDown={handlePointerDown}
 							data-is-ready-for-editing={isReadyForEditing}
 						/>
@@ -175,26 +174,28 @@ export const RichTextLabel = React.memo(function RichTextLabel({
 						shapeId={shapeId}
 						{...editableTextRest}
 						hasCustomTabBehavior={hasCustomTabBehavior}
-						handleKeyDown={handleKeyDownCustom ?? editableTextRest.handleKeyDown}
+						handleKeyDown={
+							handleKeyDownCustom ?? editableTextRest.handleKeyDown
+						}
 					/>
 				)}
 			</div>
 		</div>
-	)
-})
+	);
+});
 
 /** @public */
 export interface RichTextSVGProps {
-	bounds: Box
-	richText: TLRichText
-	fontSize: number
-	font: TLDefaultFontStyle
-	align: TLDefaultHorizontalAlignStyle
-	verticalAlign: TLDefaultVerticalAlignStyle
-	wrap?: boolean
-	labelColor: string
-	padding: number
-	showTextOutline?: boolean
+	bounds: Box;
+	richText: TLRichText;
+	fontSize: number;
+	font: TLDefaultFontStyle;
+	align: TLDefaultHorizontalAlignStyle;
+	verticalAlign: TLDefaultVerticalAlignStyle;
+	wrap?: boolean;
+	labelColor: string;
+	padding: number;
+	showTextOutline?: boolean;
 }
 
 /**
@@ -214,42 +215,46 @@ export function RichTextSVG({
 	padding,
 	showTextOutline = true,
 }: RichTextSVGProps) {
-	const editor = useEditor()
-	const html = renderHtmlFromRichText(editor, richText)
+	const editor = useEditor();
+	const html = renderHtmlFromRichText(editor, richText);
 	const textAlign =
-		align === 'middle'
-			? ('center' as const)
-			: align === 'start'
-				? ('start' as const)
-				: ('end' as const)
+		align === "middle"
+			? ("center" as const)
+			: align === "start"
+				? ("start" as const)
+				: ("end" as const);
 	const justifyContent =
-		align === 'middle'
-			? ('center' as const)
-			: align === 'start'
-				? ('flex-start' as const)
-				: ('flex-end' as const)
+		align === "middle"
+			? ("center" as const)
+			: align === "start"
+				? ("flex-start" as const)
+				: ("flex-end" as const);
 	const alignItems =
-		verticalAlign === 'middle' ? 'center' : verticalAlign === 'start' ? 'flex-start' : 'flex-end'
+		verticalAlign === "middle"
+			? "center"
+			: verticalAlign === "start"
+				? "flex-start"
+				: "flex-end";
 	const wrapperStyle = {
-		display: 'flex',
+		display: "flex",
 		fontFamily: DefaultFontFamilies[font],
 		height: `100%`,
 		justifyContent,
 		alignItems,
 		padding: `${padding}px`,
-	}
+	};
 	const style = {
 		fontSize: `${fontSize}px`,
-		wrap: wrap ? 'wrap' : 'nowrap',
+		wrap: wrap ? "wrap" : "nowrap",
 		color: labelColor,
 		lineHeight: TEXT_PROPS.lineHeight,
 		textAlign,
-		width: '100%',
-		wordWrap: 'break-word' as const,
-		overflowWrap: 'break-word' as const,
-		whiteSpace: 'pre-wrap',
-		textShadow: showTextOutline ? 'var(--tl-text-outline)' : 'none',
-	}
+		width: "100%",
+		wordWrap: "break-word" as const,
+		overflowWrap: "break-word" as const,
+		whiteSpace: "pre-wrap",
+		textShadow: showTextOutline ? "var(--tl-text-outline)" : "none",
+	};
 
 	return (
 		<foreignObject
@@ -263,5 +268,5 @@ export function RichTextSVG({
 				<div dangerouslySetInnerHTML={{ __html: html }} style={style} />
 			</div>
 		</foreignObject>
-	)
+	);
 }

@@ -1,8 +1,15 @@
-import { Expand, objectMapEntries, structuredClone, uniqueId } from '@tldraw/utils'
-import { IdOf, UnknownRecord } from './BaseRecord'
-import { StoreValidator } from './Store'
+import {
+	Expand,
+	objectMapEntries,
+	structuredClone,
+	uniqueId,
+} from "@tldraw/utils";
+import { IdOf, UnknownRecord } from "./BaseRecord";
+import { StoreValidator } from "./Store";
 
-export type RecordTypeRecord<R extends RecordType<any, any>> = ReturnType<R['create']>
+export type RecordTypeRecord<R extends RecordType<any, any>> = ReturnType<
+	R["create"]
+>;
 
 /**
  * Defines the scope of the record
@@ -13,7 +20,7 @@ export type RecordTypeRecord<R extends RecordType<any, any>> = ReturnType<R['cre
  *
  * @public
  * */
-export type RecordScope = 'session' | 'document' | 'presence'
+export type RecordScope = "session" | "document" | "presence";
 
 /**
  * A record type is a type that can be stored in a record store. It is created with
@@ -23,13 +30,18 @@ export type RecordScope = 'session' | 'document' | 'presence'
  */
 export class RecordType<
 	R extends UnknownRecord,
-	RequiredProperties extends keyof Omit<R, 'id' | 'typeName'>,
+	RequiredProperties extends keyof Omit<R, "id" | "typeName">,
 > {
-	readonly createDefaultProperties: () => Exclude<Omit<R, 'id' | 'typeName'>, RequiredProperties>
-	readonly validator: StoreValidator<R>
-	readonly ephemeralKeys?: { readonly [K in Exclude<keyof R, 'id' | 'typeName'>]: boolean }
-	readonly ephemeralKeySet: ReadonlySet<string>
-	readonly scope: RecordScope
+	readonly createDefaultProperties: () => Exclude<
+		Omit<R, "id" | "typeName">,
+		RequiredProperties
+	>;
+	readonly validator: StoreValidator<R>;
+	readonly ephemeralKeys?: {
+		readonly [K in Exclude<keyof R, "id" | "typeName">]: boolean;
+	};
+	readonly ephemeralKeySet: ReadonlySet<string>;
+	readonly scope: RecordScope;
 
 	constructor(
 		/**
@@ -38,30 +50,32 @@ export class RecordType<
 		 * @public
 		 * @readonly
 		 */
-		public readonly typeName: R['typeName'],
+		public readonly typeName: R["typeName"],
 		config: {
 			// eslint-disable-next-line @typescript-eslint/method-signature-style
 			readonly createDefaultProperties: () => Exclude<
-				Omit<R, 'id' | 'typeName'>,
+				Omit<R, "id" | "typeName">,
 				RequiredProperties
-			>
-			readonly validator?: StoreValidator<R>
-			readonly scope?: RecordScope
-			readonly ephemeralKeys?: { readonly [K in Exclude<keyof R, 'id' | 'typeName'>]: boolean }
-		}
+			>;
+			readonly validator?: StoreValidator<R>;
+			readonly scope?: RecordScope;
+			readonly ephemeralKeys?: {
+				readonly [K in Exclude<keyof R, "id" | "typeName">]: boolean;
+			};
+		},
 	) {
-		this.createDefaultProperties = config.createDefaultProperties
-		this.validator = config.validator ?? { validate: (r: unknown) => r as R }
-		this.scope = config.scope ?? 'document'
-		this.ephemeralKeys = config.ephemeralKeys
+		this.createDefaultProperties = config.createDefaultProperties;
+		this.validator = config.validator ?? { validate: (r: unknown) => r as R };
+		this.scope = config.scope ?? "document";
+		this.ephemeralKeys = config.ephemeralKeys;
 
-		const ephemeralKeySet = new Set<string>()
+		const ephemeralKeySet = new Set<string>();
 		if (config.ephemeralKeys) {
 			for (const [key, isEphemeral] of objectMapEntries(config.ephemeralKeys)) {
-				if (isEphemeral) ephemeralKeySet.add(key)
+				if (isEphemeral) ephemeralKeySet.add(key);
 			}
 		}
-		this.ephemeralKeySet = ephemeralKeySet
+		this.ephemeralKeySet = ephemeralKeySet;
 	}
 
 	/**
@@ -71,22 +85,24 @@ export class RecordType<
 	 * @returns The new record.
 	 */
 	create(
-		properties: Expand<Pick<R, RequiredProperties> & Omit<Partial<R>, RequiredProperties>>
+		properties: Expand<
+			Pick<R, RequiredProperties> & Omit<Partial<R>, RequiredProperties>
+		>,
 	): R {
 		const result = {
 			...this.createDefaultProperties(),
-			id: 'id' in properties ? properties.id : this.createId(),
-		} as any
+			id: "id" in properties ? properties.id : this.createId(),
+		} as any;
 
 		for (const [k, v] of Object.entries(properties)) {
 			if (v !== undefined) {
-				result[k] = v
+				result[k] = v;
 			}
 		}
 
-		result.typeName = this.typeName
+		result.typeName = this.typeName;
 
-		return result as R
+		return result as R;
 	}
 
 	/**
@@ -97,7 +113,7 @@ export class RecordType<
 	 * @public
 	 */
 	clone(record: R): R {
-		return { ...structuredClone(record), id: this.createId() }
+		return { ...structuredClone(record), id: this.createId() };
 	}
 
 	/**
@@ -113,7 +129,7 @@ export class RecordType<
 	 * @public
 	 */
 	createId(customUniquePart?: string): IdOf<R> {
-		return (this.typeName + ':' + (customUniquePart ?? uniqueId())) as IdOf<R>
+		return (this.typeName + ":" + (customUniquePart ?? uniqueId())) as IdOf<R>;
 	}
 
 	/**
@@ -130,7 +146,7 @@ export class RecordType<
 	 * @returns The new ID.
 	 */
 	createCustomId(id: string): IdOf<R> {
-		return (this.typeName + ':' + id) as IdOf<R>
+		return (this.typeName + ":" + id) as IdOf<R>;
 	}
 
 	/**
@@ -141,10 +157,12 @@ export class RecordType<
 	 */
 	parseId(id: IdOf<R>): string {
 		if (!this.isId(id)) {
-			throw new Error(`ID "${id}" is not a valid ID for type "${this.typeName}"`)
+			throw new Error(
+				`ID "${id}" is not a valid ID for type "${this.typeName}"`,
+			);
 		}
 
-		return id.slice(this.typeName.length + 1)
+		return id.slice(this.typeName.length + 1);
 	}
 
 	/**
@@ -160,7 +178,7 @@ export class RecordType<
 	 * @returns Whether the record is an instance of this record type.
 	 */
 	isInstance(record?: UnknownRecord): record is R {
-		return record?.typeName === this.typeName
+		return record?.typeName === this.typeName;
 	}
 
 	/**
@@ -176,12 +194,12 @@ export class RecordType<
 	 * @returns Whether the id is an id of this type.
 	 */
 	isId(id?: string): id is IdOf<R> {
-		if (!id) return false
+		if (!id) return false;
 		for (let i = 0; i < this.typeName.length; i++) {
-			if (id[i] !== this.typeName[i]) return false
+			if (id[i] !== this.typeName[i]) return false;
 		}
 
-		return id[this.typeName.length] === ':'
+		return id[this.typeName.length] === ":";
 	}
 
 	/**
@@ -198,15 +216,20 @@ export class RecordType<
 	 * @param createDefaultProperties - A function that returns the default properties of the new RecordType.
 	 * @returns The new RecordType.
 	 */
-	withDefaultProperties<DefaultProps extends Omit<Partial<R>, 'typeName' | 'id'>>(
-		createDefaultProperties: () => DefaultProps
+	withDefaultProperties<
+		DefaultProps extends Omit<Partial<R>, "typeName" | "id">,
+	>(
+		createDefaultProperties: () => DefaultProps,
 	): RecordType<R, Exclude<RequiredProperties, keyof DefaultProps>> {
-		return new RecordType<R, Exclude<RequiredProperties, keyof DefaultProps>>(this.typeName, {
-			createDefaultProperties: createDefaultProperties as any,
-			validator: this.validator,
-			scope: this.scope,
-			ephemeralKeys: this.ephemeralKeys,
-		})
+		return new RecordType<R, Exclude<RequiredProperties, keyof DefaultProps>>(
+			this.typeName,
+			{
+				createDefaultProperties: createDefaultProperties as any,
+				validator: this.validator,
+				scope: this.scope,
+				ephemeralKeys: this.ephemeralKeys,
+			},
+		);
 	}
 
 	/**
@@ -215,9 +238,9 @@ export class RecordType<
 	 */
 	validate(record: unknown, recordBefore?: R): R {
 		if (recordBefore && this.validator.validateUsingKnownGoodVersion) {
-			return this.validator.validateUsingKnownGoodVersion(recordBefore, record)
+			return this.validator.validateUsingKnownGoodVersion(recordBefore, record);
 		}
-		return this.validator.validate(record)
+		return this.validator.validate(record);
 	}
 }
 
@@ -234,19 +257,21 @@ export class RecordType<
  * @public
  */
 export function createRecordType<R extends UnknownRecord>(
-	typeName: R['typeName'],
+	typeName: R["typeName"],
 	config: {
-		validator?: StoreValidator<R>
-		scope: RecordScope
-		ephemeralKeys?: { readonly [K in Exclude<keyof R, 'id' | 'typeName'>]: boolean }
-	}
-): RecordType<R, keyof Omit<R, 'id' | 'typeName'>> {
-	return new RecordType<R, keyof Omit<R, 'id' | 'typeName'>>(typeName, {
+		validator?: StoreValidator<R>;
+		scope: RecordScope;
+		ephemeralKeys?: {
+			readonly [K in Exclude<keyof R, "id" | "typeName">]: boolean;
+		};
+	},
+): RecordType<R, keyof Omit<R, "id" | "typeName">> {
+	return new RecordType<R, keyof Omit<R, "id" | "typeName">>(typeName, {
 		createDefaultProperties: () => ({}) as any,
 		validator: config.validator,
 		scope: config.scope,
 		ephemeralKeys: config.ephemeralKeys,
-	})
+	});
 }
 
 /**
@@ -264,9 +289,11 @@ export function createRecordType<R extends UnknownRecord>(
  */
 export function assertIdType<R extends UnknownRecord>(
 	id: string | undefined,
-	type: RecordType<R, any>
+	type: RecordType<R, any>,
 ): asserts id is IdOf<R> {
 	if (!id || !type.isId(id)) {
-		throw new Error(`string ${JSON.stringify(id)} is not a valid ${type.typeName} id`)
+		throw new Error(
+			`string ${JSON.stringify(id)} is not a valid ${type.typeName} id`,
+		);
 	}
 }

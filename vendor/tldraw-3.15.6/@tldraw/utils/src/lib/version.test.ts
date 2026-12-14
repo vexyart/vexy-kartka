@@ -1,38 +1,41 @@
-import { clearRegisteredVersionsForTests, registerTldrawLibraryVersion } from './version'
+import {
+	clearRegisteredVersionsForTests,
+	registerTldrawLibraryVersion,
+} from "./version";
 
-jest.useFakeTimers()
+jest.useFakeTimers();
 
-describe('registerTldrawLibraryVersion', () => {
+describe("registerTldrawLibraryVersion", () => {
 	afterEach(() => {
-		clearRegisteredVersionsForTests()
-		jest.restoreAllMocks()
-	})
+		clearRegisteredVersionsForTests();
+		jest.restoreAllMocks();
+	});
 
-	it('doesnt log anything if all versions are the same', () => {
-		const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation()
+	it("doesnt log anything if all versions are the same", () => {
+		const consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
 
-		registerTldrawLibraryVersion('tldraw', '1.0.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/editor', '1.0.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/utils', '1.0.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/tlschema', '1.0.0', 'esm')
+		registerTldrawLibraryVersion("tldraw", "1.0.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/editor", "1.0.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/utils", "1.0.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/tlschema", "1.0.0", "esm");
 
-		jest.runAllTimers()
+		jest.runAllTimers();
 
-		expect(consoleLogSpy).toHaveBeenCalledTimes(0)
-	})
+		expect(consoleLogSpy).toHaveBeenCalledTimes(0);
+	});
 
-	it('logs if not all versions match', () => {
-		const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation()
+	it("logs if not all versions match", () => {
+		const consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
 
-		registerTldrawLibraryVersion('tldraw', '1.0.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/editor', '1.1.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/utils', '1.1.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/utils', '1.2.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/tlschema', '1.2.0', 'esm')
+		registerTldrawLibraryVersion("tldraw", "1.0.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/editor", "1.1.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/utils", "1.1.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/utils", "1.2.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/tlschema", "1.2.0", "esm");
 
-		jest.runAllTimers()
+		jest.runAllTimers();
 
-		expect(consoleLogSpy).toHaveBeenCalledTimes(1)
+		expect(consoleLogSpy).toHaveBeenCalledTimes(1);
 		expect(consoleLogSpy.mock.lastCall).toMatchInlineSnapshot(`
 		[
 		  "[1;41;97m[tldraw][m [31;1mYou have multiple versions of tldraw libraries installed. This can lead to bugs and unexpected behavior.[m
@@ -45,22 +48,22 @@ describe('registerTldrawLibraryVersion', () => {
 		  • ❌ [1m@tldraw/editor[m ([31mv1.1.0[m)
 		  • ❌ [1m@tldraw/utils[m ([31mv1.1.0[m, [32mv1.2.0[m)",
 		]
-	`)
-	})
+	`);
+	});
 
-	it('logs if multiple versions of te same library are installed', () => {
-		const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation()
+	it("logs if multiple versions of te same library are installed", () => {
+		const consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
 
-		registerTldrawLibraryVersion('tldraw', '1.1.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/editor', '1.1.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/editor', '1.1.0', 'cjs')
-		registerTldrawLibraryVersion('@tldraw/utils', '1.1.0', 'esm')
-		registerTldrawLibraryVersion('@tldraw/utils', '1.1.0', 'cjs')
-		registerTldrawLibraryVersion('@tldraw/tlschema', '1.1.0', 'esm')
+		registerTldrawLibraryVersion("tldraw", "1.1.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/editor", "1.1.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/editor", "1.1.0", "cjs");
+		registerTldrawLibraryVersion("@tldraw/utils", "1.1.0", "esm");
+		registerTldrawLibraryVersion("@tldraw/utils", "1.1.0", "cjs");
+		registerTldrawLibraryVersion("@tldraw/tlschema", "1.1.0", "esm");
 
-		jest.runAllTimers()
+		jest.runAllTimers();
 
-		expect(consoleLogSpy).toHaveBeenCalledTimes(1)
+		expect(consoleLogSpy).toHaveBeenCalledTimes(1);
 		expect(consoleLogSpy.mock.lastCall).toMatchInlineSnapshot(`
 		[
 		  "[1;41;97m[tldraw][m [31;1mYou have multiple instances of some tldraw libraries active. This can lead to bugs and unexpected behavior. [m
@@ -77,6 +80,6 @@ describe('registerTldrawLibraryVersion', () => {
 
 		You should configure your bundler to only import one version of each library.",
 		]
-	`)
-	})
-})
+	`);
+	});
+});

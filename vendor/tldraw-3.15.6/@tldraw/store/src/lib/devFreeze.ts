@@ -1,4 +1,4 @@
-import { STRUCTURED_CLONE_OBJECT_PROTOTYPE } from '@tldraw/utils'
+import { STRUCTURED_CLONE_OBJECT_PROTOTYPE } from "@tldraw/utils";
 
 /**
  * Freeze an object when in development mode. Copied from
@@ -15,10 +15,10 @@ import { STRUCTURED_CLONE_OBJECT_PROTOTYPE } from '@tldraw/utils'
  * @public
  */
 export function devFreeze<T>(object: T): T {
-	if (process.env.NODE_ENV === 'production') {
-		return object
+	if (process.env.NODE_ENV === "production") {
+		return object;
 	}
-	const proto = Object.getPrototypeOf(object)
+	const proto = Object.getPrototypeOf(object);
 	if (
 		proto &&
 		!(
@@ -28,21 +28,21 @@ export function devFreeze<T>(object: T): T {
 			proto === STRUCTURED_CLONE_OBJECT_PROTOTYPE
 		)
 	) {
-		console.error('cannot include non-js data in a record', object)
-		throw new Error('cannot include non-js data in a record')
+		console.error("cannot include non-js data in a record", object);
+		throw new Error("cannot include non-js data in a record");
 	}
 
 	// Retrieve the property names defined on object
-	const propNames = Object.getOwnPropertyNames(object)
+	const propNames = Object.getOwnPropertyNames(object);
 
 	// Recursively freeze properties before freezing self
 	for (const name of propNames) {
-		const value = (object as any)[name]
+		const value = (object as any)[name];
 
-		if (value && typeof value === 'object') {
-			devFreeze(value)
+		if (value && typeof value === "object") {
+			devFreeze(value);
 		}
 	}
 
-	return Object.freeze(object)
+	return Object.freeze(object);
 }

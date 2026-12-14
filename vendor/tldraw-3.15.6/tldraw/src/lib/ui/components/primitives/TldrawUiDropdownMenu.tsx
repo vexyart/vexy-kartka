@@ -1,20 +1,20 @@
-import { preventDefault, useContainer } from '@tldraw/editor'
-import classNames from 'classnames'
-import { DropdownMenu as _DropdownMenu } from 'radix-ui'
-import { ReactNode } from 'react'
-import { useMenuIsOpen } from '../../hooks/useMenuIsOpen'
-import { useTranslation } from '../../hooks/useTranslation/useTranslation'
-import { TldrawUiButton } from './Button/TldrawUiButton'
-import { TldrawUiButtonIcon } from './Button/TldrawUiButtonIcon'
-import { TldrawUiButtonLabel } from './Button/TldrawUiButtonLabel'
-import { TldrawUiIcon } from './TldrawUiIcon'
+import { preventDefault, useContainer } from "@tldraw/editor";
+import classNames from "classnames";
+import { DropdownMenu as _DropdownMenu } from "radix-ui";
+import { ReactNode } from "react";
+import { useMenuIsOpen } from "../../hooks/useMenuIsOpen";
+import { useTranslation } from "../../hooks/useTranslation/useTranslation";
+import { TldrawUiButton } from "./Button/TldrawUiButton";
+import { TldrawUiButtonIcon } from "./Button/TldrawUiButtonIcon";
+import { TldrawUiButtonLabel } from "./Button/TldrawUiButtonLabel";
+import { TldrawUiIcon } from "./TldrawUiIcon";
 
 /** @public */
 export interface TLUiDropdownMenuRootProps {
-	id: string
-	children: ReactNode
-	modal?: boolean
-	debugOpen?: boolean
+	id: string;
+	children: ReactNode;
+	modal?: boolean;
+	debugOpen?: boolean;
 }
 
 /** @public @react */
@@ -24,7 +24,7 @@ export function TldrawUiDropdownMenuRoot({
 	modal = false,
 	debugOpen = false,
 }: TLUiDropdownMenuRootProps) {
-	const [open, onOpenChange] = useMenuIsOpen(id)
+	const [open, onOpenChange] = useMenuIsOpen(id);
 
 	return (
 		<_DropdownMenu.Root
@@ -35,16 +35,19 @@ export function TldrawUiDropdownMenuRoot({
 		>
 			{children}
 		</_DropdownMenu.Root>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuTriggerProps {
-	children?: ReactNode
+	children?: ReactNode;
 }
 
 /** @public @react */
-export function TldrawUiDropdownMenuTrigger({ children, ...rest }: TLUiDropdownMenuTriggerProps) {
+export function TldrawUiDropdownMenuTrigger({
+	children,
+	...rest
+}: TLUiDropdownMenuTriggerProps) {
 	return (
 		<_DropdownMenu.Trigger
 			dir="ltr"
@@ -55,35 +58,35 @@ export function TldrawUiDropdownMenuTrigger({ children, ...rest }: TLUiDropdownM
 		>
 			{children}
 		</_DropdownMenu.Trigger>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuContentProps {
-	id?: string
-	className?: string
-	side?: 'bottom' | 'top' | 'right' | 'left'
-	align?: 'start' | 'center' | 'end'
-	sideOffset?: number
-	alignOffset?: number
-	children: ReactNode
+	id?: string;
+	className?: string;
+	side?: "bottom" | "top" | "right" | "left";
+	align?: "start" | "center" | "end";
+	sideOffset?: number;
+	alignOffset?: number;
+	children: ReactNode;
 }
 
 /** @public @react */
 export function TldrawUiDropdownMenuContent({
 	className,
-	side = 'bottom',
-	align = 'start',
+	side = "bottom",
+	align = "start",
 	sideOffset = 8,
 	alignOffset = 8,
 	children,
 }: TLUiDropdownMenuContentProps) {
-	const container = useContainer()
+	const container = useContainer();
 
 	return (
 		<_DropdownMenu.Portal container={container}>
 			<_DropdownMenu.Content
-				className={classNames('tlui-menu', className)}
+				className={classNames("tlui-menu", className)}
 				side={side}
 				sideOffset={sideOffset}
 				align={align}
@@ -93,32 +96,35 @@ export function TldrawUiDropdownMenuContent({
 				{children}
 			</_DropdownMenu.Content>
 		</_DropdownMenu.Portal>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuSubProps {
-	id: string
-	children: ReactNode
+	id: string;
+	children: ReactNode;
 }
 
 /** @public @react */
-export function TldrawUiDropdownMenuSub({ id, children }: TLUiDropdownMenuSubProps) {
-	const [open, onOpenChange] = useMenuIsOpen(id)
+export function TldrawUiDropdownMenuSub({
+	id,
+	children,
+}: TLUiDropdownMenuSubProps) {
+	const [open, onOpenChange] = useMenuIsOpen(id);
 
 	return (
 		<_DropdownMenu.Sub open={open} onOpenChange={onOpenChange}>
 			{children}
 		</_DropdownMenu.Sub>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuSubTriggerProps {
-	label: string
-	id?: string
-	title?: string
-	disabled?: boolean
+	label: string;
+	id?: string;
+	title?: string;
+	disabled?: boolean;
 }
 
 /** @public @react */
@@ -141,16 +147,16 @@ export function TldrawUiDropdownMenuSubTrigger({
 				<TldrawUiButtonIcon icon="chevron-right" small />
 			</TldrawUiButton>
 		</_DropdownMenu.SubTrigger>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuSubContentProps {
-	id?: string
-	alignOffset?: number
-	sideOffset?: number
-	size?: 'tiny' | 'small' | 'medium' | 'wide'
-	children: ReactNode
+	id?: string;
+	alignOffset?: number;
+	sideOffset?: number;
+	size?: "tiny" | "small" | "medium" | "wide";
+	children: ReactNode;
 }
 
 /** @public @react */
@@ -158,10 +164,10 @@ export function TldrawUiDropdownMenuSubContent({
 	id,
 	alignOffset = -1,
 	sideOffset = -6,
-	size = 'small',
+	size = "small",
 	children,
 }: TLUiDropdownMenuSubContentProps) {
-	const container = useContainer()
+	const container = useContainer();
 	return (
 		<_DropdownMenu.Portal container={container}>
 			<_DropdownMenu.SubContent
@@ -175,57 +181,67 @@ export function TldrawUiDropdownMenuSubContent({
 				{children}
 			</_DropdownMenu.SubContent>
 		</_DropdownMenu.Portal>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuGroupProps {
-	children: ReactNode
-	className?: string
+	children: ReactNode;
+	className?: string;
 }
 
 /** @public @react */
-export function TldrawUiDropdownMenuGroup({ className, children }: TLUiDropdownMenuGroupProps) {
+export function TldrawUiDropdownMenuGroup({
+	className,
+	children,
+}: TLUiDropdownMenuGroupProps) {
 	return (
-		<div dir="ltr" className={classNames('tlui-menu__group', className)}>
+		<div dir="ltr" className={classNames("tlui-menu__group", className)}>
 			{children}
 		</div>
-	)
+	);
 }
 
 /** @public @react */
 export function TldrawUiDropdownMenuIndicator() {
-	const msg = useTranslation()
+	const msg = useTranslation();
 
 	return (
 		<_DropdownMenu.ItemIndicator dir="ltr" asChild>
-			<TldrawUiIcon label={msg('ui.checked')} icon="check" />
+			<TldrawUiIcon label={msg("ui.checked")} icon="check" />
 		</_DropdownMenu.ItemIndicator>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuItemProps {
-	noClose?: boolean
-	children: ReactNode
+	noClose?: boolean;
+	children: ReactNode;
 }
 
 /** @public @react */
-export function TldrawUiDropdownMenuItem({ noClose, children }: TLUiDropdownMenuItemProps) {
+export function TldrawUiDropdownMenuItem({
+	noClose,
+	children,
+}: TLUiDropdownMenuItemProps) {
 	return (
-		<_DropdownMenu.Item dir="ltr" asChild onClick={noClose ? preventDefault : undefined}>
+		<_DropdownMenu.Item
+			dir="ltr"
+			asChild
+			onClick={noClose ? preventDefault : undefined}
+		>
 			{children}
 		</_DropdownMenu.Item>
-	)
+	);
 }
 
 /** @public */
 export interface TLUiDropdownMenuCheckboxItemProps {
-	checked?: boolean
-	onSelect?(e: Event): void
-	disabled?: boolean
-	title: string
-	children: ReactNode
+	checked?: boolean;
+	onSelect?(e: Event): void;
+	disabled?: boolean;
+	title: string;
+	children: ReactNode;
 }
 
 /** @public @react */
@@ -234,24 +250,24 @@ export function TldrawUiDropdownMenuCheckboxItem({
 	onSelect,
 	...rest
 }: TLUiDropdownMenuCheckboxItemProps) {
-	const msg = useTranslation()
+	const msg = useTranslation();
 
 	return (
 		<_DropdownMenu.CheckboxItem
 			dir="ltr"
 			className="tlui-button tlui-button__menu tlui-button__checkbox"
 			onSelect={(e) => {
-				onSelect?.(e)
-				preventDefault(e)
+				onSelect?.(e);
+				preventDefault(e);
 			}}
 			{...rest}
 		>
 			<div className="tlui-button__checkbox__indicator">
 				<_DropdownMenu.ItemIndicator dir="ltr">
-					<TldrawUiIcon label={msg('ui.checked')} icon="check" small />
+					<TldrawUiIcon label={msg("ui.checked")} icon="check" small />
 				</_DropdownMenu.ItemIndicator>
 			</div>
 			{children}
 		</_DropdownMenu.CheckboxItem>
-	)
+	);
 }

@@ -1,5 +1,5 @@
-import { useLayoutEffect } from 'react'
-import { VecLike } from '../primitives/Vec'
+import { useLayoutEffect } from "react";
+import { VecLike } from "../primitives/Vec";
 
 /** @public */
 export function useTransform(
@@ -8,23 +8,23 @@ export function useTransform(
 	y?: number,
 	scale?: number,
 	rotate?: number,
-	additionalOffset?: VecLike
+	additionalOffset?: VecLike,
 ) {
 	useLayoutEffect(() => {
-		const elm = ref.current
-		if (!elm) return
-		if (x === undefined) return
+		const elm = ref.current;
+		if (!elm) return;
+		if (x === undefined) return;
 
-		let trans = `translate(${x}px, ${y}px)`
+		let trans = `translate(${x}px, ${y}px)`;
 		if (scale !== undefined) {
-			trans += ` scale(${scale})`
+			trans += ` scale(${scale})`;
 		}
 		if (rotate !== undefined) {
-			trans += ` rotate(${rotate}rad)`
+			trans += ` rotate(${rotate}rad)`;
 		}
 		if (additionalOffset) {
-			trans += ` translate(${additionalOffset.x}px, ${additionalOffset.y}px)`
+			trans += ` translate(${additionalOffset.x}px, ${additionalOffset.y}px)`;
 		}
-		elm.style.transform = trans
-	})
+		elm.style.transform = trans;
+	});
 }

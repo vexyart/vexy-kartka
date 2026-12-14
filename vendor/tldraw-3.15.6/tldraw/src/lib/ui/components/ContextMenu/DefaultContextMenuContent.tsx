@@ -1,5 +1,5 @@
-import { useEditor, useValue } from '@tldraw/editor'
-import { useShowCollaborationUi } from '../../hooks/useCollaborationStatus'
+import { useEditor, useValue } from "@tldraw/editor";
+import { useShowCollaborationUi } from "../../hooks/useCollaborationStatus";
 import {
 	ArrangeMenuSubmenu,
 	ClipboardMenuGroup,
@@ -9,24 +9,26 @@ import {
 	MoveToPageMenu,
 	ReorderMenuSubmenu,
 	SelectAllMenuItem,
-} from '../menu-items'
-import { TldrawUiMenuGroup } from '../primitives/menus/TldrawUiMenuGroup'
+} from "../menu-items";
+import { TldrawUiMenuGroup } from "../primitives/menus/TldrawUiMenuGroup";
 
 /** @public @react */
 export function DefaultContextMenuContent() {
-	const editor = useEditor()
-	const showCollaborationUi = useShowCollaborationUi()
+	const editor = useEditor();
+	const showCollaborationUi = useShowCollaborationUi();
 
 	const selectToolActive = useValue(
-		'isSelectToolActive',
-		() => editor.getCurrentToolId() === 'select',
-		[editor]
-	)
-	const isSinglePageMode = useValue('isSinglePageMode', () => editor.options.maxPages <= 1, [
-		editor,
-	])
+		"isSelectToolActive",
+		() => editor.getCurrentToolId() === "select",
+		[editor],
+	);
+	const isSinglePageMode = useValue(
+		"isSinglePageMode",
+		() => editor.options.maxPages <= 1,
+		[editor],
+	);
 
-	if (!selectToolActive) return null
+	if (!selectToolActive) return null;
 
 	return (
 		<>
@@ -43,5 +45,5 @@ export function DefaultContextMenuContent() {
 				<SelectAllMenuItem />
 			</TldrawUiMenuGroup>
 		</>
-	)
+	);
 }

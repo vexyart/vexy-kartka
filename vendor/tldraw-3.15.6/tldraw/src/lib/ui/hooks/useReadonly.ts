@@ -1,7 +1,7 @@
-import { useMaybeEditor, useValue } from '@tldraw/editor'
+import { useMaybeEditor, useValue } from "@tldraw/editor";
 
 /** @public */
 export function useReadonly() {
-	const editor = useMaybeEditor()
-	return useValue('isReadonlyMode', () => !!editor?.getIsReadonly(), [editor])
+	const editor = useMaybeEditor();
+	return useValue("isReadonlyMode", () => !!editor?.getIsReadonly(), [editor]);
 }

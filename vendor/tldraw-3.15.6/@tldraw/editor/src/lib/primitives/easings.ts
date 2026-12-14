@@ -10,10 +10,12 @@ export const EASINGS = {
 		t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
 	easeInQuart: (t: number) => t * t * t * t,
 	easeOutQuart: (t: number) => 1 - --t * t * t * t,
-	easeInOutQuart: (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - 8 * --t * t * t * t),
+	easeInOutQuart: (t: number) =>
+		t < 0.5 ? 8 * t * t * t * t : 1 - 8 * --t * t * t * t,
 	easeInQuint: (t: number) => t * t * t * t * t,
 	easeOutQuint: (t: number) => 1 + --t * t * t * t * t,
-	easeInOutQuint: (t: number) => (t < 0.5 ? 16 * t * t * t * t * t : 1 + 16 * --t * t * t * t * t),
+	easeInOutQuint: (t: number) =>
+		t < 0.5 ? 16 * t * t * t * t * t : 1 + 16 * --t * t * t * t * t,
 	easeInSine: (t: number) => 1 - Math.cos((t * Math.PI) / 2),
 	easeOutSine: (t: number) => Math.sin((t * Math.PI) / 2),
 	easeInOutSine: (t: number) => -(Math.cos(Math.PI * t) - 1) / 2,
@@ -27,7 +29,7 @@ export const EASINGS = {
 				: t < 0.5
 					? Math.pow(2, 20 * t - 10) / 2
 					: (2 - Math.pow(2, -20 * t + 10)) / 2,
-} as const
+} as const;
 
 /** @public */
-export type EasingType = keyof typeof EASINGS
+export type EasingType = keyof typeof EASINGS;

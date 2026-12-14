@@ -6,4 +6,4 @@
 // 	editor =new TestEditor()
 // })
 
-it.todo('sets the page state')
+it.todo("sets the page state");

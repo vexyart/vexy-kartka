@@ -1,12 +1,17 @@
-import type { AnyHandlerEventTypes, EventTypes, GestureKey, Handler } from '@use-gesture/core/types'
-import { createUseGesture, pinchAction, wheelAction } from '@use-gesture/react'
-import * as React from 'react'
-import { TLWheelEventInfo } from '../editor/types/event-types'
-import { Vec } from '../primitives/Vec'
-import { preventDefault, stopEventPropagation } from '../utils/dom'
-import { isAccelKey } from '../utils/keyboard'
-import { normalizeWheel } from '../utils/normalizeWheel'
-import { useEditor } from './useEditor'
+import type {
+	AnyHandlerEventTypes,
+	EventTypes,
+	GestureKey,
+	Handler,
+} from "@use-gesture/core/types";
+import { createUseGesture, pinchAction, wheelAction } from "@use-gesture/react";
+import * as React from "react";
+import { TLWheelEventInfo } from "../editor/types/event-types";
+import { Vec } from "../primitives/Vec";
+import { preventDefault, stopEventPropagation } from "../utils/dom";
+import { isAccelKey } from "../utils/keyboard";
+import { normalizeWheel } from "../utils/normalizeWheel";
+import { useEditor } from "./useEditor";
 
 /*
 
@@ -42,12 +47,13 @@ In the "zooming" state, we just stay zooming—it's not YET possible to switch b
 todo: compare velocities of change in order to determine whether the user has switched back to panning
 */
 
-type check<T extends AnyHandlerEventTypes, Key extends GestureKey> = undefined extends T[Key]
-	? EventTypes[Key]
-	: T[Key]
-type PinchHandler = Handler<'pinch', check<EventTypes, 'pinch'>>
+type check<
+	T extends AnyHandlerEventTypes,
+	Key extends GestureKey,
+> = undefined extends T[Key] ? EventTypes[Key] : T[Key];
+type PinchHandler = Handler<"pinch", check<EventTypes, "pinch">>;
 
-const useGesture = createUseGesture([wheelAction, pinchAction])
+const useGesture = createUseGesture([wheelAction, pinchAction]);
 
 /**
  * GOTCHA
@@ -58,39 +64,39 @@ const useGesture = createUseGesture([wheelAction, pinchAction])
  * anyway we want to ignore that last event, but there's no way to directly detect it so we need to
  * keep track of timestamps. Yes this is awful, I am sorry.
  */
-let lastWheelTime = undefined as undefined | number
+let lastWheelTime = undefined as undefined | number;
 
 const isWheelEndEvent = (time: number) => {
 	if (lastWheelTime === undefined) {
-		lastWheelTime = time
-		return false
+		lastWheelTime = time;
+		return false;
 	}
 
 	if (time - lastWheelTime > 120 && time - lastWheelTime < 160) {
-		lastWheelTime = time
-		return true
+		lastWheelTime = time;
+		return true;
 	}
 
-	lastWheelTime = time
-	return false
-}
+	lastWheelTime = time;
+	return false;
+};
 
 export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
-	const editor = useEditor()
+	const editor = useEditor();
 
 	const events = React.useMemo(() => {
-		let pinchState = 'not sure' as 'not sure' | 'zooming' | 'panning'
+		let pinchState = "not sure" as "not sure" | "zooming" | "panning";
 
-		const onWheel: Handler<'wheel', WheelEvent> = ({ event }) => {
+		const onWheel: Handler<"wheel", WheelEvent> = ({ event }) => {
 			if (!editor.getInstanceState().isFocused) {
-				return
+				return;
 			}
 
-			pinchState = 'not sure'
+			pinchState = "not sure";
 
 			if (isWheelEndEvent(Date.now())) {
 				// ignore wheelEnd events
-				return
+				return;
 			}
 
 			// Awful tht we need to put this logic here, but basically
@@ -98,29 +104,29 @@ export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
 			// default on the evnet) if the user is wheeling over an a shape
 			// that is scrollable which they're currently editing.
 
-			const editingShapeId = editor.getEditingShapeId()
+			const editingShapeId = editor.getEditingShapeId();
 			if (editingShapeId) {
-				const shape = editor.getShape(editingShapeId)
+				const shape = editor.getShape(editingShapeId);
 				if (shape) {
-					const util = editor.getShapeUtil(shape)
+					const util = editor.getShapeUtil(shape);
 					if (util.canScroll(shape)) {
-						const bounds = editor.getShapePageBounds(editingShapeId)
+						const bounds = editor.getShapePageBounds(editingShapeId);
 						if (bounds?.containsPoint(editor.inputs.currentPagePoint)) {
-							return
+							return;
 						}
 					}
 				}
 			}
 
-			preventDefault(event)
-			stopEventPropagation(event)
-			const delta = normalizeWheel(event)
+			preventDefault(event);
+			stopEventPropagation(event);
+			const delta = normalizeWheel(event);
 
-			if (delta.x === 0 && delta.y === 0) return
+			if (delta.x === 0 && delta.y === 0) return;
 
 			const info: TLWheelEventInfo = {
-				type: 'wheel',
-				name: 'wheel',
+				type: "wheel",
+				name: "wheel",
 				delta,
 				point: new Vec(event.clientX, event.clientY),
 				shiftKey: event.shiftKey,
@@ -128,36 +134,37 @@ export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
 				ctrlKey: event.metaKey || event.ctrlKey,
 				metaKey: event.metaKey,
 				accelKey: isAccelKey(event),
-			}
+			};
 
-			editor.dispatch(info)
-		}
+			editor.dispatch(info);
+		};
 
-		let initDistanceBetweenFingers = 1 // the distance between the two fingers when the pinch starts
-		let initZoom = 1 // the browser's zoom level when the pinch starts
-		let currDistanceBetweenFingers = 0
-		const initPointBetweenFingers = new Vec()
-		const prevPointBetweenFingers = new Vec()
+		let initDistanceBetweenFingers = 1; // the distance between the two fingers when the pinch starts
+		let initZoom = 1; // the browser's zoom level when the pinch starts
+		let currDistanceBetweenFingers = 0;
+		const initPointBetweenFingers = new Vec();
+		const prevPointBetweenFingers = new Vec();
 
 		const onPinchStart: PinchHandler = (gesture) => {
-			const elm = ref.current
-			pinchState = 'not sure'
+			const elm = ref.current;
+			pinchState = "not sure";
 
-			const { event, origin, da } = gesture
+			const { event, origin, da } = gesture;
 
-			if (event instanceof WheelEvent) return
-			if (!(event.target === elm || elm?.contains(event.target as Node))) return
+			if (event instanceof WheelEvent) return;
+			if (!(event.target === elm || elm?.contains(event.target as Node)))
+				return;
 
-			prevPointBetweenFingers.x = origin[0]
-			prevPointBetweenFingers.y = origin[1]
-			initPointBetweenFingers.x = origin[0]
-			initPointBetweenFingers.y = origin[1]
-			initDistanceBetweenFingers = da[0]
-			initZoom = editor.getZoomLevel()
+			prevPointBetweenFingers.x = origin[0];
+			prevPointBetweenFingers.y = origin[1];
+			initPointBetweenFingers.x = origin[0];
+			initPointBetweenFingers.y = origin[1];
+			initDistanceBetweenFingers = da[0];
+			initZoom = editor.getZoomLevel();
 
 			editor.dispatch({
-				type: 'pinch',
-				name: 'pinch_start',
+				type: "pinch",
+				name: "pinch_start",
 				point: { x: origin[0], y: origin[1], z: editor.getZoomLevel() },
 				delta: { x: 0, y: 0 },
 				shiftKey: event.shiftKey,
@@ -165,17 +172,17 @@ export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
 				ctrlKey: event.metaKey || event.ctrlKey,
 				metaKey: event.metaKey,
 				accelKey: isAccelKey(event),
-			})
-		}
+			});
+		};
 
 		// let timeout: any
 		const updatePinchState = (isSafariTrackpadPinch: boolean) => {
 			if (isSafariTrackpadPinch) {
-				pinchState = 'zooming'
+				pinchState = "zooming";
 			}
 
-			if (pinchState === 'zooming') {
-				return
+			if (pinchState === "zooming") {
+				return;
 			}
 
 			// Initial: [touch]-------origin-------[touch]
@@ -184,65 +191,71 @@ export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
 			//             originDistance ^           ^ touchDistance
 
 			// How far have the two touch points moved towards or away from eachother?
-			const touchDistance = Math.abs(currDistanceBetweenFingers - initDistanceBetweenFingers)
+			const touchDistance = Math.abs(
+				currDistanceBetweenFingers - initDistanceBetweenFingers,
+			);
 			// How far has the point between the touches moved?
-			const originDistance = Vec.Dist(initPointBetweenFingers, prevPointBetweenFingers)
+			const originDistance = Vec.Dist(
+				initPointBetweenFingers,
+				prevPointBetweenFingers,
+			);
 
 			switch (pinchState) {
-				case 'not sure': {
+				case "not sure": {
 					if (touchDistance > 24) {
-						pinchState = 'zooming'
+						pinchState = "zooming";
 					} else if (originDistance > 16) {
-						pinchState = 'panning'
+						pinchState = "panning";
 					}
-					break
+					break;
 				}
-				case 'panning': {
+				case "panning": {
 					// Slightly more touch distance needed to go from panning to zooming
 					if (touchDistance > 64) {
-						pinchState = 'zooming'
+						pinchState = "zooming";
 					}
-					break
+					break;
 				}
 			}
-		}
+		};
 
 		const onPinch: PinchHandler = (gesture) => {
-			const elm = ref.current
-			const { event, origin, offset, da } = gesture
+			const elm = ref.current;
+			const { event, origin, offset, da } = gesture;
 
-			if (event instanceof WheelEvent) return
-			if (!(event.target === elm || elm?.contains(event.target as Node))) return
+			if (event instanceof WheelEvent) return;
+			if (!(event.target === elm || elm?.contains(event.target as Node)))
+				return;
 
 			// In (desktop) Safari, a two finger trackpad pinch will be a "gesturechange" event
 			// and will have 0 touches; on iOS, a two-finger pinch will be a "pointermove" event
 			// with two touches.
 			const isSafariTrackpadPinch =
-				gesture.type === 'gesturechange' || gesture.type === 'gestureend'
+				gesture.type === "gesturechange" || gesture.type === "gestureend";
 
 			// The distance between the two touch points
-			currDistanceBetweenFingers = da[0]
+			currDistanceBetweenFingers = da[0];
 
 			// Only update the zoom if the pointers are far enough apart;
 			// a very small touchDistance means that the user has probably
 			// pinched out and their fingers are touching; this produces
 			// very unstable zooming behavior.
 
-			const dx = origin[0] - prevPointBetweenFingers.x
-			const dy = origin[1] - prevPointBetweenFingers.y
+			const dx = origin[0] - prevPointBetweenFingers.x;
+			const dy = origin[1] - prevPointBetweenFingers.y;
 
-			prevPointBetweenFingers.x = origin[0]
-			prevPointBetweenFingers.y = origin[1]
+			prevPointBetweenFingers.x = origin[0];
+			prevPointBetweenFingers.y = origin[1];
 
-			updatePinchState(isSafariTrackpadPinch)
+			updatePinchState(isSafariTrackpadPinch);
 
 			switch (pinchState) {
-				case 'zooming': {
-					const currZoom = offset[0] ** editor.getCameraOptions().zoomSpeed
+				case "zooming": {
+					const currZoom = offset[0] ** editor.getCameraOptions().zoomSpeed;
 
 					editor.dispatch({
-						type: 'pinch',
-						name: 'pinch',
+						type: "pinch",
+						name: "pinch",
 						point: { x: origin[0], y: origin[1], z: currZoom },
 						delta: { x: dx, y: dy },
 						shiftKey: event.shiftKey,
@@ -250,13 +263,13 @@ export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
 						ctrlKey: event.metaKey || event.ctrlKey,
 						metaKey: event.metaKey,
 						accelKey: isAccelKey(event),
-					})
-					break
+					});
+					break;
 				}
-				case 'panning': {
+				case "panning": {
 					editor.dispatch({
-						type: 'pinch',
-						name: 'pinch',
+						type: "pinch",
+						name: "pinch",
 						point: { x: origin[0], y: origin[1], z: initZoom },
 						delta: { x: dx, y: dy },
 						shiftKey: event.shiftKey,
@@ -264,27 +277,28 @@ export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
 						ctrlKey: event.metaKey || event.ctrlKey,
 						metaKey: event.metaKey,
 						accelKey: isAccelKey(event),
-					})
-					break
+					});
+					break;
 				}
 			}
-		}
+		};
 
 		const onPinchEnd: PinchHandler = (gesture) => {
-			const elm = ref.current
-			const { event, origin, offset } = gesture
+			const elm = ref.current;
+			const { event, origin, offset } = gesture;
 
-			if (event instanceof WheelEvent) return
-			if (!(event.target === elm || elm?.contains(event.target as Node))) return
+			if (event instanceof WheelEvent) return;
+			if (!(event.target === elm || elm?.contains(event.target as Node)))
+				return;
 
-			const scale = offset[0] ** editor.getCameraOptions().zoomSpeed
+			const scale = offset[0] ** editor.getCameraOptions().zoomSpeed;
 
-			pinchState = 'not sure'
+			pinchState = "not sure";
 
 			editor.timers.requestAnimationFrame(() => {
 				editor.dispatch({
-					type: 'pinch',
-					name: 'pinch_end',
+					type: "pinch",
+					name: "pinch_end",
 					point: { x: origin[0], y: origin[1], z: scale },
 					delta: { x: origin[0], y: origin[1] },
 					shiftKey: event.shiftKey,
@@ -292,38 +306,38 @@ export function useGestureEvents(ref: React.RefObject<HTMLDivElement>) {
 					ctrlKey: event.metaKey || event.ctrlKey,
 					metaKey: event.metaKey,
 					accelKey: isAccelKey(event),
-				})
-			})
-		}
+				});
+			});
+		};
 
 		return {
 			onWheel,
 			onPinchStart,
 			onPinchEnd,
 			onPinch,
-		}
-	}, [editor, ref])
+		};
+	}, [editor, ref]);
 
 	useGesture(events, {
 		target: ref,
 		eventOptions: { passive: false },
 		pinch: {
 			from: () => {
-				const { zoomSpeed } = editor.getCameraOptions()
-				const level = editor.getZoomLevel() ** (1 / zoomSpeed)
-				return [level, 0]
+				const { zoomSpeed } = editor.getCameraOptions();
+				const level = editor.getZoomLevel() ** (1 / zoomSpeed);
+				return [level, 0];
 			}, // Return the camera z to use when pinch starts
 			scaleBounds: () => {
-				const baseZoom = editor.getBaseZoom()
-				const { zoomSteps, zoomSpeed } = editor.getCameraOptions()
-				const zoomMin = zoomSteps[0] * baseZoom
-				const zoomMax = zoomSteps[zoomSteps.length - 1] * baseZoom
+				const baseZoom = editor.getBaseZoom();
+				const { zoomSteps, zoomSpeed } = editor.getCameraOptions();
+				const zoomMin = zoomSteps[0] * baseZoom;
+				const zoomMax = zoomSteps[zoomSteps.length - 1] * baseZoom;
 
 				return {
 					max: zoomMax ** (1 / zoomSpeed),
 					min: zoomMin ** (1 / zoomSpeed),
-				}
+				};
 			},
 		},
-	})
+	});
 }

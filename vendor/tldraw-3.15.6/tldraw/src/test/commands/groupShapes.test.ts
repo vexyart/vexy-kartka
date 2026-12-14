@@ -6,11 +6,11 @@
 // 	editor =new TestEditor()
 // })
 
-it.todo('Groups all selected shapes when multiple shapes are selected.')
+it.todo("Groups all selected shapes when multiple shapes are selected.");
 
-it.todo('Does nothing if only one shape is selected')
+it.todo("Does nothing if only one shape is selected");
 
-describe('When creating a group...', () => {
+describe("When creating a group...", () => {
 	// - Root
 	//   - A
 	//   - B <
@@ -30,13 +30,13 @@ describe('When creating a group...', () => {
 	//     - C1
 	//     - C3
 
-	it.todo('Makes the group at the same index as the most shallow member.')
+	it.todo("Makes the group at the same index as the most shallow member.");
 
-	it.todo('Moves the any grouped shapes children.')
+	it.todo("Moves the any grouped shapes children.");
 
-	it.todo('Does not group ascendant and descentants.')
+	it.todo("Does not group ascendant and descentants.");
 
-	it.todo('Assigns indices in absolute z order')
-})
+	it.todo("Assigns indices in absolute z order");
+});
 
-it.todo('Does, undoes, and redoes.')
+it.todo("Does, undoes, and redoes.");

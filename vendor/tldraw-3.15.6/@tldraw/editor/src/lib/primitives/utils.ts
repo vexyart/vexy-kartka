@@ -1,23 +1,23 @@
-import { Vec, VecLike } from './Vec'
+import { Vec, VecLike } from "./Vec";
 
 /** @public */
 export function precise(A: VecLike) {
-	return `${toDomPrecision(A.x)},${toDomPrecision(A.y)} `
+	return `${toDomPrecision(A.x)},${toDomPrecision(A.y)} `;
 }
 
 /** @public */
 export function average(A: VecLike, B: VecLike) {
-	return `${toDomPrecision((A.x + B.x) / 2)},${toDomPrecision((A.y + B.y) / 2)} `
+	return `${toDomPrecision((A.x + B.x) / 2)},${toDomPrecision((A.y + B.y) / 2)} `;
 }
 
 /** @public */
-export const PI = Math.PI
+export const PI = Math.PI;
 /** @public */
-export const HALF_PI = PI / 2
+export const HALF_PI = PI / 2;
 /** @public */
-export const PI2 = PI * 2
+export const PI2 = PI * 2;
 /** @public */
-export const SIN = Math.sin
+export const SIN = Math.sin;
 
 /**
  * Clamp a value into a range.
@@ -32,7 +32,7 @@ export const SIN = Math.sin
  * @param min - The minimum value.
  * @public
  */
-export function clamp(n: number, min: number): number
+export function clamp(n: number, min: number): number;
 /**
  * Clamp a value into a range.
  *
@@ -49,9 +49,9 @@ export function clamp(n: number, min: number): number
  * @param max - The maximum value.
  * @public
  */
-export function clamp(n: number, min: number, max: number): number
+export function clamp(n: number, min: number, max: number): number;
 export function clamp(n: number, min: number, max?: number): number {
-	return Math.max(min, typeof max !== 'undefined' ? Math.min(n, max) : n)
+	return Math.max(min, typeof max !== "undefined" ? Math.min(n, max) : n);
 }
 
 /**
@@ -62,8 +62,8 @@ export function clamp(n: number, min: number, max?: number): number {
  * @public
  */
 export function toPrecision(n: number, precision = 10000000000) {
-	if (!n) return 0
-	return Math.round(n * precision) / precision
+	if (!n) return 0;
+	return Math.round(n * precision) / precision;
 }
 
 /**
@@ -74,7 +74,7 @@ export function toPrecision(n: number, precision = 10000000000) {
  * @public
  */
 export function approximately(a: number, b: number, precision = 0.000001) {
-	return Math.abs(a - b) <= precision
+	return Math.abs(a - b) <= precision;
 }
 
 /**
@@ -85,7 +85,7 @@ export function approximately(a: number, b: number, precision = 0.000001) {
  * @public
  */
 export function approximatelyLte(a: number, b: number, precision = 0.000001) {
-	return a < b || approximately(a, b, precision)
+	return a < b || approximately(a, b, precision);
 }
 
 /**
@@ -96,8 +96,8 @@ export function approximatelyLte(a: number, b: number, precision = 0.000001) {
  * @public
  */
 export function perimeterOfEllipse(rx: number, ry: number): number {
-	const h = Math.pow(rx - ry, 2) / Math.pow(rx + ry, 2)
-	return PI * (rx + ry) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)))
+	const h = Math.pow(rx - ry, 2) / Math.pow(rx + ry, 2);
+	return PI * (rx + ry) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
 }
 
 /**
@@ -106,14 +106,14 @@ export function perimeterOfEllipse(rx: number, ry: number): number {
  * @public
  */
 export function canonicalizeRotation(a: number) {
-	a = a % PI2
+	a = a % PI2;
 	if (a < 0) {
-		a = a + PI2
+		a = a + PI2;
 	} else if (a === 0) {
 		// prevent negative zero
-		a = 0
+		a = 0;
 	}
-	return a
+	return a;
 }
 
 /**
@@ -124,12 +124,12 @@ export function canonicalizeRotation(a: number) {
  * @public
  */
 export function clockwiseAngleDist(a0: number, a1: number): number {
-	a0 = canonicalizeRotation(a0)
-	a1 = canonicalizeRotation(a1)
+	a0 = canonicalizeRotation(a0);
+	a1 = canonicalizeRotation(a1);
 	if (a0 > a1) {
-		a1 += PI2
+		a1 += PI2;
 	}
-	return a1 - a0
+	return a1 - a0;
 }
 
 /**
@@ -140,7 +140,7 @@ export function clockwiseAngleDist(a0: number, a1: number): number {
  * @public
  */
 export function counterClockwiseAngleDist(a0: number, a1: number): number {
-	return PI2 - clockwiseAngleDist(a0, a1)
+	return PI2 - clockwiseAngleDist(a0, a1);
 }
 
 /**
@@ -151,8 +151,8 @@ export function counterClockwiseAngleDist(a0: number, a1: number): number {
  * @public
  */
 export function shortAngleDist(a0: number, a1: number): number {
-	const da = (a1 - a0) % PI2
-	return ((2 * da) % PI2) - da
+	const da = (a1 - a0) % PI2;
+	return ((2 * da) % PI2) - da;
 }
 
 /**
@@ -162,7 +162,7 @@ export function shortAngleDist(a0: number, a1: number): number {
  * @public
  */
 export function clampRadians(r: number): number {
-	return (PI2 + r) % PI2
+	return (PI2 + r) % PI2;
 }
 
 /**
@@ -173,11 +173,11 @@ export function clampRadians(r: number): number {
  * @public
  */
 export function snapAngle(r: number, segments: number): number {
-	const seg = PI2 / segments
-	let ang = (Math.floor((clampRadians(r) + seg / 2) / seg) * seg) % PI2
-	if (ang < PI) ang += PI2
-	if (ang > PI) ang -= PI2
-	return ang
+	const seg = PI2 / segments;
+	let ang = (Math.floor((clampRadians(r) + seg / 2) / seg) * seg) % PI2;
+	if (ang < PI) ang += PI2;
+	if (ang > PI) ang -= PI2;
+	return ang;
 }
 
 /**
@@ -189,7 +189,7 @@ export function snapAngle(r: number, segments: number): number {
  * @public
  */
 export function areAnglesCompatible(a: number, b: number) {
-	return a === b || approximately((a % (Math.PI / 2)) - (b % (Math.PI / 2)), 0)
+	return a === b || approximately((a % (Math.PI / 2)) - (b % (Math.PI / 2)), 0);
 }
 
 /**
@@ -199,7 +199,7 @@ export function areAnglesCompatible(a: number, b: number) {
  * @public
  */
 export function degreesToRadians(d: number): number {
-	return (d * PI) / 180
+	return (d * PI) / 180;
 }
 
 /**
@@ -209,7 +209,7 @@ export function degreesToRadians(d: number): number {
  * @public
  */
 export function radiansToDegrees(r: number): number {
-	return (r * 180) / PI
+	return (r * 180) / PI;
 }
 
 /**
@@ -221,49 +221,53 @@ export function radiansToDegrees(r: number): number {
  * @public
  */
 export function getPointOnCircle(center: VecLike, r: number, a: number) {
-	return new Vec(center.x, center.y).add(Vec.FromAngle(a, r))
+	return new Vec(center.x, center.y).add(Vec.FromAngle(a, r));
 }
 
 /** @public */
-export function getPolygonVertices(width: number, height: number, sides: number) {
-	const cx = width / 2
-	const cy = height / 2
-	const pointsOnPerimeter: Vec[] = []
+export function getPolygonVertices(
+	width: number,
+	height: number,
+	sides: number,
+) {
+	const cx = width / 2;
+	const cy = height / 2;
+	const pointsOnPerimeter: Vec[] = [];
 
-	let minX = Infinity
-	let maxX = -Infinity
-	let minY = Infinity
-	let maxY = -Infinity
+	let minX = Infinity;
+	let maxX = -Infinity;
+	let minY = Infinity;
+	let maxY = -Infinity;
 	for (let i = 0; i < sides; i++) {
-		const step = PI2 / sides
-		const t = -HALF_PI + i * step
-		const x = cx + cx * Math.cos(t)
-		const y = cy + cy * Math.sin(t)
-		if (x < minX) minX = x
-		if (y < minY) minY = y
-		if (x > maxX) maxX = x
-		if (y > maxY) maxY = y
-		pointsOnPerimeter.push(new Vec(x, y))
+		const step = PI2 / sides;
+		const t = -HALF_PI + i * step;
+		const x = cx + cx * Math.cos(t);
+		const y = cy + cy * Math.sin(t);
+		if (x < minX) minX = x;
+		if (y < minY) minY = y;
+		if (x > maxX) maxX = x;
+		if (y > maxY) maxY = y;
+		pointsOnPerimeter.push(new Vec(x, y));
 	}
 
 	// Bounds of calculated points
-	const w = maxX - minX
-	const h = maxY - minY
+	const w = maxX - minX;
+	const h = maxY - minY;
 
 	// Difference between input bounds and calculated bounds
-	const dx = width - w
-	const dy = height - h
+	const dx = width - w;
+	const dy = height - h;
 
 	// If there's a difference, scale the points to the input bounds
 	if (dx !== 0 || dy !== 0) {
 		for (let i = 0; i < pointsOnPerimeter.length; i++) {
-			const pt = pointsOnPerimeter[i]
-			pt.x = ((pt.x - minX) / w) * width
-			pt.y = ((pt.y - minY) / h) * height
+			const pt = pointsOnPerimeter[i];
+			pt.x = ((pt.x - minX) / w) * width;
+			pt.y = ((pt.y - minY) / h) * height;
 		}
 	}
 
-	return pointsOnPerimeter
+	return pointsOnPerimeter;
 }
 
 /**
@@ -274,8 +278,13 @@ export function getPolygonVertices(width: number, height: number, sides: number)
  * @returns True if the ranges overlap
  * @public
  */
-export function rangesOverlap(a0: number, a1: number, b0: number, b1: number): boolean {
-	return a0 < b1 && b0 < a1
+export function rangesOverlap(
+	a0: number,
+	a1: number,
+	b0: number,
+	b1: number,
+): boolean {
+	return a0 < b1 && b0 < a1;
 }
 
 /**
@@ -292,19 +301,19 @@ export function rangeIntersection(
 	a0: number,
 	a1: number,
 	b0: number,
-	b1: number
+	b1: number,
 ): [number, number] | null {
-	const min = Math.max(a0, b0)
-	const max = Math.min(a1, b1)
+	const min = Math.max(a0, b0);
+	const max = Math.min(a1, b1);
 	if (min <= max) {
-		return [min, max]
+		return [min, max];
 	}
-	return null
+	return null;
 }
 
 /** Helper for point in polygon */
 function cross(x: VecLike, y: VecLike, z: VecLike): number {
-	return (y.x - x.x) * (z.y - x.y) - (z.x - x.x) * (y.y - x.y)
+	return (y.x - x.x) * (z.y - x.y) - (z.x - x.x) * (y.y - x.y);
 }
 
 /**
@@ -317,30 +326,30 @@ function cross(x: VecLike, y: VecLike, z: VecLike): number {
  * @public
  */
 export function pointInPolygon(A: VecLike, points: VecLike[]): boolean {
-	let windingNumber = 0
-	let a: VecLike
-	let b: VecLike
+	let windingNumber = 0;
+	let a: VecLike;
+	let b: VecLike;
 
 	for (let i = 0; i < points.length; i++) {
-		a = points[i]
+		a = points[i];
 		// Point is the same as one of the corners of the polygon
-		if (a.x === A.x && a.y === A.y) return true
+		if (a.x === A.x && a.y === A.y) return true;
 
-		b = points[(i + 1) % points.length]
+		b = points[(i + 1) % points.length];
 
 		// Point is on the polygon edge
-		if (Vec.Dist(A, a) + Vec.Dist(A, b) === Vec.Dist(a, b)) return true
+		if (Vec.Dist(A, a) + Vec.Dist(A, b) === Vec.Dist(a, b)) return true;
 
 		if (a.y <= A.y) {
 			if (b.y > A.y && cross(a, b, A) > 0) {
-				windingNumber += 1
+				windingNumber += 1;
 			}
 		} else if (b.y <= A.y && cross(a, b, A) < 0) {
-			windingNumber -= 1
+			windingNumber -= 1;
 		}
 	}
 
-	return windingNumber !== 0
+	return windingNumber !== 0;
 }
 
 /**
@@ -349,14 +358,14 @@ export function pointInPolygon(A: VecLike, points: VecLike[]): boolean {
  * @public
  */
 export function toDomPrecision(v: number) {
-	return Math.round(v * 1e4) / 1e4
+	return Math.round(v * 1e4) / 1e4;
 }
 
 /**
  * @public
  */
 export function toFixed(v: number) {
-	return Math.round(v * 1e2) / 1e2
+	return Math.round(v * 1e2) / 1e2;
 }
 
 /**
@@ -364,8 +373,8 @@ export function toFixed(v: number) {
  * @public
  */
 export const isSafeFloat = (n: number) => {
-	return Math.abs(n) < Number.MAX_SAFE_INTEGER
-}
+	return Math.abs(n) < Number.MAX_SAFE_INTEGER;
+};
 
 /**
  * Get the angle of a point on an arc.
@@ -375,12 +384,16 @@ export const isSafeFloat = (n: number) => {
  * @returns The distance in radians between the two angles according to the direction
  * @public
  */
-export function angleDistance(fromAngle: number, toAngle: number, direction: number) {
+export function angleDistance(
+	fromAngle: number,
+	toAngle: number,
+	direction: number,
+) {
 	const dist =
 		direction < 0
 			? clockwiseAngleDist(fromAngle, toAngle)
-			: counterClockwiseAngleDist(fromAngle, toAngle)
-	return dist
+			: counterClockwiseAngleDist(fromAngle, toAngle);
+	return dist;
 }
 
 /**
@@ -395,28 +408,33 @@ export function angleDistance(fromAngle: number, toAngle: number, direction: num
  *
  * @public
  */
-export function getPointInArcT(mAB: number, A: number, B: number, P: number): number {
-	let mAP: number
+export function getPointInArcT(
+	mAB: number,
+	A: number,
+	B: number,
+	P: number,
+): number {
+	let mAP: number;
 	if (Math.abs(mAB) > PI) {
-		mAP = shortAngleDist(A, P)
-		const mPB = shortAngleDist(P, B)
+		mAP = shortAngleDist(A, P);
+		const mPB = shortAngleDist(P, B);
 		if (Math.abs(mAP) < Math.abs(mPB)) {
-			return mAP / mAB
+			return mAP / mAB;
 		} else {
-			return (mAB - mPB) / mAB
+			return (mAB - mPB) / mAB;
 		}
 	} else {
-		mAP = shortAngleDist(A, P)
-		const t = mAP / mAB
+		mAP = shortAngleDist(A, P);
+		const t = mAP / mAB;
 
 		// If the arc is something like -2.8 to 2.2, then we'll get a weird bug
 		// where the measurement to the center is negative but measure to points
 		// near the end are positive
 		if (Math.sign(mAP) !== Math.sign(mAB)) {
-			return Math.abs(t) > 0.5 ? 1 : 0
+			return Math.abs(t) > 0.5 ? 1 : 0;
 		}
 
-		return t
+		return t;
 	}
 }
 
@@ -432,10 +450,15 @@ export function getPointInArcT(mAB: number, A: number, B: number, P: number): nu
  *
  * @public
  */
-export function getArcMeasure(A: number, B: number, sweepFlag: number, largeArcFlag: number) {
-	const m = ((2 * ((B - A) % PI2)) % PI2) - ((B - A) % PI2)
-	if (!largeArcFlag) return m
-	return (PI2 - Math.abs(m)) * (sweepFlag ? 1 : -1)
+export function getArcMeasure(
+	A: number,
+	B: number,
+	sweepFlag: number,
+	largeArcFlag: number,
+) {
+	const m = ((2 * ((B - A) % PI2)) % PI2) - ((B - A) % PI2);
+	if (!largeArcFlag) return m;
+	return (PI2 - Math.abs(m)) * (sweepFlag ? 1 : -1);
 }
 
 /**
@@ -449,22 +472,27 @@ export function getArcMeasure(A: number, B: number, sweepFlag: number, largeArcF
  *
  * @public
  */
-export function centerOfCircleFromThreePoints(a: VecLike, b: VecLike, c: VecLike) {
-	const u = -2 * (a.x * (b.y - c.y) - a.y * (b.x - c.x) + b.x * c.y - c.x * b.y)
+export function centerOfCircleFromThreePoints(
+	a: VecLike,
+	b: VecLike,
+	c: VecLike,
+) {
+	const u =
+		-2 * (a.x * (b.y - c.y) - a.y * (b.x - c.x) + b.x * c.y - c.x * b.y);
 	const x =
 		((a.x * a.x + a.y * a.y) * (c.y - b.y) +
 			(b.x * b.x + b.y * b.y) * (a.y - c.y) +
 			(c.x * c.x + c.y * c.y) * (b.y - a.y)) /
-		u
+		u;
 	const y =
 		((a.x * a.x + a.y * a.y) * (b.x - c.x) +
 			(b.x * b.x + b.y * b.y) * (c.x - a.x) +
 			(c.x * c.x + c.y * c.y) * (a.x - b.x)) /
-		u
+		u;
 	if (!Number.isFinite(x) || !Number.isFinite(y)) {
-		return null
+		return null;
 	}
-	return new Vec(x, y)
+	return new Vec(x, y);
 }
 
 /** @public */
@@ -473,20 +501,20 @@ export function getPointsOnArc(
 	endPoint: VecLike,
 	center: VecLike | null,
 	radius: number,
-	numPoints: number
+	numPoints: number,
 ): Vec[] {
 	if (center === null) {
-		return [Vec.From(startPoint), Vec.From(endPoint)]
+		return [Vec.From(startPoint), Vec.From(endPoint)];
 	}
-	const results: Vec[] = []
-	const startAngle = Vec.Angle(center, startPoint)
-	const endAngle = Vec.Angle(center, endPoint)
-	const l = clockwiseAngleDist(startAngle, endAngle)
+	const results: Vec[] = [];
+	const startAngle = Vec.Angle(center, startPoint);
+	const endAngle = Vec.Angle(center, endPoint);
+	const l = clockwiseAngleDist(startAngle, endAngle);
 	for (let i = 0; i < numPoints; i++) {
-		const t = i / (numPoints - 1)
-		const angle = startAngle + l * t
-		const point = getPointOnCircle(center, radius, angle)
-		results.push(point)
+		const t = i / (numPoints - 1);
+		const angle = startAngle + l * t;
+		const point = getPointOnCircle(center, radius, angle);
+		results.push(point);
 	}
-	return results
+	return results;
 }

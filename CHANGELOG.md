@@ -8,6 +8,7 @@ git tags.
 ## [Unreleased]
 
 ### Added
+
 - GitHub Actions CI (`.github/workflows/ci.yml`): builds the app, runs the test
   suite, and fails the build if the tldraw watermark is stripped from `docs/`.
 - Test suite under `tests/`, run with `npm test` (Node's built-in runner, no
@@ -23,6 +24,7 @@ git tags.
   and the watermark license requirement.
 
 ### Changed
+
 - Pinned the `vite`, `typescript`, and `@vitejs/plugin-react` dependencies to
   concrete version ranges instead of `latest`, so builds are reproducible.
 - Set `package.json` version to `1.0.1` to match the current git tag.

@@ -1,9 +1,9 @@
-import { ArraySet } from './ArraySet'
-import { startCapturingParents, stopCapturingParents } from './capture'
-import { GLOBAL_START_EPOCH } from './constants'
-import { attach, detach, haveParentsChanged, singleton } from './helpers'
-import { getGlobalEpoch } from './transactions'
-import { Signal } from './types'
+import { ArraySet } from "./ArraySet";
+import { startCapturingParents, stopCapturingParents } from "./capture";
+import { GLOBAL_START_EPOCH } from "./constants";
+import { attach, detach, haveParentsChanged, singleton } from "./helpers";
+import { getGlobalEpoch } from "./transactions";
+import { Signal } from "./types";
 
 /** @public */
 export interface EffectSchedulerOptions {
@@ -37,25 +37,25 @@ export interface EffectSchedulerOptions {
 	 * @returns
 	 */
 	// eslint-disable-next-line @typescript-eslint/method-signature-style
-	scheduleEffect?: (execute: () => void) => void
+	scheduleEffect?: (execute: () => void) => void;
 }
 
 class __EffectScheduler__<Result> implements EffectScheduler<Result> {
-	private _isActivelyListening = false
+	private _isActivelyListening = false;
 	/**
 	 * Whether this scheduler is attached and actively listening to its parents.
 	 * @public
 	 */
 	// eslint-disable-next-line no-restricted-syntax
 	get isActivelyListening() {
-		return this._isActivelyListening
+		return this._isActivelyListening;
 	}
 	/** @internal */
-	lastTraversedEpoch = GLOBAL_START_EPOCH
+	lastTraversedEpoch = GLOBAL_START_EPOCH;
 
-	private lastReactedEpoch = GLOBAL_START_EPOCH
-	private _scheduleCount = 0
-	__debug_ancestor_epochs__: Map<Signal<any, any>, number> | null = null
+	private lastReactedEpoch = GLOBAL_START_EPOCH;
+	private _scheduleCount = 0;
+	__debug_ancestor_epochs__: Map<Signal<any, any>, number> | null = null;
 
 	/**
 	 * The number of times this effect has been scheduled.
@@ -63,49 +63,49 @@ class __EffectScheduler__<Result> implements EffectScheduler<Result> {
 	 */
 	// eslint-disable-next-line no-restricted-syntax
 	get scheduleCount() {
-		return this._scheduleCount
+		return this._scheduleCount;
 	}
 
 	/** @internal */
-	readonly parentSet = new ArraySet<Signal<any, any>>()
+	readonly parentSet = new ArraySet<Signal<any, any>>();
 	/** @internal */
-	readonly parentEpochs: number[] = []
+	readonly parentEpochs: number[] = [];
 	/** @internal */
-	readonly parents: Signal<any, any>[] = []
-	private readonly _scheduleEffect?: (execute: () => void) => void
+	readonly parents: Signal<any, any>[] = [];
+	private readonly _scheduleEffect?: (execute: () => void) => void;
 	constructor(
 		public readonly name: string,
 		private readonly runEffect: (lastReactedEpoch: number) => Result,
-		options?: EffectSchedulerOptions
+		options?: EffectSchedulerOptions,
 	) {
-		this._scheduleEffect = options?.scheduleEffect
+		this._scheduleEffect = options?.scheduleEffect;
 	}
 
 	/** @internal */
 	maybeScheduleEffect() {
 		// bail out if we have been cancelled by another effect
-		if (!this._isActivelyListening) return
+		if (!this._isActivelyListening) return;
 		// bail out if no atoms have changed since the last time we ran this effect
-		if (this.lastReactedEpoch === getGlobalEpoch()) return
+		if (this.lastReactedEpoch === getGlobalEpoch()) return;
 
 		// bail out if we have parents and they have not changed since last time
 		if (this.parents.length && !haveParentsChanged(this)) {
-			this.lastReactedEpoch = getGlobalEpoch()
-			return
+			this.lastReactedEpoch = getGlobalEpoch();
+			return;
 		}
 		// if we don't have parents it's probably the first time this is running.
-		this.scheduleEffect()
+		this.scheduleEffect();
 	}
 
 	/** @internal */
 	scheduleEffect() {
-		this._scheduleCount++
+		this._scheduleCount++;
 		if (this._scheduleEffect) {
 			// if the effect should be deferred (e.g. until a react render), do so
-			this._scheduleEffect(this.maybeExecute)
+			this._scheduleEffect(this.maybeExecute);
 		} else {
 			// otherwise execute right now!
-			this.execute()
+			this.execute();
 		}
 	}
 
@@ -113,9 +113,9 @@ class __EffectScheduler__<Result> implements EffectScheduler<Result> {
 	// eslint-disable-next-line local/prefer-class-methods
 	readonly maybeExecute = () => {
 		// bail out if we have been detached before this runs
-		if (!this._isActivelyListening) return
-		this.execute()
-	}
+		if (!this._isActivelyListening) return;
+		this.execute();
+	};
 
 	/**
 	 * Makes this scheduler become 'actively listening' to its parents.
@@ -124,9 +124,9 @@ class __EffectScheduler__<Result> implements EffectScheduler<Result> {
 	 * @public
 	 */
 	attach() {
-		this._isActivelyListening = true
+		this._isActivelyListening = true;
 		for (let i = 0, n = this.parents.length; i < n; i++) {
-			attach(this.parents[i], this)
+			attach(this.parents[i], this);
 		}
 	}
 
@@ -135,9 +135,9 @@ class __EffectScheduler__<Result> implements EffectScheduler<Result> {
 	 * It will no longer be eligible to receive 'maybeScheduleEffect' calls until `EffectScheduler.attach` is called again.
 	 */
 	detach() {
-		this._isActivelyListening = false
+		this._isActivelyListening = false;
 		for (let i = 0, n = this.parents.length; i < n; i++) {
-			detach(this.parents[i], this)
+			detach(this.parents[i], this);
 		}
 	}
 
@@ -147,16 +147,16 @@ class __EffectScheduler__<Result> implements EffectScheduler<Result> {
 	 */
 	execute(): Result {
 		try {
-			startCapturingParents(this)
+			startCapturingParents(this);
 			// Important! We have to make a note of the current epoch before running the effect.
 			// We allow atoms to be updated during effects, which increments the global epoch,
 			// so if we were to wait until after the effect runs, the this.lastReactedEpoch value might get ahead of itself.
-			const currentEpoch = getGlobalEpoch()
-			const result = this.runEffect(this.lastReactedEpoch)
-			this.lastReactedEpoch = currentEpoch
-			return result
+			const currentEpoch = getGlobalEpoch();
+			const result = this.runEffect(this.lastReactedEpoch);
+			this.lastReactedEpoch = currentEpoch;
+			return result;
 		} finally {
-			stopCapturingParents()
+			stopCapturingParents();
 		}
 	}
 }
@@ -179,15 +179,15 @@ class __EffectScheduler__<Result> implements EffectScheduler<Result> {
  * @public
  */
 export const EffectScheduler = singleton(
-	'EffectScheduler',
+	"EffectScheduler",
 	(): {
 		new <Result>(
 			name: string,
 			runEffect: (lastReactedEpoch: number) => Result,
-			options?: EffectSchedulerOptions
-		): EffectScheduler<Result>
-	} => __EffectScheduler__
-)
+			options?: EffectSchedulerOptions,
+		): EffectScheduler<Result>;
+	} => __EffectScheduler__,
+);
 /** @public */
 export interface EffectScheduler<Result> {
 	/** @internal */
@@ -195,40 +195,40 @@ export interface EffectScheduler<Result> {
 	 * Whether this scheduler is attached and actively listening to its parents.
 	 * @public
 	 */
-	readonly isActivelyListening: boolean
+	readonly isActivelyListening: boolean;
 
 	/** @internal */
-	readonly lastTraversedEpoch: number
+	readonly lastTraversedEpoch: number;
 
 	/** @public */
-	readonly name: string
+	readonly name: string;
 
 	/** @internal */
-	__debug_ancestor_epochs__: Map<Signal<any, any>, number> | null
+	__debug_ancestor_epochs__: Map<Signal<any, any>, number> | null;
 
 	/**
 	 * The number of times this effect has been scheduled.
 	 * @public
 	 */
-	readonly scheduleCount: number
+	readonly scheduleCount: number;
 
 	/** @internal */
-	readonly parentSet: ArraySet<Signal<any, any>>
+	readonly parentSet: ArraySet<Signal<any, any>>;
 
 	/** @internal */
-	readonly parentEpochs: number[]
+	readonly parentEpochs: number[];
 
 	/** @internal */
-	readonly parents: Signal<any, any>[]
+	readonly parents: Signal<any, any>[];
 
 	/** @internal */
-	maybeScheduleEffect(): void
+	maybeScheduleEffect(): void;
 
 	/** @internal */
-	scheduleEffect(): void
+	scheduleEffect(): void;
 
 	/** @internal */
-	maybeExecute(): void
+	maybeExecute(): void;
 
 	/**
 	 * Makes this scheduler become 'actively listening' to its parents.
@@ -236,19 +236,19 @@ export interface EffectScheduler<Result> {
 	 * If it has not executed before it will need to be manually executed once to become eligible for scheduling, i.e. by calling `EffectScheduler.execute`.
 	 * @public
 	 */
-	attach(): void
+	attach(): void;
 
 	/**
 	 * Makes this scheduler stop 'actively listening' to its parents.
 	 * It will no longer be eligible to receive 'maybeScheduleEffect' calls until `EffectScheduler.attach` is called again.
 	 */
-	detach(): void
+	detach(): void;
 
 	/**
 	 * Executes the effect immediately and returns the result.
 	 * @returns The result of the effect.
 	 */
-	execute(): Result
+	execute(): Result;
 }
 
 /**
@@ -284,14 +284,14 @@ export interface EffectScheduler<Result> {
 export function react(
 	name: string,
 	fn: (lastReactedEpoch: number) => any,
-	options?: EffectSchedulerOptions
+	options?: EffectSchedulerOptions,
 ) {
-	const scheduler = new EffectScheduler(name, fn, options)
-	scheduler.attach()
-	scheduler.scheduleEffect()
+	const scheduler = new EffectScheduler(name, fn, options);
+	scheduler.attach();
+	scheduler.scheduleEffect();
 	return () => {
-		scheduler.detach()
-	}
+		scheduler.detach();
+	};
 }
 
 /**
@@ -309,7 +309,7 @@ export interface Reactor<T = unknown> {
 	 * The underlying effect scheduler.
 	 * @public
 	 */
-	scheduler: EffectScheduler<T>
+	scheduler: EffectScheduler<T>;
 	/**
 	 * Start the scheduler. The first time this is called the effect will be scheduled immediately.
 	 *
@@ -318,12 +318,12 @@ export interface Reactor<T = unknown> {
 	 * If you need to force re-execution of the effect, pass `{ force: true }`.
 	 * @public
 	 */
-	start(options?: { force?: boolean }): void
+	start(options?: { force?: boolean }): void;
 	/**
 	 * Stop the scheduler.
 	 * @public
 	 */
-	stop(): void
+	stop(): void;
 }
 
 /**
@@ -334,22 +334,22 @@ export interface Reactor<T = unknown> {
 export function reactor<Result>(
 	name: string,
 	fn: (lastReactedEpoch: number) => Result,
-	options?: EffectSchedulerOptions
+	options?: EffectSchedulerOptions,
 ): Reactor<Result> {
-	const scheduler = new EffectScheduler<Result>(name, fn, options)
+	const scheduler = new EffectScheduler<Result>(name, fn, options);
 	return {
 		scheduler,
 		start: (options?: { force?: boolean }) => {
-			const force = options?.force ?? false
-			scheduler.attach()
+			const force = options?.force ?? false;
+			scheduler.attach();
 			if (force) {
-				scheduler.scheduleEffect()
+				scheduler.scheduleEffect();
 			} else {
-				scheduler.maybeScheduleEffect()
+				scheduler.maybeScheduleEffect();
 			}
 		},
 		stop: () => {
-			scheduler.detach()
+			scheduler.detach();
 		},
-	}
+	};
 }

@@ -1,9 +1,9 @@
 /* eslint-disable prefer-rest-params */
-import { Signal, computed, react } from '@tldraw/state'
-import { useMemo, useSyncExternalStore } from 'react'
+import { Signal, computed, react } from "@tldraw/state";
+import { useMemo, useSyncExternalStore } from "react";
 
 /** @public */
-export function useValue<Value>(value: Signal<Value>): Value
+export function useValue<Value>(value: Signal<Value>): Value;
 
 /**
  * Extracts the value from a signal and subscribes to it.
@@ -40,36 +40,42 @@ export function useValue<Value>(value: Signal<Value>): Value
  *
  * @public
  */
-export function useValue<Value>(name: string, fn: () => Value, deps: unknown[]): Value
+export function useValue<Value>(
+	name: string,
+	fn: () => Value,
+	deps: unknown[],
+): Value;
 
 /** @public */
 export function useValue() {
-	const args = arguments
+	const args = arguments;
 	// deps will be either the computed or the deps array
-	const deps = args.length === 3 ? args[2] : [args[0]]
-	const name = args.length === 3 ? args[0] : `useValue(${args[0].name})`
+	const deps = args.length === 3 ? args[2] : [args[0]];
+	const name = args.length === 3 ? args[0] : `useValue(${args[0].name})`;
 
 	const { $val, subscribe, getSnapshot } = useMemo(() => {
 		const $val =
-			args.length === 1 ? (args[0] as Signal<any>) : (computed(name, args[1]) as Signal<any>)
+			args.length === 1
+				? (args[0] as Signal<any>)
+				: (computed(name, args[1]) as Signal<any>);
 
 		return {
 			$val,
 			subscribe: (notify: () => void) => {
 				return react(`useValue(${name})`, () => {
 					try {
-						$val.get()
+						$val.get();
 					} catch {
 						// Will be rethrown during render if the component doesn't unmount first.
 					}
-					notify()
-				})
+					notify();
+				});
 			},
 			getSnapshot: () => $val.lastChangedEpoch,
-		}
+		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, deps)
+	}, deps);
 
-	useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
-	return $val.__unsafe__getWithoutCapture()
+	useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+	return $val.__unsafe__getWithoutCapture();
 }

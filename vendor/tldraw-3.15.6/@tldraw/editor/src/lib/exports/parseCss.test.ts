@@ -1,12 +1,16 @@
-import { parseCss, parseCssFontFamilyValue, parseCssValueUrls } from './parseCss'
+import {
+	parseCss,
+	parseCssFontFamilyValue,
+	parseCssValueUrls,
+} from "./parseCss";
 
-test('parseCss', () => {
-	expect(parseCss(``, 'https://example.com')).toMatchInlineSnapshot(`
+test("parseCss", () => {
+	expect(parseCss(``, "https://example.com")).toMatchInlineSnapshot(`
 		{
 		  "fontFaces": [],
 		  "imports": [],
 		}
-	`)
+	`);
 
 	expect(
 		parseCss(
@@ -16,14 +20,14 @@ test('parseCss', () => {
 					background-image: url('https://example.com/image.jpg');
 				}
 			`,
-			'https://example.com'
-		)
+			"https://example.com",
+		),
 	).toMatchInlineSnapshot(`
 		{
 		  "fontFaces": [],
 		  "imports": [],
 		}
-	`)
+	`);
 
 	expect(
 		parseCss(
@@ -62,8 +66,8 @@ test('parseCss', () => {
 					font-family: 'Inter3'
 				}
 			`,
-			'https://example.com'
-		)
+			"https://example.com",
+		),
 	).toMatchInlineSnapshot(`
 		{
 		  "fontFaces": [
@@ -129,19 +133,19 @@ test('parseCss', () => {
 		    },
 		  ],
 		}
-	`)
-})
+	`);
+});
 
-test('parseCssFontFamilyValue', () => {
-	expect(parseCssFontFamilyValue('Inter')).toMatchInlineSnapshot(`
+test("parseCssFontFamilyValue", () => {
+	expect(parseCssFontFamilyValue("Inter")).toMatchInlineSnapshot(`
 		Set {
 		  "inter",
 		}
-	`)
+	`);
 	expect(
 		parseCssFontFamilyValue(
-			`"Goudy Bookletter 1911", "I have, 'stuff'", Georgia, 'Lucida Console', sans-serif`
-		)
+			`"Goudy Bookletter 1911", "I have, 'stuff'", Georgia, 'Lucida Console', sans-serif`,
+		),
 	).toMatchInlineSnapshot(`
 		Set {
 		  "goudy bookletter 1911",
@@ -150,66 +154,80 @@ test('parseCssFontFamilyValue', () => {
 		  "lucida console",
 		  "sans-serif",
 		}
-	`)
-})
+	`);
+});
 
-test('parseCssValueUrls', () => {
-	expect(parseCssValueUrls(`url(http://example.com/image.png)`)).toMatchInlineSnapshot(`
+test("parseCssValueUrls", () => {
+	expect(
+		parseCssValueUrls(`url(http://example.com/image.png)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image.png)",
 		    "url": "http://example.com/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url('http://example.com/image.png')`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url('http://example.com/image.png')`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url('http://example.com/image.png')",
 		    "url": "http://example.com/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url("http://example.com/image.png")`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url("http://example.com/image.png")`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url("http://example.com/image.png")",
 		    "url": "http://example.com/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url( http://example.com/image.png )   `)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url( http://example.com/image.png )   `),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url( http://example.com/image.png )",
 		    "url": "http://example.com/image.png ",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url( http://example.com/white space.png )`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url( http://example.com/white space.png )`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url( http://example.com/white space.png )",
 		    "url": "http://example.com/white space.png ",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url( 'http://example.com/white space.png' )`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url( 'http://example.com/white space.png' )`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url( 'http://example.com/white space.png' )",
 		    "url": "http://example.com/white space.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url( "http://example.com/white space.png" )`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url( "http://example.com/white space.png" )`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url( "http://example.com/white space.png" )",
 		    "url": "http://example.com/white space.png",
 		  },
 		]
-	`)
+	`);
 	expect(parseCssValueUrls(`url(../images/image.png)`)).toMatchInlineSnapshot(`
 		[
 		  {
@@ -217,60 +235,75 @@ test('parseCssValueUrls', () => {
 		    "url": "../images/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url('../images/image.png')`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url('../images/image.png')`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url('../images/image.png')",
 		    "url": "../images/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url("../images/image.png")`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url("../images/image.png")`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url("../images/image.png")",
 		    "url": "../images/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/image.png?size=large)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/image.png?size=large)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image.png?size=large)",
 		    "url": "http://example.com/image.png?size=large",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/image.png#section1)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/image.png#section1)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image.png#section1)",
 		    "url": "http://example.com/image.png#section1",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/image.png?size=large#section1)`))
-		.toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/image.png?size=large#section1)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image.png?size=large#section1)",
 		    "url": "http://example.com/image.png?size=large#section1",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/image.png`)).toMatchInlineSnapshot(`[]`)
-	expect(parseCssValueUrls(`noturl(http://example.com/image.png)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/image.png`),
+	).toMatchInlineSnapshot(`[]`);
+	expect(
+		parseCssValueUrls(`noturl(http://example.com/image.png)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image.png)",
 		    "url": "http://example.com/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url()`)).toMatchInlineSnapshot(`[]`)
+	`);
+	expect(parseCssValueUrls(`url()`)).toMatchInlineSnapshot(`[]`);
 	expect(
-		parseCssValueUrls(`url(http://example.com/image1.png), url("http://example.com/image2.png");`)
+		parseCssValueUrls(
+			`url(http://example.com/image1.png), url("http://example.com/image2.png");`,
+		),
 	).toMatchInlineSnapshot(`
 		[
 		  {
@@ -282,60 +315,74 @@ test('parseCssValueUrls', () => {
 		    "url": "http://example.com/image2.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`#ffffff url(http://example.com/image.png) no-repeat;`))
-		.toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`#ffffff url(http://example.com/image.png) no-repeat;`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image.png)",
 		    "url": "http://example.com/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/im@ge.png)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/im@ge.png)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/im@ge.png)",
 		    "url": "http://example.com/im@ge.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/im%20age.png)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/im%20age.png)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/im%20age.png)",
 		    "url": "http://example.com/im%20age.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(   'http://example.com/image.png'   )`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(   'http://example.com/image.png'   )`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(   'http://example.com/image.png'   )",
 		    "url": "http://example.com/image.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/image\\ space.png)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/image\\ space.png)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image\\ space.png)",
 		    "url": "http://example.com/image\\ space.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA)`))
-		.toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(
+			`url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA)`,
+		),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA)",
 		    "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`#ffffff;`)).toMatchInlineSnapshot(`[]`)
+	`);
+	expect(parseCssValueUrls(`#ffffff;`)).toMatchInlineSnapshot(`[]`);
 	expect(
-		parseCssValueUrls(`url(http://example.com/image1.png) noturl(http://example.com/image2.png);`)
+		parseCssValueUrls(
+			`url(http://example.com/image1.png) noturl(http://example.com/image2.png);`,
+		),
 	).toMatchInlineSnapshot(`
 		[
 		  {
@@ -347,21 +394,25 @@ test('parseCssValueUrls', () => {
 		    "url": "http://example.com/image2.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/im@ge$.png)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/im@ge$.png)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/im@ge$.png)",
 		    "url": "http://example.com/im@ge$.png",
 		  },
 		]
-	`)
-	expect(parseCssValueUrls(`url(http://example.com/image(name).png)`)).toMatchInlineSnapshot(`
+	`);
+	expect(
+		parseCssValueUrls(`url(http://example.com/image(name).png)`),
+	).toMatchInlineSnapshot(`
 		[
 		  {
 		    "original": "url(http://example.com/image(name)",
 		    "url": "http://example.com/image(name",
 		  },
 		]
-	`)
-})
+	`);
+});

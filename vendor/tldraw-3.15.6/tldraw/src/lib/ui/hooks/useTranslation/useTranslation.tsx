@@ -1,13 +1,13 @@
-import * as React from 'react'
-import { useAssetUrls } from '../../context/asset-urls'
-import { TLUiTranslationKey } from './TLUiTranslationKey'
-import { DEFAULT_TRANSLATION } from './defaultTranslation'
-import { TLUiTranslation, fetchTranslation } from './translations'
+import * as React from "react";
+import { useAssetUrls } from "../../context/asset-urls";
+import { TLUiTranslationKey } from "./TLUiTranslationKey";
+import { DEFAULT_TRANSLATION } from "./defaultTranslation";
+import { TLUiTranslation, fetchTranslation } from "./translations";
 
 /** @public */
 export interface TLUiTranslationProviderProps {
-	children: React.ReactNode
-	locale: string
+	children: React.ReactNode;
+	locale: string;
 	/**
 	 * A collection of overrides different locales.
 	 *
@@ -17,21 +17,24 @@ export interface TLUiTranslationProviderProps {
 	 * <TranslationProvider overrides={{ en: { 'style-panel.styles': 'Properties' } }} />
 	 * ```
 	 */
-	overrides?: Record<string, Record<string, string>>
+	overrides?: Record<string, Record<string, string>>;
 }
 
 /** @public */
-export type TLUiTranslationContextType = TLUiTranslation
+export type TLUiTranslationContextType = TLUiTranslation;
 
-const TranslationsContext = React.createContext<TLUiTranslationContextType | null>(null)
+const TranslationsContext =
+	React.createContext<TLUiTranslationContextType | null>(null);
 
 /** @public */
 export function useCurrentTranslation() {
-	const translations = React.useContext(TranslationsContext)
+	const translations = React.useContext(TranslationsContext);
 	if (!translations) {
-		throw new Error('useCurrentTranslation must be used inside of <TldrawUiContextProvider />')
+		throw new Error(
+			"useCurrentTranslation must be used inside of <TldrawUiContextProvider />",
+		);
 	}
-	return translations
+	return translations;
 }
 
 /**
@@ -44,56 +47,57 @@ export function TldrawUiTranslationProvider({
 	locale,
 	children,
 }: TLUiTranslationProviderProps) {
-	const getAssetUrl = useAssetUrls()
+	const getAssetUrl = useAssetUrls();
 
-	const [currentTranslation, setCurrentTranslation] = React.useState<TLUiTranslation>(() => {
-		if (overrides && overrides['en']) {
-			return {
-				locale: 'en',
-				label: 'English',
-				dir: 'ltr',
-				messages: { ...DEFAULT_TRANSLATION, ...overrides['en'] },
+	const [currentTranslation, setCurrentTranslation] =
+		React.useState<TLUiTranslation>(() => {
+			if (overrides && overrides["en"]) {
+				return {
+					locale: "en",
+					label: "English",
+					dir: "ltr",
+					messages: { ...DEFAULT_TRANSLATION, ...overrides["en"] },
+				};
 			}
-		}
 
-		return {
-			locale: 'en',
-			label: 'English',
-			dir: 'ltr',
-			messages: DEFAULT_TRANSLATION,
-		}
-	})
+			return {
+				locale: "en",
+				label: "English",
+				dir: "ltr",
+				messages: DEFAULT_TRANSLATION,
+			};
+		});
 
 	React.useEffect(() => {
-		let isCancelled = false
+		let isCancelled = false;
 
 		async function loadTranslation() {
-			const translation = await fetchTranslation(locale, getAssetUrl)
+			const translation = await fetchTranslation(locale, getAssetUrl);
 
 			if (translation && !isCancelled) {
 				if (overrides && overrides[locale]) {
 					setCurrentTranslation({
 						...translation,
 						messages: { ...translation.messages, ...overrides[locale] },
-					})
+					});
 				} else {
-					setCurrentTranslation(translation)
+					setCurrentTranslation(translation);
 				}
 			}
 		}
 
-		loadTranslation()
+		loadTranslation();
 
 		return () => {
-			isCancelled = true
-		}
-	}, [getAssetUrl, locale, overrides])
+			isCancelled = true;
+		};
+	}, [getAssetUrl, locale, overrides]);
 
 	return (
 		<TranslationsContext.Provider value={currentTranslation}>
 			{children}
 		</TranslationsContext.Provider>
-	)
+	);
 }
 
 /**
@@ -109,15 +113,15 @@ export function TldrawUiTranslationProvider({
  * @public
  */
 export function useTranslation() {
-	const translation = useCurrentTranslation()
+	const translation = useCurrentTranslation();
 	return React.useCallback(
 		function msg(id?: Exclude<string, TLUiTranslationKey> | string) {
-			return translation.messages[id as TLUiTranslationKey] ?? id
+			return translation.messages[id as TLUiTranslationKey] ?? id;
 		},
-		[translation]
-	)
+		[translation],
+	);
 }
 
 export function untranslated(string: string) {
-	return string as TLUiTranslationKey
+	return string as TLUiTranslationKey;
 }

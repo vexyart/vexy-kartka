@@ -6,33 +6,37 @@ import {
 	isUninitialized,
 	RESET_VALUE,
 	withDiff,
-} from '@tldraw/state'
-import { areArraysShallowEqual, isEqual, objectMapValues } from '@tldraw/utils'
-import { AtomMap } from './AtomMap'
-import { IdOf, UnknownRecord } from './BaseRecord'
-import { executeQuery, objectMatchesQuery, QueryExpression } from './executeQuery'
-import { IncrementalSetConstructor } from './IncrementalSetConstructor'
-import { RecordsDiff } from './RecordsDiff'
-import { diffSets } from './setUtils'
-import { CollectionDiff } from './Store'
+} from "@tldraw/state";
+import { areArraysShallowEqual, isEqual, objectMapValues } from "@tldraw/utils";
+import { AtomMap } from "./AtomMap";
+import { IdOf, UnknownRecord } from "./BaseRecord";
+import {
+	executeQuery,
+	objectMatchesQuery,
+	QueryExpression,
+} from "./executeQuery";
+import { IncrementalSetConstructor } from "./IncrementalSetConstructor";
+import { RecordsDiff } from "./RecordsDiff";
+import { diffSets } from "./setUtils";
+import { CollectionDiff } from "./Store";
 
 /** @public */
 export type RSIndexDiff<
 	R extends UnknownRecord,
 	Property extends string & keyof R = string & keyof R,
-> = Map<R[Property], CollectionDiff<IdOf<R>>>
+> = Map<R[Property], CollectionDiff<IdOf<R>>>;
 
 /** @public */
 export type RSIndexMap<
 	R extends UnknownRecord,
 	Property extends string & keyof R = string & keyof R,
-> = Map<R[Property], Set<IdOf<R>>>
+> = Map<R[Property], Set<IdOf<R>>>;
 
 /** @public */
 export type RSIndex<
 	R extends UnknownRecord,
 	Property extends string & keyof R = string & keyof R,
-> = Computed<RSIndexMap<R, Property>, RSIndexDiff<R, Property>>
+> = Computed<RSIndexMap<R, Property>, RSIndexDiff<R, Property>>;
 
 /**
  * A class that provides a 'namespace' for the various kinds of indexes one may wish to derive from
@@ -42,7 +46,7 @@ export type RSIndex<
 export class StoreQueries<R extends UnknownRecord> {
 	constructor(
 		private readonly recordMap: AtomMap<IdOf<R>, R>,
-		private readonly history: Atom<number, RecordsDiff<R>>
+		private readonly history: Atom<number, RecordsDiff<R>>,
 	) {}
 
 	/**
@@ -50,14 +54,14 @@ export class StoreQueries<R extends UnknownRecord> {
 	 *
 	 * @internal
 	 */
-	private indexCache = new Map<string, RSIndex<R>>()
+	private indexCache = new Map<string, RSIndex<R>>();
 
 	/**
 	 * A cache of derivations (filtered histories).
 	 *
 	 * @internal
 	 */
-	private historyCache = new Map<string, Computed<number, RecordsDiff<R>>>()
+	private historyCache = new Map<string, Computed<number, RecordsDiff<R>>>();
 
 	/**
 	 * Create a derivation that contains the history for a given type
@@ -66,44 +70,44 @@ export class StoreQueries<R extends UnknownRecord> {
 	 * @returns A derivation that returns the ids of all records of the given type.
 	 * @public
 	 */
-	public filterHistory<TypeName extends R['typeName']>(
-		typeName: TypeName
+	public filterHistory<TypeName extends R["typeName"]>(
+		typeName: TypeName,
 	): Computed<number, RecordsDiff<Extract<R, { typeName: TypeName }>>> {
-		type S = Extract<R, { typeName: TypeName }>
+		type S = Extract<R, { typeName: TypeName }>;
 
 		if (this.historyCache.has(typeName)) {
-			return this.historyCache.get(typeName) as any
+			return this.historyCache.get(typeName) as any;
 		}
 
 		const filtered = computed<number, RecordsDiff<S>>(
-			'filterHistory:' + typeName,
+			"filterHistory:" + typeName,
 			(lastValue, lastComputedEpoch) => {
 				if (isUninitialized(lastValue)) {
-					return this.history.get()
+					return this.history.get();
 				}
 
-				const diff = this.history.getDiffSince(lastComputedEpoch)
-				if (diff === RESET_VALUE) return this.history.get()
+				const diff = this.history.getDiffSince(lastComputedEpoch);
+				if (diff === RESET_VALUE) return this.history.get();
 
-				const res = { added: {}, removed: {}, updated: {} } as RecordsDiff<S>
-				let numAdded = 0
-				let numRemoved = 0
-				let numUpdated = 0
+				const res = { added: {}, removed: {}, updated: {} } as RecordsDiff<S>;
+				let numAdded = 0;
+				let numRemoved = 0;
+				let numUpdated = 0;
 
 				for (const changes of diff) {
 					for (const added of objectMapValues(changes.added)) {
 						if (added.typeName === typeName) {
 							if (res.removed[added.id as IdOf<S>]) {
-								const original = res.removed[added.id as IdOf<S>]
-								delete res.removed[added.id as IdOf<S>]
-								numRemoved--
+								const original = res.removed[added.id as IdOf<S>];
+								delete res.removed[added.id as IdOf<S>];
+								numRemoved--;
 								if (original !== added) {
-									res.updated[added.id as IdOf<S>] = [original, added as S]
-									numUpdated++
+									res.updated[added.id as IdOf<S>] = [original, added as S];
+									numUpdated++;
 								}
 							} else {
-								res.added[added.id as IdOf<S>] = added as S
-								numAdded++
+								res.added[added.id as IdOf<S>] = added as S;
+								numAdded++;
 							}
 						}
 					}
@@ -111,12 +115,15 @@ export class StoreQueries<R extends UnknownRecord> {
 					for (const [from, to] of objectMapValues(changes.updated)) {
 						if (to.typeName === typeName) {
 							if (res.added[to.id as IdOf<S>]) {
-								res.added[to.id as IdOf<S>] = to as S
+								res.added[to.id as IdOf<S>] = to as S;
 							} else if (res.updated[to.id as IdOf<S>]) {
-								res.updated[to.id as IdOf<S>] = [res.updated[to.id as IdOf<S>][0], to as S]
+								res.updated[to.id as IdOf<S>] = [
+									res.updated[to.id as IdOf<S>][0],
+									to as S,
+								];
 							} else {
-								res.updated[to.id as IdOf<S>] = [from as S, to as S]
-								numUpdated++
+								res.updated[to.id as IdOf<S>] = [from as S, to as S];
+								numUpdated++;
 							}
 						}
 					}
@@ -125,34 +132,35 @@ export class StoreQueries<R extends UnknownRecord> {
 						if (removed.typeName === typeName) {
 							if (res.added[removed.id as IdOf<S>]) {
 								// was added during this diff sequence, so just undo the add
-								delete res.added[removed.id as IdOf<S>]
-								numAdded--
+								delete res.added[removed.id as IdOf<S>];
+								numAdded--;
 							} else if (res.updated[removed.id as IdOf<S>]) {
 								// remove oldest version
-								res.removed[removed.id as IdOf<S>] = res.updated[removed.id as IdOf<S>][0]
-								delete res.updated[removed.id as IdOf<S>]
-								numUpdated--
-								numRemoved++
+								res.removed[removed.id as IdOf<S>] =
+									res.updated[removed.id as IdOf<S>][0];
+								delete res.updated[removed.id as IdOf<S>];
+								numUpdated--;
+								numRemoved++;
 							} else {
-								res.removed[removed.id as IdOf<S>] = removed as S
-								numRemoved++
+								res.removed[removed.id as IdOf<S>] = removed as S;
+								numRemoved++;
 							}
 						}
 					}
 				}
 
 				if (numAdded || numRemoved || numUpdated) {
-					return withDiff(this.history.get(), res)
+					return withDiff(this.history.get(), res);
 				} else {
-					return lastValue
+					return lastValue;
 				}
 			},
-			{ historyLength: 100 }
-		)
+			{ historyLength: 100 },
+		);
 
-		this.historyCache.set(typeName, filtered)
+		this.historyCache.set(typeName, filtered);
 
-		return filtered
+		return filtered;
 	}
 
 	/**
@@ -163,20 +171,23 @@ export class StoreQueries<R extends UnknownRecord> {
 	 * @public
 	 */
 	public index<
-		TypeName extends R['typeName'],
+		TypeName extends R["typeName"],
 		Property extends string & keyof Extract<R, { typeName: TypeName }>,
-	>(typeName: TypeName, property: Property): RSIndex<Extract<R, { typeName: TypeName }>, Property> {
-		const cacheKey = typeName + ':' + property
+	>(
+		typeName: TypeName,
+		property: Property,
+	): RSIndex<Extract<R, { typeName: TypeName }>, Property> {
+		const cacheKey = typeName + ":" + property;
 
 		if (this.indexCache.has(cacheKey)) {
-			return this.indexCache.get(cacheKey) as any
+			return this.indexCache.get(cacheKey) as any;
 		}
 
-		const index = this.__uncached_createIndex(typeName, property)
+		const index = this.__uncached_createIndex(typeName, property);
 
-		this.indexCache.set(cacheKey, index as any)
+		this.indexCache.set(cacheKey, index as any);
 
-		return index
+		return index;
 	}
 
 	/**
@@ -187,109 +198,118 @@ export class StoreQueries<R extends UnknownRecord> {
 	 * @internal
 	 */
 	__uncached_createIndex<
-		TypeName extends R['typeName'],
+		TypeName extends R["typeName"],
 		Property extends string & keyof Extract<R, { typeName: TypeName }>,
-	>(typeName: TypeName, property: Property): RSIndex<Extract<R, { typeName: TypeName }>, Property> {
-		type S = Extract<R, { typeName: TypeName }>
+	>(
+		typeName: TypeName,
+		property: Property,
+	): RSIndex<Extract<R, { typeName: TypeName }>, Property> {
+		type S = Extract<R, { typeName: TypeName }>;
 
-		const typeHistory = this.filterHistory(typeName)
+		const typeHistory = this.filterHistory(typeName);
 
 		const fromScratch = () => {
 			// deref typeHistory early so that the first time the incremental version runs
 			// it gets a diff to work with instead of having to bail to this from-scratch version
-			typeHistory.get()
-			const res = new Map<S[Property], Set<IdOf<S>>>()
+			typeHistory.get();
+			const res = new Map<S[Property], Set<IdOf<S>>>();
 			for (const record of this.recordMap.values()) {
 				if (record.typeName === typeName) {
-					const value = (record as S)[property]
+					const value = (record as S)[property];
 					if (!res.has(value)) {
-						res.set(value, new Set())
+						res.set(value, new Set());
 					}
-					res.get(value)!.add(record.id)
+					res.get(value)!.add(record.id);
 				}
 			}
 
-			return res
-		}
+			return res;
+		};
 
 		return computed<RSIndexMap<S, Property>, RSIndexDiff<S, Property>>(
-			'index:' + typeName + ':' + property,
+			"index:" + typeName + ":" + property,
 			(prevValue, lastComputedEpoch) => {
-				if (isUninitialized(prevValue)) return fromScratch()
+				if (isUninitialized(prevValue)) return fromScratch();
 
-				const history = typeHistory.getDiffSince(lastComputedEpoch)
+				const history = typeHistory.getDiffSince(lastComputedEpoch);
 				if (history === RESET_VALUE) {
-					return fromScratch()
+					return fromScratch();
 				}
 
-				const setConstructors = new Map<any, IncrementalSetConstructor<IdOf<S>>>()
+				const setConstructors = new Map<
+					any,
+					IncrementalSetConstructor<IdOf<S>>
+				>();
 
 				const add = (value: S[Property], id: IdOf<S>) => {
-					let setConstructor = setConstructors.get(value)
+					let setConstructor = setConstructors.get(value);
 					if (!setConstructor)
 						setConstructor = new IncrementalSetConstructor<IdOf<S>>(
-							prevValue.get(value) ?? new Set()
-						)
-					setConstructor.add(id)
-					setConstructors.set(value, setConstructor)
-				}
+							prevValue.get(value) ?? new Set(),
+						);
+					setConstructor.add(id);
+					setConstructors.set(value, setConstructor);
+				};
 
 				const remove = (value: S[Property], id: IdOf<S>) => {
-					let set = setConstructors.get(value)
-					if (!set) set = new IncrementalSetConstructor<IdOf<S>>(prevValue.get(value) ?? new Set())
-					set.remove(id)
-					setConstructors.set(value, set)
-				}
+					let set = setConstructors.get(value);
+					if (!set)
+						set = new IncrementalSetConstructor<IdOf<S>>(
+							prevValue.get(value) ?? new Set(),
+						);
+					set.remove(id);
+					setConstructors.set(value, set);
+				};
 
 				for (const changes of history) {
 					for (const record of objectMapValues(changes.added)) {
 						if (record.typeName === typeName) {
-							const value = (record as S)[property]
-							add(value, record.id)
+							const value = (record as S)[property];
+							add(value, record.id);
 						}
 					}
 					for (const [from, to] of objectMapValues(changes.updated)) {
 						if (to.typeName === typeName) {
-							const prev = (from as S)[property]
-							const next = (to as S)[property]
+							const prev = (from as S)[property];
+							const next = (to as S)[property];
 							if (prev !== next) {
-								remove(prev, to.id)
-								add(next, to.id)
+								remove(prev, to.id);
+								add(next, to.id);
 							}
 						}
 					}
 					for (const record of objectMapValues(changes.removed)) {
 						if (record.typeName === typeName) {
-							const value = (record as S)[property]
-							remove(value, record.id)
+							const value = (record as S)[property];
+							remove(value, record.id);
 						}
 					}
 				}
 
-				let nextValue: undefined | RSIndexMap<S, Property> = undefined
-				let nextDiff: undefined | RSIndexDiff<S, Property> = undefined
+				let nextValue: undefined | RSIndexMap<S, Property> = undefined;
+				let nextDiff: undefined | RSIndexDiff<S, Property> = undefined;
 
 				for (const [value, setConstructor] of setConstructors) {
-					const result = setConstructor.get()
-					if (!result) continue
-					if (!nextValue) nextValue = new Map(prevValue)
-					if (!nextDiff) nextDiff = new Map()
+					const result = setConstructor.get();
+					if (!result) continue;
+					if (!nextValue) nextValue = new Map(prevValue);
+					if (!nextDiff) nextDiff = new Map();
 					if (result.value.size === 0) {
-						nextValue.delete(value)
+						nextValue.delete(value);
 					} else {
-						nextValue.set(value, result.value)
+						nextValue.set(value, result.value);
 					}
-					nextDiff.set(value, result.diff)
+					nextDiff.set(value, result.diff);
 				}
 
 				if (nextValue && nextDiff) {
-					return withDiff(nextValue, nextDiff)
+					return withDiff(nextValue, nextDiff);
 				}
 
-				return prevValue
+				return prevValue;
 			},
-			{ historyLength: 100 }
-		)
+			{ historyLength: 100 },
+		);
 	}
 
 	/**
@@ -301,20 +321,24 @@ export class StoreQueries<R extends UnknownRecord> {
 	 * @param queryCreator - A function that returns the query expression.
 	 * @param name - (optional) The name of the query.
 	 */
-	record<TypeName extends R['typeName']>(
+	record<TypeName extends R["typeName"]>(
 		typeName: TypeName,
-		queryCreator: () => QueryExpression<Extract<R, { typeName: TypeName }>> = () => ({}),
-		name = 'record:' + typeName + (queryCreator ? ':' + queryCreator.toString() : '')
+		queryCreator: () => QueryExpression<
+			Extract<R, { typeName: TypeName }>
+		> = () => ({}),
+		name = "record:" +
+			typeName +
+			(queryCreator ? ":" + queryCreator.toString() : ""),
 	): Computed<Extract<R, { typeName: TypeName }> | undefined> {
-		type S = Extract<R, { typeName: TypeName }>
-		const ids = this.ids(typeName, queryCreator, name)
+		type S = Extract<R, { typeName: TypeName }>;
+		const ids = this.ids(typeName, queryCreator, name);
 
 		return computed<S | undefined>(name, () => {
 			for (const id of ids.get()) {
-				return this.recordMap.get(id) as S | undefined
+				return this.recordMap.get(id) as S | undefined;
 			}
-			return undefined
-		})
+			return undefined;
+		});
 	}
 
 	/**
@@ -324,23 +348,27 @@ export class StoreQueries<R extends UnknownRecord> {
 	 * @param queryCreator - A function that returns the query expression.
 	 * @param name - (optinal) The name of the query.
 	 */
-	records<TypeName extends R['typeName']>(
+	records<TypeName extends R["typeName"]>(
 		typeName: TypeName,
-		queryCreator: () => QueryExpression<Extract<R, { typeName: TypeName }>> = () => ({}),
-		name = 'records:' + typeName + (queryCreator ? ':' + queryCreator.toString() : '')
+		queryCreator: () => QueryExpression<
+			Extract<R, { typeName: TypeName }>
+		> = () => ({}),
+		name = "records:" +
+			typeName +
+			(queryCreator ? ":" + queryCreator.toString() : ""),
 	): Computed<Array<Extract<R, { typeName: TypeName }>>> {
-		type S = Extract<R, { typeName: TypeName }>
-		const ids = this.ids(typeName, queryCreator, 'ids:' + name)
+		type S = Extract<R, { typeName: TypeName }>;
+		const ids = this.ids(typeName, queryCreator, "ids:" + name);
 
 		return computed<S[]>(
 			name,
 			() => {
-				return Array.from(ids.get(), (id) => this.recordMap.get(id) as S)
+				return Array.from(ids.get(), (id) => this.recordMap.get(id) as S);
 			},
 			{
 				isEqual: areArraysShallowEqual,
-			}
-		)
+			},
+		);
 	}
 
 	/**
@@ -350,110 +378,120 @@ export class StoreQueries<R extends UnknownRecord> {
 	 * @param queryCreator - A function that returns the query expression.
 	 * @param name - (optinal) The name of the query.
 	 */
-	ids<TypeName extends R['typeName']>(
+	ids<TypeName extends R["typeName"]>(
 		typeName: TypeName,
-		queryCreator: () => QueryExpression<Extract<R, { typeName: TypeName }>> = () => ({}),
-		name = 'ids:' + typeName + (queryCreator ? ':' + queryCreator.toString() : '')
+		queryCreator: () => QueryExpression<
+			Extract<R, { typeName: TypeName }>
+		> = () => ({}),
+		name = "ids:" +
+			typeName +
+			(queryCreator ? ":" + queryCreator.toString() : ""),
 	): Computed<
 		Set<IdOf<Extract<R, { typeName: TypeName }>>>,
 		CollectionDiff<IdOf<Extract<R, { typeName: TypeName }>>>
 	> {
-		type S = Extract<R, { typeName: TypeName }>
+		type S = Extract<R, { typeName: TypeName }>;
 
-		const typeHistory = this.filterHistory(typeName)
+		const typeHistory = this.filterHistory(typeName);
 
 		const fromScratch = () => {
 			// deref type history early to allow first incremental update to use diffs
-			typeHistory.get()
-			const query: QueryExpression<S> = queryCreator()
+			typeHistory.get();
+			const query: QueryExpression<S> = queryCreator();
 			if (Object.keys(query).length === 0) {
-				const ids = new Set<IdOf<S>>()
+				const ids = new Set<IdOf<S>>();
 				for (const record of this.recordMap.values()) {
-					if (record.typeName === typeName) ids.add(record.id)
+					if (record.typeName === typeName) ids.add(record.id);
 				}
-				return ids
+				return ids;
 			}
 
-			return executeQuery(this, typeName, query)
-		}
+			return executeQuery(this, typeName, query);
+		};
 
 		const fromScratchWithDiff = (prevValue: Set<IdOf<S>>) => {
-			const nextValue = fromScratch()
-			const diff = diffSets(prevValue, nextValue)
+			const nextValue = fromScratch();
+			const diff = diffSets(prevValue, nextValue);
 			if (diff) {
-				return withDiff(nextValue, diff)
+				return withDiff(nextValue, diff);
 			} else {
-				return prevValue
+				return prevValue;
 			}
-		}
-		const cachedQuery = computed('ids_query:' + name, queryCreator, {
+		};
+		const cachedQuery = computed("ids_query:" + name, queryCreator, {
 			isEqual,
-		})
+		});
 
 		return computed(
-			'query:' + name,
+			"query:" + name,
 			(prevValue, lastComputedEpoch) => {
-				const query = cachedQuery.get()
+				const query = cachedQuery.get();
 				if (isUninitialized(prevValue)) {
-					return fromScratch()
+					return fromScratch();
 				}
 
 				// if the query changed since last time this ran then we need to start again
 				if (lastComputedEpoch < cachedQuery.lastChangedEpoch) {
-					return fromScratchWithDiff(prevValue)
+					return fromScratchWithDiff(prevValue);
 				}
 
 				// otherwise iterate over the changes from the store and apply them to the previous value if needed
-				const history = typeHistory.getDiffSince(lastComputedEpoch)
+				const history = typeHistory.getDiffSince(lastComputedEpoch);
 				if (history === RESET_VALUE) {
-					return fromScratchWithDiff(prevValue)
+					return fromScratchWithDiff(prevValue);
 				}
 
 				const setConstructor = new IncrementalSetConstructor<IdOf<S>>(
-					prevValue
-				) as IncrementalSetConstructor<IdOf<S>>
+					prevValue,
+				) as IncrementalSetConstructor<IdOf<S>>;
 
 				for (const changes of history) {
 					for (const added of objectMapValues(changes.added)) {
-						if (added.typeName === typeName && objectMatchesQuery(query, added)) {
-							setConstructor.add(added.id)
+						if (
+							added.typeName === typeName &&
+							objectMatchesQuery(query, added)
+						) {
+							setConstructor.add(added.id);
 						}
 					}
 					for (const [_, updated] of objectMapValues(changes.updated)) {
 						if (updated.typeName === typeName) {
 							if (objectMatchesQuery(query, updated)) {
-								setConstructor.add(updated.id)
+								setConstructor.add(updated.id);
 							} else {
-								setConstructor.remove(updated.id)
+								setConstructor.remove(updated.id);
 							}
 						}
 					}
 					for (const removed of objectMapValues(changes.removed)) {
 						if (removed.typeName === typeName) {
-							setConstructor.remove(removed.id)
+							setConstructor.remove(removed.id);
 						}
 					}
 				}
 
-				const result = setConstructor.get()
+				const result = setConstructor.get();
 				if (!result) {
-					return prevValue
+					return prevValue;
 				}
 
-				return withDiff(result.value, result.diff)
+				return withDiff(result.value, result.diff);
 			},
-			{ historyLength: 50 }
-		)
+			{ historyLength: 50 },
+		);
 	}
 
-	exec<TypeName extends R['typeName']>(
+	exec<TypeName extends R["typeName"]>(
 		typeName: TypeName,
-		query: QueryExpression<Extract<R, { typeName: TypeName }>>
+		query: QueryExpression<Extract<R, { typeName: TypeName }>>,
 	): Array<Extract<R, { typeName: TypeName }>> {
-		const ids = executeQuery(this, typeName, query)
+		const ids = executeQuery(this, typeName, query);
 		if (ids.size === 0) {
-			return EMPTY_ARRAY
+			return EMPTY_ARRAY;
 		}
-		return Array.from(ids, (id) => this.recordMap.get(id) as Extract<R, { typeName: TypeName }>)
+		return Array.from(
+			ids,
+			(id) => this.recordMap.get(id) as Extract<R, { typeName: TypeName }>,
+		);
 	}
 }

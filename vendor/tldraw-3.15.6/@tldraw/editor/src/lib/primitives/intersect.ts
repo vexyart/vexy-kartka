@@ -1,6 +1,6 @@
-import { Box } from './Box'
-import { approximately, approximatelyLte, pointInPolygon } from './utils'
-import { Vec, VecLike } from './Vec'
+import { Box } from "./Box";
+import { approximately, approximatelyLte, pointInPolygon } from "./utils";
+import { Vec, VecLike } from "./Vec";
 
 // need even more intersections? See https://gist.github.com/steveruizok/35c02d526c707003a5c79761bfb89a52
 
@@ -18,36 +18,37 @@ export function intersectLineSegmentLineSegment(
 	a2: VecLike,
 	b1: VecLike,
 	b2: VecLike,
-	precision = 1e-10
+	precision = 1e-10,
 ) {
-	const ABx = a1.x - b1.x
-	const ABy = a1.y - b1.y
-	const BVx = b2.x - b1.x
-	const BVy = b2.y - b1.y
-	const AVx = a2.x - a1.x
-	const AVy = a2.y - a1.y
-	const ua_t = BVx * ABy - BVy * ABx
-	const ub_t = AVx * ABy - AVy * ABx
-	const u_b = BVy * AVx - BVx * AVy
+	const ABx = a1.x - b1.x;
+	const ABy = a1.y - b1.y;
+	const BVx = b2.x - b1.x;
+	const BVy = b2.y - b1.y;
+	const AVx = a2.x - a1.x;
+	const AVy = a2.y - a1.y;
+	const ua_t = BVx * ABy - BVy * ABx;
+	const ub_t = AVx * ABy - AVy * ABx;
+	const u_b = BVy * AVx - BVx * AVy;
 
-	if (approximately(ua_t, 0, precision) || approximately(ub_t, 0, precision)) return null // coincident
+	if (approximately(ua_t, 0, precision) || approximately(ub_t, 0, precision))
+		return null; // coincident
 
-	if (approximately(u_b, 0, precision)) return null // parallel
+	if (approximately(u_b, 0, precision)) return null; // parallel
 
 	if (u_b !== 0) {
-		const ua = ua_t / u_b
-		const ub = ub_t / u_b
+		const ua = ua_t / u_b;
+		const ub = ub_t / u_b;
 		if (
 			approximatelyLte(0, ua, precision) &&
 			approximatelyLte(ua, 1, precision) &&
 			approximatelyLte(0, ub, precision) &&
 			approximatelyLte(ub, 1, precision)
 		) {
-			return Vec.AddXY(a1, ua * AVx, ua * AVy)
+			return Vec.AddXY(a1, ua * AVx, ua * AVy);
 		}
 	}
 
-	return null // no intersection
+	return null; // no intersection
 }
 
 /**
@@ -59,35 +60,45 @@ export function intersectLineSegmentLineSegment(
  * @param r - The circle's radius.
  * @public
  */
-export function intersectLineSegmentCircle(a1: VecLike, a2: VecLike, c: VecLike, r: number) {
-	const a = (a2.x - a1.x) * (a2.x - a1.x) + (a2.y - a1.y) * (a2.y - a1.y)
-	const b = 2 * ((a2.x - a1.x) * (a1.x - c.x) + (a2.y - a1.y) * (a1.y - c.y))
+export function intersectLineSegmentCircle(
+	a1: VecLike,
+	a2: VecLike,
+	c: VecLike,
+	r: number,
+) {
+	const a = (a2.x - a1.x) * (a2.x - a1.x) + (a2.y - a1.y) * (a2.y - a1.y);
+	const b = 2 * ((a2.x - a1.x) * (a1.x - c.x) + (a2.y - a1.y) * (a1.y - c.y));
 	const cc =
-		c.x * c.x + c.y * c.y + a1.x * a1.x + a1.y * a1.y - 2 * (c.x * a1.x + c.y * a1.y) - r * r
-	const deter = b * b - 4 * a * cc
+		c.x * c.x +
+		c.y * c.y +
+		a1.x * a1.x +
+		a1.y * a1.y -
+		2 * (c.x * a1.x + c.y * a1.y) -
+		r * r;
+	const deter = b * b - 4 * a * cc;
 
-	if (deter < 0) return null // outside
-	if (deter === 0) return null // tangent
+	if (deter < 0) return null; // outside
+	if (deter === 0) return null; // tangent
 
-	const e = Math.sqrt(deter)
-	const u1 = (-b + e) / (2 * a)
-	const u2 = (-b - e) / (2 * a)
+	const e = Math.sqrt(deter);
+	const u1 = (-b + e) / (2 * a);
+	const u2 = (-b - e) / (2 * a);
 
 	if ((u1 < 0 || u1 > 1) && (u2 < 0 || u2 > 1)) {
-		return null // outside or inside
+		return null; // outside or inside
 		// if ((u1 < 0 && u2 < 0) || (u1 > 1 && u2 > 1)) {
 		// 	return null // outside
 		// } else return null // inside'
 	}
 
-	const result: VecLike[] = []
+	const result: VecLike[] = [];
 
-	if (0 <= u1 && u1 <= 1) result.push(Vec.Lrp(a1, a2, u1))
-	if (0 <= u2 && u2 <= 1) result.push(Vec.Lrp(a1, a2, u2))
+	if (0 <= u1 && u1 <= 1) result.push(Vec.Lrp(a1, a2, u1));
+	if (0 <= u2 && u2 <= 1) result.push(Vec.Lrp(a1, a2, u2));
 
-	if (result.length === 0) return null // no intersection
+	if (result.length === 0) return null; // no intersection
 
-	return result
+	return result;
 }
 
 /**
@@ -98,18 +109,27 @@ export function intersectLineSegmentCircle(a1: VecLike, a2: VecLike, c: VecLike,
  * @param points - The points in the polyline.
  * @public
  */
-export function intersectLineSegmentPolyline(a1: VecLike, a2: VecLike, points: VecLike[]) {
-	const result: VecLike[] = []
-	let segmentIntersection: VecLike | null
+export function intersectLineSegmentPolyline(
+	a1: VecLike,
+	a2: VecLike,
+	points: VecLike[],
+) {
+	const result: VecLike[] = [];
+	let segmentIntersection: VecLike | null;
 
 	for (let i = 0, n = points.length - 1; i < n; i++) {
-		segmentIntersection = intersectLineSegmentLineSegment(a1, a2, points[i], points[i + 1])
-		if (segmentIntersection) result.push(segmentIntersection)
+		segmentIntersection = intersectLineSegmentLineSegment(
+			a1,
+			a2,
+			points[i],
+			points[i + 1],
+		);
+		if (segmentIntersection) result.push(segmentIntersection);
 	}
 
-	if (result.length === 0) return null // no intersection
+	if (result.length === 0) return null; // no intersection
 
-	return result
+	return result;
 }
 
 /**
@@ -120,24 +140,28 @@ export function intersectLineSegmentPolyline(a1: VecLike, a2: VecLike, points: V
  * @param points - The points in the polygon.
  * @public
  */
-export function intersectLineSegmentPolygon(a1: VecLike, a2: VecLike, points: VecLike[]) {
-	const result: VecLike[] = []
-	let segmentIntersection: VecLike | null
+export function intersectLineSegmentPolygon(
+	a1: VecLike,
+	a2: VecLike,
+	points: VecLike[],
+) {
+	const result: VecLike[] = [];
+	let segmentIntersection: VecLike | null;
 
 	for (let i = 1, n = points.length; i < n + 1; i++) {
 		segmentIntersection = intersectLineSegmentLineSegment(
 			a1,
 			a2,
 			points[i - 1],
-			points[i % points.length]
-		)
+			points[i % points.length],
+		);
 
-		if (segmentIntersection) result.push(segmentIntersection)
+		if (segmentIntersection) result.push(segmentIntersection);
 	}
 
-	if (result.length === 0) return null // no intersection
+	if (result.length === 0) return null; // no intersection
 
-	return result
+	return result;
 }
 
 /**
@@ -149,18 +173,23 @@ export function intersectLineSegmentPolygon(a1: VecLike, a2: VecLike, points: Ve
  * @param r2 - The second circle's radius.
  * @public
  */
-export function intersectCircleCircle(c1: VecLike, r1: number, c2: VecLike, r2: number) {
-	let dx = c2.x - c1.x
-	let dy = c2.y - c1.y
+export function intersectCircleCircle(
+	c1: VecLike,
+	r1: number,
+	c2: VecLike,
+	r2: number,
+) {
+	let dx = c2.x - c1.x;
+	let dy = c2.y - c1.y;
 	const d = Math.sqrt(dx * dx + dy * dy),
 		x = (d * d - r2 * r2 + r1 * r1) / (2 * d),
-		y = Math.sqrt(r1 * r1 - x * x)
-	dx /= d
-	dy /= d
+		y = Math.sqrt(r1 * r1 - x * x);
+	dx /= d;
+	dy /= d;
 	return [
 		new Vec(c1.x + dx * x - dy * y, c1.y + dy * x + dx * y),
 		new Vec(c1.x + dx * x + dy * y, c1.y + dy * x - dx * y),
-	]
+	];
 }
 
 /**
@@ -171,20 +200,24 @@ export function intersectCircleCircle(c1: VecLike, r1: number, c2: VecLike, r2: 
  * @param points - The points in the polygon.
  * @public
  */
-export function intersectCirclePolygon(c: VecLike, r: number, points: VecLike[]) {
-	const result: VecLike[] = []
-	let a: VecLike, b: VecLike, int: VecLike[] | null
+export function intersectCirclePolygon(
+	c: VecLike,
+	r: number,
+	points: VecLike[],
+) {
+	const result: VecLike[] = [];
+	let a: VecLike, b: VecLike, int: VecLike[] | null;
 
 	for (let i = 0, n = points.length; i < n; i++) {
-		a = points[i]
-		b = points[(i + 1) % points.length]
-		int = intersectLineSegmentCircle(a, b, c, r)
-		if (int) result.push(...int)
+		a = points[i];
+		b = points[(i + 1) % points.length];
+		int = intersectLineSegmentCircle(a, b, c, r);
+		if (int) result.push(...int);
 	}
 
-	if (result.length === 0) return null // no intersection
+	if (result.length === 0) return null; // no intersection
 
-	return result
+	return result;
 }
 
 /**
@@ -195,20 +228,24 @@ export function intersectCirclePolygon(c: VecLike, r: number, points: VecLike[])
  * @param points - The points in the polyline.
  * @public
  */
-export function intersectCirclePolyline(c: VecLike, r: number, points: VecLike[]) {
-	const result: VecLike[] = []
-	let a: VecLike, b: VecLike, int: VecLike[] | null
+export function intersectCirclePolyline(
+	c: VecLike,
+	r: number,
+	points: VecLike[],
+) {
+	const result: VecLike[] = [];
+	let a: VecLike, b: VecLike, int: VecLike[] | null;
 
 	for (let i = 1, n = points.length; i < n; i++) {
-		a = points[i - 1]
-		b = points[i]
-		int = intersectLineSegmentCircle(a, b, c, r)
-		if (int) result.push(...int)
+		a = points[i - 1];
+		b = points[i];
+		int = intersectLineSegmentCircle(a, b, c, r);
+		if (int) result.push(...int);
 	}
 
-	if (result.length === 0) return null // no intersection
+	if (result.length === 0) return null; // no intersection
 
-	return result
+	return result;
 }
 
 /**
@@ -217,26 +254,26 @@ export function intersectCirclePolyline(c: VecLike, r: number, points: VecLike[]
  * @public
  */
 export function intersectPolygonBounds(points: VecLike[], bounds: Box) {
-	const result: VecLike[] = []
-	let segmentIntersection: VecLike[] | null
+	const result: VecLike[] = [];
+	let segmentIntersection: VecLike[] | null;
 
 	for (const side of bounds.sides) {
-		segmentIntersection = intersectLineSegmentPolygon(side[0], side[1], points)
-		if (segmentIntersection) result.push(...segmentIntersection)
+		segmentIntersection = intersectLineSegmentPolygon(side[0], side[1], points);
+		if (segmentIntersection) result.push(...segmentIntersection);
 	}
 
-	if (result.length === 0) return null // no intersection
+	if (result.length === 0) return null; // no intersection
 
-	return result
+	return result;
 }
 
 function ccw(A: VecLike, B: VecLike, C: VecLike) {
-	return (C.y - A.y) * (B.x - A.x) > (B.y - A.y) * (C.x - A.x)
+	return (C.y - A.y) * (B.x - A.x) > (B.y - A.y) * (C.x - A.x);
 }
 
 /** @public */
 export function linesIntersect(A: VecLike, B: VecLike, C: VecLike, D: VecLike) {
-	return ccw(A, C, D) !== ccw(B, C, D) && ccw(A, B, C) !== ccw(A, B, D)
+	return ccw(A, C, D) !== ccw(B, C, D) && ccw(A, B, C) !== ccw(A, B, D);
 }
 
 /**
@@ -248,56 +285,56 @@ export function linesIntersect(A: VecLike, B: VecLike, C: VecLike, D: VecLike) {
  */
 export function intersectPolygonPolygon(
 	polygonA: VecLike[],
-	polygonB: VecLike[]
+	polygonB: VecLike[],
 ): VecLike[] | null {
 	// Create an empty polygon as result
-	const result: Map<string, VecLike> = new Map()
-	let a: VecLike, b: VecLike, c: VecLike, d: VecLike
+	const result: Map<string, VecLike> = new Map();
+	let a: VecLike, b: VecLike, c: VecLike, d: VecLike;
 
 	// Add all corners of PolygonA that is inside PolygonB to result
 	for (let i = 0, n = polygonA.length; i < n; i++) {
-		a = polygonA[i]
+		a = polygonA[i];
 		if (pointInPolygon(a, polygonB)) {
-			const id = getPointId(a)
+			const id = getPointId(a);
 			if (!result.has(id)) {
-				result.set(id, a)
+				result.set(id, a);
 			}
 		}
 	}
 	// Add all corners of PolygonB that is inside PolygonA to result
 	for (let i = 0, n = polygonB.length; i < n; i++) {
-		a = polygonB[i]
+		a = polygonB[i];
 		if (pointInPolygon(a, polygonA)) {
-			const id = getPointId(a)
+			const id = getPointId(a);
 			if (!result.has(id)) {
-				result.set(id, a)
+				result.set(id, a);
 			}
 		}
 	}
 
 	// Add all intersection points to result
 	for (let i = 0, n = polygonA.length; i < n; i++) {
-		a = polygonA[i]
-		b = polygonA[(i + 1) % polygonA.length]
+		a = polygonA[i];
+		b = polygonA[(i + 1) % polygonA.length];
 
 		for (let j = 0, m = polygonB.length; j < m; j++) {
-			c = polygonB[j]
-			d = polygonB[(j + 1) % polygonB.length]
-			const intersection = intersectLineSegmentLineSegment(a, b, c, d)
+			c = polygonB[j];
+			d = polygonB[(j + 1) % polygonB.length];
+			const intersection = intersectLineSegmentLineSegment(a, b, c, d);
 
 			if (intersection !== null) {
-				const id = getPointId(intersection)
+				const id = getPointId(intersection);
 				if (!result.has(id)) {
-					result.set(id, intersection)
+					result.set(id, intersection);
 				}
 			}
 		}
 	}
 
-	if (result.size === 0) return null // no intersection
+	if (result.size === 0) return null; // no intersection
 
 	// Order all points in the result counter-clockwise.
-	return orderClockwise([...result.values()])
+	return orderClockwise([...result.values()]);
 }
 
 /**
@@ -315,68 +352,80 @@ export function intersectPolys(
 	polyA: VecLike[],
 	polyB: VecLike[],
 	isAClosed: boolean,
-	isBClosed: boolean
+	isBClosed: boolean,
 ): VecLike[] {
-	const result: Map<string, VecLike> = new Map()
+	const result: Map<string, VecLike> = new Map();
 
 	// Add all intersection points to result
 	for (let i = 0, n = isAClosed ? polyA.length : polyA.length - 1; i < n; i++) {
-		const currentA = polyA[i]
-		const nextA = polyA[(i + 1) % polyA.length]
+		const currentA = polyA[i];
+		const nextA = polyA[(i + 1) % polyA.length];
 
-		for (let j = 0, m = isBClosed ? polyB.length : polyB.length - 1; j < m; j++) {
-			const currentB = polyB[j]
-			const nextB = polyB[(j + 1) % polyB.length]
-			const intersection = intersectLineSegmentLineSegment(currentA, nextA, currentB, nextB)
+		for (
+			let j = 0, m = isBClosed ? polyB.length : polyB.length - 1;
+			j < m;
+			j++
+		) {
+			const currentB = polyB[j];
+			const nextB = polyB[(j + 1) % polyB.length];
+			const intersection = intersectLineSegmentLineSegment(
+				currentA,
+				nextA,
+				currentB,
+				nextB,
+			);
 
 			if (intersection !== null) {
-				const id = getPointId(intersection)
+				const id = getPointId(intersection);
 				if (!result.has(id)) {
-					result.set(id, intersection)
+					result.set(id, intersection);
 				}
 			}
 		}
 	}
 
-	return [...result.values()]
+	return [...result.values()];
 }
 
 function getPointId(point: VecLike) {
-	return `${point.x},${point.y}`
+	return `${point.x},${point.y}`;
 }
 
 function orderClockwise(points: VecLike[]): VecLike[] {
-	const C = Vec.Average(points)
-	return points.sort((A, B) => Vec.Angle(C, A) - Vec.Angle(C, B))
+	const C = Vec.Average(points);
+	return points.sort((A, B) => Vec.Angle(C, A) - Vec.Angle(C, B));
 }
 
 /** @public */
 export function polygonsIntersect(a: VecLike[], b: VecLike[]) {
-	let a0: VecLike, a1: VecLike, b0: VecLike, b1: VecLike
+	let a0: VecLike, a1: VecLike, b0: VecLike, b1: VecLike;
 	for (let i = 0, n = a.length; i < n; i++) {
-		a0 = a[i]
-		a1 = a[(i + 1) % n]
+		a0 = a[i];
+		a1 = a[(i + 1) % n];
 		for (let j = 0, m = b.length; j < m; j++) {
-			b0 = b[j]
-			b1 = b[(j + 1) % m]
-			if (linesIntersect(a0, a1, b0, b1)) return true
+			b0 = b[j];
+			b1 = b[(j + 1) % m];
+			if (linesIntersect(a0, a1, b0, b1)) return true;
 		}
 	}
-	return false
+	return false;
 }
 
 /** @public */
-export function polygonIntersectsPolyline(polygon: VecLike[], polyline: VecLike[]) {
-	let a: VecLike, b: VecLike, c: VecLike, d: VecLike
+export function polygonIntersectsPolyline(
+	polygon: VecLike[],
+	polyline: VecLike[],
+) {
+	let a: VecLike, b: VecLike, c: VecLike, d: VecLike;
 	for (let i = 0, n = polygon.length; i < n; i++) {
-		a = polygon[i]
-		b = polygon[(i + 1) % n]
+		a = polygon[i];
+		b = polygon[(i + 1) % n];
 
 		for (let j = 1, m = polyline.length; j < m; j++) {
-			c = polyline[j - 1]
-			d = polyline[j]
-			if (linesIntersect(a, b, c, d)) return true
+			c = polyline[j - 1];
+			d = polyline[j];
+			if (linesIntersect(a, b, c, d)) return true;
 		}
 	}
-	return false
+	return false;
 }

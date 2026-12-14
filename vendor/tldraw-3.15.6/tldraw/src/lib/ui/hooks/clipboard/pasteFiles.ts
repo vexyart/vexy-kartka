@@ -1,4 +1,4 @@
-import { Editor, TLExternalContentSource, VecLike } from '@tldraw/editor'
+import { Editor, TLExternalContentSource, VecLike } from "@tldraw/editor";
 
 /**
  * When the clipboard has a file, create an image/video shape from the file and paste it into the scene.
@@ -12,18 +12,20 @@ export async function pasteFiles(
 	editor: Editor,
 	blobs: (File | Blob)[],
 	point?: VecLike,
-	sources?: TLExternalContentSource[]
+	sources?: TLExternalContentSource[],
 ) {
 	const files = blobs.map((blob) =>
-		blob instanceof File ? blob : new File([blob], 'tldrawFile', { type: blob.type })
-	)
+		blob instanceof File
+			? blob
+			: new File([blob], "tldrawFile", { type: blob.type }),
+	);
 
-	editor.markHistoryStoppingPoint('paste')
+	editor.markHistoryStoppingPoint("paste");
 
 	await editor.putExternalContent({
-		type: 'files',
+		type: "files",
 		files,
 		point,
 		sources,
-	})
+	});
 }

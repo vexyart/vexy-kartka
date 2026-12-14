@@ -1,24 +1,24 @@
-import { TestEditor } from './TestEditor'
+import { TestEditor } from "./TestEditor";
 
-jest.useFakeTimers()
+jest.useFakeTimers();
 
-let editor: TestEditor
+let editor: TestEditor;
 
 afterEach(() => {
-	editor?.dispose()
-})
+	editor?.dispose();
+});
 
 beforeEach(() => {
-	editor = new TestEditor()
+	editor = new TestEditor();
 
-	editor.createShapes([])
-})
+	editor.createShapes([]);
+});
 
-describe('Highlight shape', () => {
-	it('can be selected by clicking its side', () => {
-		editor.setCurrentTool('highlight').pointerDown(60, 60).pointerUp()
-		editor.setCurrentTool('select').pointerDown(70, 70).pointerUp()
+describe("Highlight shape", () => {
+	it("can be selected by clicking its side", () => {
+		editor.setCurrentTool("highlight").pointerDown(60, 60).pointerUp();
+		editor.setCurrentTool("select").pointerDown(70, 70).pointerUp();
 
-		expect(editor.getSelectedShapes()).toHaveLength(1)
-	})
-})
+		expect(editor.getSelectedShapes()).toHaveLength(1);
+	});
+});

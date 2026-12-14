@@ -58,7 +58,7 @@ store.update(tolkeinId, (author) => ({
 store.remove(tolkeinId)
 ```
 
----
+______________________________________________________________________
 
 # API
 
@@ -189,7 +189,7 @@ const derivationCache = createDerivationCache('popular_authors', (record) => {
 })
 ```
 
----
+______________________________________________________________________
 
 ## `RecordType`
 
@@ -305,7 +305,7 @@ const id = recordType.createCustomId('tolkein')
 assertIdType(id, recordType)
 ```
 
----
+______________________________________________________________________
 
 ## Types
 

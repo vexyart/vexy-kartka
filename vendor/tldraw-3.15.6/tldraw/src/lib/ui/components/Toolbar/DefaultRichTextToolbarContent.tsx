@@ -1,14 +1,14 @@
-import { isAccelKey, preventDefault, TiptapEditor } from '@tldraw/editor'
-import { useEffect, useMemo, useState } from 'react'
-import { useUiEvents } from '../../context/events'
-import { useTranslation } from '../../hooks/useTranslation/useTranslation'
-import { TldrawUiButtonIcon } from '../primitives/Button/TldrawUiButtonIcon'
-import { TldrawUiToolbarButton } from '../primitives/TldrawUiToolbar'
+import { isAccelKey, preventDefault, TiptapEditor } from "@tldraw/editor";
+import { useEffect, useMemo, useState } from "react";
+import { useUiEvents } from "../../context/events";
+import { useTranslation } from "../../hooks/useTranslation/useTranslation";
+import { TldrawUiButtonIcon } from "../primitives/Button/TldrawUiButtonIcon";
+import { TldrawUiToolbarButton } from "../primitives/TldrawUiToolbar";
 
 /** @public */
 export interface DefaultRichTextToolbarContentProps {
-	onEditLinkStart?(): void
-	textEditor: TiptapEditor
+	onEditLinkStart?(): void;
+	textEditor: TiptapEditor;
 }
 
 /**
@@ -20,96 +20,101 @@ export function DefaultRichTextToolbarContent({
 	textEditor,
 	onEditLinkStart,
 }: DefaultRichTextToolbarContentProps) {
-	const trackEvent = useUiEvents()
-	const msg = useTranslation()
-	const source = 'rich-text-menu'
+	const trackEvent = useUiEvents();
+	const msg = useTranslation();
+	const source = "rich-text-menu";
 
 	// We need to force this one to update when the editor updates or when selection changes
-	const [_, set] = useState(0)
+	const [_, set] = useState(0);
 	useEffect(
 		function forceUpdateWhenContentChanges() {
 			function forceUpdate() {
-				set((t) => t + 1)
+				set((t) => t + 1);
 			}
-			textEditor.on('update', forceUpdate)
-			textEditor.on('selectionUpdate', forceUpdate)
+			textEditor.on("update", forceUpdate);
+			textEditor.on("selectionUpdate", forceUpdate);
 		},
-		[textEditor]
-	)
+		[textEditor],
+	);
 
 	useEffect(() => {
 		function handleKeyDown(event: KeyboardEvent) {
-			if (onEditLinkStart && isAccelKey(event) && event.shiftKey && event.key === 'k') {
-				event.preventDefault()
-				onEditLinkStart()
+			if (
+				onEditLinkStart &&
+				isAccelKey(event) &&
+				event.shiftKey &&
+				event.key === "k"
+			) {
+				event.preventDefault();
+				onEditLinkStart();
 			}
 		}
 
-		document.addEventListener('keydown', handleKeyDown)
+		document.addEventListener("keydown", handleKeyDown);
 		return () => {
-			document.removeEventListener('keydown', handleKeyDown)
-		}
-	}, [onEditLinkStart])
+			document.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [onEditLinkStart]);
 
 	// todo: we could make this a prop
 	const actions = useMemo(() => {
 		function handleOp(name: string, op: string) {
-			trackEvent('rich-text', { operation: name as any, source })
+			trackEvent("rich-text", { operation: name as any, source });
 			// @ts-expect-error typing this is annoying at the moment.
-			textEditor.chain().focus()[op]().run()
+			textEditor.chain().focus()[op]().run();
 		}
 
 		return [
 			// { name: 'heading', attrs: { level: 3 }, onSelect() { textEditor.chain().focus().toggleHeading({ level: 3}).run() }},
 			{
-				name: 'bold',
+				name: "bold",
 				onSelect() {
-					handleOp('bold', 'toggleBold')
+					handleOp("bold", "toggleBold");
 				},
 			},
 			{
-				name: 'italic',
+				name: "italic",
 				onSelect() {
-					handleOp('bold', 'toggleItalic')
+					handleOp("bold", "toggleItalic");
 				},
 			},
 			// { name: 'underline', onSelect() { handleOp('underline', 'toggleUnderline') }},
 			// { name: 'strike', onSelect() { handleOp('strike', 'toggleStrike')  }},
 			{
-				name: 'code',
+				name: "code",
 				onSelect() {
-					handleOp('bold', 'toggleCode')
+					handleOp("bold", "toggleCode");
 				},
 			},
 			onEditLinkStart
 				? {
-						name: 'link',
+						name: "link",
 						onSelect() {
-							onEditLinkStart()
+							onEditLinkStart();
 						},
 					}
 				: undefined, // ? is this really optional?
 			{
-				name: 'bulletList',
+				name: "bulletList",
 				onSelect() {
-					handleOp('bulletList', 'toggleBulletList')
+					handleOp("bulletList", "toggleBulletList");
 				},
 			},
 			{
-				name: 'highlight',
+				name: "highlight",
 				onSelect() {
-					handleOp('bulletList', 'toggleHighlight')
+					handleOp("bulletList", "toggleHighlight");
 				},
 			},
 		].filter(Boolean) as {
-			name: string
-			attrs?: string
-			onSelect(): void
-		}[]
-	}, [textEditor, trackEvent, onEditLinkStart])
+			name: string;
+			attrs?: string;
+			onSelect(): void;
+		}[];
+	}, [textEditor, trackEvent, onEditLinkStart]);
 
 	return actions.map(({ name, attrs, onSelect }) => {
-		const isActive = textEditor.isActive(name, attrs)
+		const isActive = textEditor.isActive(name, attrs);
 		return (
 			<TldrawUiToolbarButton
 				key={name}
@@ -124,6 +129,6 @@ export function DefaultRichTextToolbarContent({
 			>
 				<TldrawUiButtonIcon small icon={name} />
 			</TldrawUiToolbarButton>
-		)
-	})
+		);
+	});
 }

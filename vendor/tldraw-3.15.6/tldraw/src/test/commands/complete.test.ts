@@ -1,3 +1,3 @@
-export {}
+export {};
 
-it.todo('Editor.complete')
+it.todo("Editor.complete");

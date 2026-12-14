@@ -1,78 +1,78 @@
-import { bind, uniqueId } from '@tldraw/utils'
-import { Vec } from '../../../primitives/Vec'
-import type { Editor } from '../../Editor'
-import { TLClickEventInfo, TLPointerEventInfo } from '../../types/event-types'
+import { bind, uniqueId } from "@tldraw/utils";
+import { Vec } from "../../../primitives/Vec";
+import type { Editor } from "../../Editor";
+import { TLClickEventInfo, TLPointerEventInfo } from "../../types/event-types";
 
 /** @public */
 export type TLClickState =
-	| 'idle'
-	| 'pendingDouble'
-	| 'pendingTriple'
-	| 'pendingQuadruple'
-	| 'pendingOverflow'
-	| 'overflow'
+	| "idle"
+	| "pendingDouble"
+	| "pendingTriple"
+	| "pendingQuadruple"
+	| "pendingOverflow"
+	| "overflow";
 
-const MAX_CLICK_DISTANCE = 40
+const MAX_CLICK_DISTANCE = 40;
 
 /** @public */
 export class ClickManager {
 	constructor(public editor: Editor) {}
 
-	private _clickId = ''
+	private _clickId = "";
 
-	private _clickTimeout?: any
+	private _clickTimeout?: any;
 
-	private _clickScreenPoint?: Vec
+	private _clickScreenPoint?: Vec;
 
-	private _previousScreenPoint?: Vec
+	private _previousScreenPoint?: Vec;
 
 	@bind
 	_getClickTimeout(state: TLClickState, id = uniqueId()) {
-		this._clickId = id
-		clearTimeout(this._clickTimeout)
+		this._clickId = id;
+		clearTimeout(this._clickTimeout);
 		this._clickTimeout = this.editor.timers.setTimeout(
 			() => {
 				if (this._clickState === state && this._clickId === id) {
 					switch (this._clickState) {
-						case 'pendingTriple': {
+						case "pendingTriple": {
 							this.editor.dispatch({
 								...this.lastPointerInfo,
-								type: 'click',
-								name: 'double_click',
-								phase: 'settle',
-							})
-							break
+								type: "click",
+								name: "double_click",
+								phase: "settle",
+							});
+							break;
 						}
-						case 'pendingQuadruple': {
+						case "pendingQuadruple": {
 							this.editor.dispatch({
 								...this.lastPointerInfo,
-								type: 'click',
-								name: 'triple_click',
-								phase: 'settle',
-							})
-							break
+								type: "click",
+								name: "triple_click",
+								phase: "settle",
+							});
+							break;
 						}
-						case 'pendingOverflow': {
+						case "pendingOverflow": {
 							this.editor.dispatch({
 								...this.lastPointerInfo,
-								type: 'click',
-								name: 'quadruple_click',
-								phase: 'settle',
-							})
-							break
+								type: "click",
+								name: "quadruple_click",
+								phase: "settle",
+							});
+							break;
 						}
 						default: {
 							// noop
 						}
 					}
 
-					this._clickState = 'idle'
+					this._clickState = "idle";
 				}
 			},
-			state === 'idle' || state === 'pendingDouble'
+			state === "idle" || state === "pendingDouble"
 				? this.editor.options.doubleClickDurationMs
-				: this.editor.options.multiClickDurationMs
-		)
+				: this.editor.options.multiClickDurationMs,
+		);
 	}
 
 	/**
@@ -80,7 +80,7 @@ export class ClickManager {
 	 *
 	 * @internal
 	 */
-	private _clickState?: TLClickState = 'idle'
+	private _clickState?: TLClickState = "idle";
 
 	/**
 	 * The current click state.
@@ -89,125 +89,131 @@ export class ClickManager {
 	 */
 	// eslint-disable-next-line no-restricted-syntax
 	get clickState() {
-		return this._clickState
+		return this._clickState;
 	}
 
-	lastPointerInfo = {} as TLPointerEventInfo
+	lastPointerInfo = {} as TLPointerEventInfo;
 
-	handlePointerEvent(info: TLPointerEventInfo): TLPointerEventInfo | TLClickEventInfo {
+	handlePointerEvent(
+		info: TLPointerEventInfo,
+	): TLPointerEventInfo | TLClickEventInfo {
 		switch (info.name) {
-			case 'pointer_down': {
-				if (!this._clickState) return info
-				this._clickScreenPoint = Vec.From(info.point)
+			case "pointer_down": {
+				if (!this._clickState) return info;
+				this._clickScreenPoint = Vec.From(info.point);
 
 				if (
 					this._previousScreenPoint &&
-					Vec.Dist2(this._previousScreenPoint, this._clickScreenPoint) > MAX_CLICK_DISTANCE ** 2
+					Vec.Dist2(this._previousScreenPoint, this._clickScreenPoint) >
+						MAX_CLICK_DISTANCE ** 2
 				) {
-					this._clickState = 'idle'
+					this._clickState = "idle";
 				}
 
-				this._previousScreenPoint = this._clickScreenPoint
+				this._previousScreenPoint = this._clickScreenPoint;
 
-				this.lastPointerInfo = info
+				this.lastPointerInfo = info;
 
 				switch (this._clickState) {
-					case 'pendingDouble': {
-						this._clickState = 'pendingTriple'
-						this._clickTimeout = this._getClickTimeout(this._clickState)
+					case "pendingDouble": {
+						this._clickState = "pendingTriple";
+						this._clickTimeout = this._getClickTimeout(this._clickState);
 						return {
 							...info,
-							type: 'click',
-							name: 'double_click',
-							phase: 'down',
-						}
+							type: "click",
+							name: "double_click",
+							phase: "down",
+						};
 					}
-					case 'pendingTriple': {
-						this._clickState = 'pendingQuadruple'
-						this._clickTimeout = this._getClickTimeout(this._clickState)
+					case "pendingTriple": {
+						this._clickState = "pendingQuadruple";
+						this._clickTimeout = this._getClickTimeout(this._clickState);
 						return {
 							...info,
-							type: 'click',
-							name: 'triple_click',
-							phase: 'down',
-						}
+							type: "click",
+							name: "triple_click",
+							phase: "down",
+						};
 					}
-					case 'pendingQuadruple': {
-						this._clickState = 'pendingOverflow'
-						this._clickTimeout = this._getClickTimeout(this._clickState)
+					case "pendingQuadruple": {
+						this._clickState = "pendingOverflow";
+						this._clickTimeout = this._getClickTimeout(this._clickState);
 						return {
 							...info,
-							type: 'click',
-							name: 'quadruple_click',
-							phase: 'down',
-						}
+							type: "click",
+							name: "quadruple_click",
+							phase: "down",
+						};
 					}
-					case 'idle': {
-						this._clickState = 'pendingDouble'
-						break
+					case "idle": {
+						this._clickState = "pendingDouble";
+						break;
 					}
-					case 'pendingOverflow': {
-						this._clickState = 'overflow'
-						break
+					case "pendingOverflow": {
+						this._clickState = "overflow";
+						break;
 					}
 					default: {
 						// overflow
 					}
 				}
-				this._clickTimeout = this._getClickTimeout(this._clickState)
-				return info
+				this._clickTimeout = this._getClickTimeout(this._clickState);
+				return info;
 			}
-			case 'pointer_up': {
-				if (!this._clickState) return info
-				this._clickScreenPoint = Vec.From(info.point)
+			case "pointer_up": {
+				if (!this._clickState) return info;
+				this._clickScreenPoint = Vec.From(info.point);
 
 				switch (this._clickState) {
-					case 'pendingTriple': {
+					case "pendingTriple": {
 						return {
 							...this.lastPointerInfo,
-							type: 'click',
-							name: 'double_click',
-							phase: 'up',
-						}
+							type: "click",
+							name: "double_click",
+							phase: "up",
+						};
 					}
-					case 'pendingQuadruple': {
+					case "pendingQuadruple": {
 						return {
 							...this.lastPointerInfo,
-							type: 'click',
-							name: 'triple_click',
-							phase: 'up',
-						}
+							type: "click",
+							name: "triple_click",
+							phase: "up",
+						};
 					}
-					case 'pendingOverflow': {
+					case "pendingOverflow": {
 						return {
 							...this.lastPointerInfo,
-							type: 'click',
-							name: 'quadruple_click',
-							phase: 'up',
-						}
+							type: "click",
+							name: "quadruple_click",
+							phase: "up",
+						};
 					}
 					default: {
 						// idle, pendingDouble, overflow
 					}
 				}
 
-				return info
+				return info;
 			}
-			case 'pointer_move': {
+			case "pointer_move": {
 				if (
-					this._clickState !== 'idle' &&
+					this._clickState !== "idle" &&
 					this._clickScreenPoint &&
-					Vec.Dist2(this._clickScreenPoint, this.editor.inputs.currentScreenPoint) >
+					Vec.Dist2(
+						this._clickScreenPoint,
+						this.editor.inputs.currentScreenPoint,
+					) >
 						(this.editor.getInstanceState().isCoarsePointer
 							? this.editor.options.coarseDragDistanceSquared
 							: this.editor.options.dragDistanceSquared)
 				) {
-					this.cancelDoubleClickTimeout()
+					this.cancelDoubleClickTimeout();
 				}
-				return info
+				return info;
 			}
 		}
-		return info
+		return info;
 	}
 
 	/**
@@ -217,7 +223,7 @@ export class ClickManager {
 	 */
 	@bind
 	cancelDoubleClickTimeout() {
-		this._clickTimeout = clearTimeout(this._clickTimeout)
-		this._clickState = 'idle'
+		this._clickTimeout = clearTimeout(this._clickTimeout);
+		this._clickState = "idle";
 	}
 }

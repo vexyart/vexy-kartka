@@ -1,8 +1,8 @@
-import { ReactNode } from 'react'
+import { ReactNode } from "react";
 
 /** @public */
 export interface TLHandlesProps {
-	children: ReactNode
+	children: ReactNode;
 }
 
 /** @public @react */
@@ -11,5 +11,5 @@ export const DefaultHandles = ({ children }: TLHandlesProps) => {
 		<svg className="tl-user-handles tl-overlays__item" aria-hidden="true">
 			{children}
 		</svg>
-	)
-}
+	);
+};

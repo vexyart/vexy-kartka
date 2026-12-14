@@ -6,4 +6,4 @@
 // 	editor =new TestEditor()
 // })
 
-it.todo('sets settings')
+it.todo("sets settings");

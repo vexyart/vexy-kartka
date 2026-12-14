@@ -1,9 +1,9 @@
-import { usePresence } from '@tldraw/editor'
+import { usePresence } from "@tldraw/editor";
 
 export function PeopleMenuAvatar({ userId }: { userId: string }) {
-	const presence = usePresence(userId)
+	const presence = usePresence(userId);
 
-	if (!presence) return null
+	if (!presence) return null;
 	return (
 		<div
 			className="tlui-people-menu__avatar"
@@ -12,7 +12,7 @@ export function PeopleMenuAvatar({ userId }: { userId: string }) {
 				backgroundColor: presence.color,
 			}}
 		>
-			{presence.userName?.[0] ?? ''}
+			{presence.userName?.[0] ?? ""}
 		</div>
-	)
+	);
 }

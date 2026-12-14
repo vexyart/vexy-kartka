@@ -1,66 +1,73 @@
-import { track } from '@tldraw/state-react'
-import { TLInstancePresence } from '@tldraw/tlschema'
-import { useEffect, useRef, useState } from 'react'
-import { Editor } from '../editor/Editor'
-import { useEditor } from '../hooks/useEditor'
-import { useEditorComponents } from '../hooks/useEditorComponents'
-import { usePeerIds } from '../hooks/usePeerIds'
-import { usePresence } from '../hooks/usePresence'
+import { track } from "@tldraw/state-react";
+import { TLInstancePresence } from "@tldraw/tlschema";
+import { useEffect, useRef, useState } from "react";
+import { Editor } from "../editor/Editor";
+import { useEditor } from "../hooks/useEditor";
+import { useEditorComponents } from "../hooks/useEditorComponents";
+import { usePeerIds } from "../hooks/usePeerIds";
+import { usePresence } from "../hooks/usePresence";
 
 export const LiveCollaborators = track(function Collaborators() {
-	const peerIds = usePeerIds()
-	return peerIds.map((id) => <CollaboratorGuard key={id} collaboratorId={id} />)
-})
+	const peerIds = usePeerIds();
+	return peerIds.map((id) => (
+		<CollaboratorGuard key={id} collaboratorId={id} />
+	));
+});
 
 const CollaboratorGuard = track(function CollaboratorGuard({
 	collaboratorId,
 }: {
-	collaboratorId: string
+	collaboratorId: string;
 }) {
-	const editor = useEditor()
-	const presence = usePresence(collaboratorId)
-	const collaboratorState = useCollaboratorState(editor, presence)
+	const editor = useEditor();
+	const presence = usePresence(collaboratorId);
+	const collaboratorState = useCollaboratorState(editor, presence);
 
 	if (!(presence && presence.currentPageId === editor.getCurrentPageId())) {
 		// No need to render if we don't have a presence or if they're on a different page
-		return null
+		return null;
 	}
 
 	switch (collaboratorState) {
-		case 'inactive': {
-			const { followingUserId, highlightedUserIds } = editor.getInstanceState()
+		case "inactive": {
+			const { followingUserId, highlightedUserIds } = editor.getInstanceState();
 			// If they're inactive and unless we're following them or they're highlighted, hide them
-			if (!(followingUserId === presence.userId || highlightedUserIds.includes(presence.userId))) {
-				return null
+			if (
+				!(
+					followingUserId === presence.userId ||
+					highlightedUserIds.includes(presence.userId)
+				)
+			) {
+				return null;
 			}
-			break
+			break;
 		}
-		case 'idle': {
-			const { highlightedUserIds } = editor.getInstanceState()
+		case "idle": {
+			const { highlightedUserIds } = editor.getInstanceState();
 			// If they're idle and following us and unless they have a chat message or are highlighted, hide them
 			if (
 				presence.followingUserId === editor.user.getId() &&
 				!(presence.chatMessage || highlightedUserIds.includes(presence.userId))
 			) {
-				return null
+				return null;
 			}
-			break
+			break;
 		}
-		case 'active': {
+		case "active": {
 			// If they're active, show them
-			break
+			break;
 		}
 	}
 
-	return <Collaborator latestPresence={presence} />
-})
+	return <Collaborator latestPresence={presence} />;
+});
 
 const Collaborator = track(function Collaborator({
 	latestPresence,
 }: {
-	latestPresence: TLInstancePresence
+	latestPresence: TLInstancePresence;
 }) {
-	const editor = useEditor()
+	const editor = useEditor();
 
 	const {
 		CollaboratorBrush,
@@ -68,14 +75,22 @@ const Collaborator = track(function Collaborator({
 		CollaboratorCursor,
 		CollaboratorHint,
 		CollaboratorShapeIndicator,
-	} = useEditorComponents()
+	} = useEditorComponents();
 
-	const zoomLevel = editor.getZoomLevel()
-	const viewportPageBounds = editor.getViewportPageBounds()
-	const { userId, chatMessage, brush, scribbles, selectedShapeIds, userName, cursor, color } =
-		latestPresence
+	const zoomLevel = editor.getZoomLevel();
+	const viewportPageBounds = editor.getViewportPageBounds();
+	const {
+		userId,
+		chatMessage,
+		brush,
+		scribbles,
+		selectedShapeIds,
+		userName,
+		cursor,
+		color,
+	} = latestPresence;
 
-	if (!cursor) return null
+	if (!cursor) return null;
 
 	// Add a little padding to the top-left of the viewport
 	// so that the cursor doesn't get cut off
@@ -84,14 +99,14 @@ const Collaborator = track(function Collaborator({
 		cursor.y < viewportPageBounds.minY - 16 / zoomLevel ||
 		cursor.x > viewportPageBounds.maxX - 12 / zoomLevel ||
 		cursor.y > viewportPageBounds.maxY - 16 / zoomLevel
-	)
+	);
 
 	return (
 		<>
 			{brush && CollaboratorBrush ? (
 				<CollaboratorBrush
 					className="tl-collaborator__brush"
-					key={userId + '_brush'}
+					key={userId + "_brush"}
 					userId={userId}
 					brush={brush}
 					color={color}
@@ -101,18 +116,18 @@ const Collaborator = track(function Collaborator({
 			{isCursorInViewport && CollaboratorCursor ? (
 				<CollaboratorCursor
 					className="tl-collaborator__cursor"
-					key={userId + '_cursor'}
+					key={userId + "_cursor"}
 					userId={userId}
 					point={cursor}
 					color={color}
 					zoom={zoomLevel}
-					name={userName !== 'New User' ? userName : null}
-					chatMessage={chatMessage ?? ''}
+					name={userName !== "New User" ? userName : null}
+					chatMessage={chatMessage ?? ""}
 				/>
 			) : CollaboratorHint ? (
 				<CollaboratorHint
 					className="tl-collaborator__cursor-hint"
-					key={userId + '_cursor_hint'}
+					key={userId + "_cursor_hint"}
 					userId={userId}
 					point={cursor}
 					color={color}
@@ -124,13 +139,13 @@ const Collaborator = track(function Collaborator({
 				<>
 					{scribbles.map((scribble) => (
 						<CollaboratorScribble
-							key={userId + '_scribble_' + scribble.id}
+							key={userId + "_scribble_" + scribble.id}
 							className="tl-collaborator__scribble"
 							userId={userId}
 							scribble={scribble}
 							color={color}
 							zoom={zoomLevel}
-							opacity={scribble.color === 'laser' ? 0.5 : 0.1}
+							opacity={scribble.color === "laser" ? 0.5 : 0.1}
 						/>
 					))}
 				</>
@@ -141,7 +156,7 @@ const Collaborator = track(function Collaborator({
 					.map((shapeId) => (
 						<CollaboratorShapeIndicator
 							className="tl-collaborator__shape-indicator"
-							key={userId + '_' + shapeId}
+							key={userId + "_" + shapeId}
 							userId={userId}
 							shapeId={shapeId}
 							color={color}
@@ -149,37 +164,51 @@ const Collaborator = track(function Collaborator({
 						/>
 					))}
 		</>
-	)
-})
+	);
+});
 
 function getStateFromElapsedTime(editor: Editor, elapsed: number) {
 	return elapsed > editor.options.collaboratorInactiveTimeoutMs
-		? 'inactive'
+		? "inactive"
 		: elapsed > editor.options.collaboratorIdleTimeoutMs
-			? 'idle'
-			: 'active'
+			? "idle"
+			: "active";
 }
 
-function useCollaboratorState(editor: Editor, latestPresence: TLInstancePresence | null) {
-	const rLastActivityTimestamp = useRef(latestPresence?.lastActivityTimestamp ?? -1)
+function useCollaboratorState(
+	editor: Editor,
+	latestPresence: TLInstancePresence | null,
+) {
+	const rLastActivityTimestamp = useRef(
+		latestPresence?.lastActivityTimestamp ?? -1,
+	);
 
-	const [state, setState] = useState<'active' | 'idle' | 'inactive'>(() =>
-		getStateFromElapsedTime(editor, Date.now() - rLastActivityTimestamp.current)
-	)
+	const [state, setState] = useState<"active" | "idle" | "inactive">(() =>
+		getStateFromElapsedTime(
+			editor,
+			Date.now() - rLastActivityTimestamp.current,
+		),
+	);
 
 	useEffect(() => {
 		const interval = editor.timers.setInterval(() => {
-			setState(getStateFromElapsedTime(editor, Date.now() - rLastActivityTimestamp.current))
-		}, editor.options.collaboratorCheckIntervalMs)
+			setState(
+				getStateFromElapsedTime(
+					editor,
+					Date.now() - rLastActivityTimestamp.current,
+				),
+			);
+		}, editor.options.collaboratorCheckIntervalMs);
 
-		return () => clearInterval(interval)
-	}, [editor])
+		return () => clearInterval(interval);
+	}, [editor]);
 
 	if (latestPresence) {
 		// We can do this on every render, it's free and cheaper than an effect
 		// remember, there can be lots and lots of cursors moving around all the time
-		rLastActivityTimestamp.current = latestPresence.lastActivityTimestamp ?? Infinity
+		rLastActivityTimestamp.current =
+			latestPresence.lastActivityTimestamp ?? Infinity;
 	}
 
-	return state
+	return state;
 }

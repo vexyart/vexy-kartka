@@ -9,24 +9,24 @@
  * @internal
  */
 export function omitFromStackTrace<Args extends Array<unknown>, Return>(
-	fn: (...args: Args) => Return
+	fn: (...args: Args) => Return,
 ): (...args: Args) => Return {
 	const wrappedFn = (...args: Args) => {
 		try {
-			return fn(...args)
+			return fn(...args);
 		} catch (error) {
 			if (error instanceof Error && Error.captureStackTrace) {
-				Error.captureStackTrace(error, wrappedFn)
+				Error.captureStackTrace(error, wrappedFn);
 			}
-			throw error
+			throw error;
 		}
-	}
+	};
 
-	return wrappedFn
+	return wrappedFn;
 }
 
 /**
  * Does nothing, but it's really really good at it.
  * @internal
  */
-export const noop: () => void = () => {}
+export const noop: () => void = () => {};

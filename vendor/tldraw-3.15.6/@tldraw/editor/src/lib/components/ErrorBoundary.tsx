@@ -1,14 +1,14 @@
-import * as React from 'react'
-import { TLErrorFallbackComponent } from './default-components/DefaultErrorFallback'
+import * as React from "react";
+import { TLErrorFallbackComponent } from "./default-components/DefaultErrorFallback";
 
 /** @public */
 export interface TLErrorBoundaryProps {
-	children: React.ReactNode
-	onError?: ((error: unknown) => void) | null
-	fallback: TLErrorFallbackComponent
+	children: React.ReactNode;
+	onError?: ((error: unknown) => void) | null;
+	fallback: TLErrorFallbackComponent;
 }
 
-const initialState = { error: null }
+const initialState = { error: null };
 
 /** @public */
 export class ErrorBoundary extends React.Component<
@@ -16,24 +16,24 @@ export class ErrorBoundary extends React.Component<
 	{ error: Error | null }
 > {
 	static getDerivedStateFromError(error: Error) {
-		return { error }
+		return { error };
 	}
 
-	override state = initialState
+	override state = initialState;
 
 	override componentDidCatch(error: unknown) {
-		this.props.onError?.(error)
+		this.props.onError?.(error);
 	}
 
 	override render() {
-		const { error } = this.state
+		const { error } = this.state;
 
 		if (error !== null) {
-			const { fallback: Fallback } = this.props
-			return <Fallback error={error} />
+			const { fallback: Fallback } = this.props;
+			return <Fallback error={error} />;
 		}
 
-		return this.props.children
+		return this.props.children;
 	}
 }
 
@@ -42,16 +42,16 @@ export function OptionalErrorBoundary({
 	children,
 	fallback,
 	...props
-}: Omit<TLErrorBoundaryProps, 'fallback'> & {
-	fallback: TLErrorFallbackComponent
+}: Omit<TLErrorBoundaryProps, "fallback"> & {
+	fallback: TLErrorFallbackComponent;
 }) {
 	if (fallback === null) {
-		return children
+		return children;
 	}
 
 	return (
 		<ErrorBoundary fallback={fallback as any} {...props}>
 			{children}
 		</ErrorBoundary>
-	)
+	);
 }

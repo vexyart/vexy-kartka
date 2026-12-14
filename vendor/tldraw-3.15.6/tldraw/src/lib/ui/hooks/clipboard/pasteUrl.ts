@@ -1,4 +1,4 @@
-import { Editor, TLExternalContentSource, VecLike } from '@tldraw/editor'
+import { Editor, TLExternalContentSource, VecLike } from "@tldraw/editor";
 
 /**
  * When the clipboard has plain text that is a valid URL, create a bookmark shape and insert it into
@@ -13,14 +13,14 @@ export async function pasteUrl(
 	editor: Editor,
 	url: string,
 	point?: VecLike,
-	sources?: TLExternalContentSource[]
+	sources?: TLExternalContentSource[],
 ) {
-	editor.markHistoryStoppingPoint('paste')
+	editor.markHistoryStoppingPoint("paste");
 
 	return await editor.putExternalContent({
-		type: 'url',
+		type: "url",
 		point,
 		url,
 		sources,
-	})
+	});
 }

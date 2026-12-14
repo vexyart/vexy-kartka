@@ -1,3 +1,3 @@
-export {}
+export {};
 
-it.todo('Editor.interrupt')
+it.todo("Editor.interrupt");

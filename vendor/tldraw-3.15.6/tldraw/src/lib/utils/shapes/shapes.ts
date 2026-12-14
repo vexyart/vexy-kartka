@@ -1,4 +1,4 @@
-import { Geometry2d, Group2d } from '@tldraw/editor'
+import { Geometry2d, Group2d } from "@tldraw/editor";
 
 /**
  * Return all the text labels in a geometry.
@@ -9,12 +9,12 @@ import { Geometry2d, Group2d } from '@tldraw/editor'
  */
 export function getTextLabels(geometry: Geometry2d) {
 	if (geometry.isLabel) {
-		return [geometry]
+		return [geometry];
 	}
 
 	if (geometry instanceof Group2d) {
-		return geometry.children.filter((child) => child.isLabel)
+		return geometry.children.filter((child) => child.isLabel);
 	}
 
-	return []
+	return [];
 }

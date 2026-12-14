@@ -1,12 +1,12 @@
-import { toDomPrecision } from '@tldraw/editor'
-import classNames from 'classnames'
-import { useTranslation } from '../ui/hooks/useTranslation/useTranslation'
+import { toDomPrecision } from "@tldraw/editor";
+import classNames from "classnames";
+import { useTranslation } from "../ui/hooks/useTranslation/useTranslation";
 
 export interface TldrawCropHandlesProps {
-	size: number
-	width: number
-	height: number
-	hideAlternateHandles: boolean
+	size: number;
+	width: number;
+	height: number;
+	hideAlternateHandles: boolean;
 }
 
 export function TldrawCropHandles({
@@ -15,9 +15,9 @@ export function TldrawCropHandles({
 	height,
 	hideAlternateHandles,
 }: TldrawCropHandlesProps) {
-	const cropStrokeWidth = toDomPrecision(size / 3)
-	const offset = cropStrokeWidth / 2
-	const msg = useTranslation()
+	const cropStrokeWidth = toDomPrecision(size / 3);
+	const offset = cropStrokeWidth / 2;
+	const msg = useTranslation();
 
 	return (
 		<svg className="tl-overlays__item" aria-hidden="true">
@@ -31,12 +31,12 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.top_left"
 				role="button"
-				aria-label={msg('handle.crop.top-left')}
+				aria-label={msg("handle.crop.top-left")}
 			/>
 			{/* Top */}
 			<line
-				className={classNames('tl-corner-crop-edge-handle', {
-					'tl-hidden': hideAlternateHandles,
+				className={classNames("tl-corner-crop-edge-handle", {
+					"tl-hidden": hideAlternateHandles,
 				})}
 				x1={toDomPrecision(width / 2 - size)}
 				y1={toDomPrecision(0 - offset)}
@@ -45,12 +45,12 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.top"
 				role="button"
-				aria-label={msg('handle.crop.top')}
+				aria-label={msg("handle.crop.top")}
 			/>
 			{/* Top right */}
 			<polyline
-				className={classNames('tl-corner-crop-handle', {
-					'tl-hidden': hideAlternateHandles,
+				className={classNames("tl-corner-crop-handle", {
+					"tl-hidden": hideAlternateHandles,
 				})}
 				points={`
 						${toDomPrecision(width - size)},${toDomPrecision(0 - offset)} 
@@ -59,12 +59,12 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.top_right"
 				role="button"
-				aria-label={msg('handle.crop.top-right')}
+				aria-label={msg("handle.crop.top-right")}
 			/>
 			{/* Right */}
 			<line
-				className={classNames('tl-corner-crop-edge-handle', {
-					'tl-hidden': hideAlternateHandles,
+				className={classNames("tl-corner-crop-edge-handle", {
+					"tl-hidden": hideAlternateHandles,
 				})}
 				x1={toDomPrecision(width + offset)}
 				y1={toDomPrecision(height / 2 - size)}
@@ -73,7 +73,7 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.right"
 				role="button"
-				aria-label={msg('handle.crop.right')}
+				aria-label={msg("handle.crop.right")}
 			/>
 			{/* Bottom right */}
 			<polyline
@@ -85,12 +85,12 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.bottom_right"
 				role="button"
-				aria-label={msg('handle.crop.bottom-right')}
+				aria-label={msg("handle.crop.bottom-right")}
 			/>
 			{/* Bottom */}
 			<line
-				className={classNames('tl-corner-crop-edge-handle', {
-					'tl-hidden': hideAlternateHandles,
+				className={classNames("tl-corner-crop-edge-handle", {
+					"tl-hidden": hideAlternateHandles,
 				})}
 				x1={toDomPrecision(width / 2 - size)}
 				y1={toDomPrecision(height + offset)}
@@ -99,12 +99,12 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.bottom"
 				role="button"
-				aria-label={msg('handle.crop.bottom')}
+				aria-label={msg("handle.crop.bottom")}
 			/>
 			{/* Bottom left */}
 			<polyline
-				className={classNames('tl-corner-crop-handle', {
-					'tl-hidden': hideAlternateHandles,
+				className={classNames("tl-corner-crop-handle", {
+					"tl-hidden": hideAlternateHandles,
 				})}
 				points={`
 						${toDomPrecision(0 + size)},${toDomPrecision(height + offset)} 
@@ -113,12 +113,12 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.bottom_left"
 				role="button"
-				aria-label={msg('handle.crop.bottom-left')}
+				aria-label={msg("handle.crop.bottom-left")}
 			/>
 			{/* Left */}
 			<line
-				className={classNames('tl-corner-crop-edge-handle', {
-					'tl-hidden': hideAlternateHandles,
+				className={classNames("tl-corner-crop-edge-handle", {
+					"tl-hidden": hideAlternateHandles,
 				})}
 				x1={toDomPrecision(0 - offset)}
 				y1={toDomPrecision(height / 2 - size)}
@@ -127,8 +127,8 @@ export function TldrawCropHandles({
 				strokeWidth={cropStrokeWidth}
 				data-testid="selection.crop.left"
 				role="button"
-				aria-label={msg('handle.crop.left')}
+				aria-label={msg("handle.crop.left")}
 			/>
 		</svg>
-	)
+	);
 }

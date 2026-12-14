@@ -6,6 +6,6 @@
 // 	editor =new TestEditor()
 // })
 
-it.todo('sets style')
+it.todo("sets style");
 
-it.todo('creates a mixed style')
+it.todo("creates a mixed style");

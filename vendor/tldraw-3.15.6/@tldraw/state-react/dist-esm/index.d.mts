@@ -1,10 +1,10 @@
-import { Atom } from '@tldraw/state';
-import { AtomOptions } from '@tldraw/state';
-import { Computed } from '@tldraw/state';
-import { ComputedOptions } from '@tldraw/state';
-import { FunctionComponent } from 'react';
-import { default as React_2 } from 'react';
-import { Signal } from '@tldraw/state';
+import { Atom } from "@tldraw/state";
+import { AtomOptions } from "@tldraw/state";
+import { Computed } from "@tldraw/state";
+import { ComputedOptions } from "@tldraw/state";
+import { FunctionComponent } from "react";
+import { default as React_2 } from "react";
+import { Signal } from "@tldraw/state";
 
 /**
  * Returns a tracked version of the given component.
@@ -25,7 +25,9 @@ import { Signal } from '@tldraw/state';
  * @param baseComponent - The base component to track.
  * @public
  */
-export declare function track<T extends FunctionComponent<any>>(baseComponent: T): React_2.NamedExoticComponent<React_2.ComponentProps<T>>;
+export declare function track<T extends FunctionComponent<any>>(
+	baseComponent: T,
+): React_2.NamedExoticComponent<React_2.ComponentProps<T>>;
 
 /**
  * Creates a new atom and returns it. The atom will be created only once.
@@ -47,10 +49,18 @@ export declare function track<T extends FunctionComponent<any>>(baseComponent: T
  *
  * @public
  */
-export declare function useAtom<Value, Diff = unknown>(name: string, valueOrInitialiser: (() => Value) | Value, options?: AtomOptions<Value, Diff>): Atom<Value, Diff>;
+export declare function useAtom<Value, Diff = unknown>(
+	name: string,
+	valueOrInitialiser: (() => Value) | Value,
+	options?: AtomOptions<Value, Diff>,
+): Atom<Value, Diff>;
 
 /** @public */
-export declare function useComputed<Value>(name: string, compute: () => Value, deps: any[]): Computed<Value>;
+export declare function useComputed<Value>(
+	name: string,
+	compute: () => Value,
+	deps: any[],
+): Computed<Value>;
 
 /**
  * Creates a new computed signal and returns it. The computed signal will be created only once.
@@ -70,13 +80,26 @@ export declare function useComputed<Value>(name: string, compute: () => Value, d
  *
  * @public
  */
-export declare function useComputed<Value, Diff = unknown>(name: string, compute: () => Value, opts: ComputedOptions<Value, Diff>, deps: any[]): Computed<Value>;
+export declare function useComputed<Value, Diff = unknown>(
+	name: string,
+	compute: () => Value,
+	opts: ComputedOptions<Value, Diff>,
+	deps: any[],
+): Computed<Value>;
 
 /** @public */
-export declare function useQuickReactor(name: string, reactFn: () => void, deps?: any[]): void;
+export declare function useQuickReactor(
+	name: string,
+	reactFn: () => void,
+	deps?: any[],
+): void;
 
 /** @public */
-export declare function useReactor(name: string, reactFn: () => void, deps?: any[] | undefined): void;
+export declare function useReactor(
+	name: string,
+	reactFn: () => void,
+	deps?: any[] | undefined,
+): void;
 
 /**
  * Wraps some synchronous react render logic in a reactive tracking context.
@@ -98,7 +121,11 @@ export declare function useReactor(name: string, reactFn: () => void, deps?: any
  *
  * @public
  */
-export declare function useStateTracking<T>(name: string, render: () => T, deps?: unknown[]): T;
+export declare function useStateTracking<T>(
+	name: string,
+	render: () => T,
+	deps?: unknown[],
+): T;
 
 /** @public */
 export declare function useValue<Value>(value: Signal<Value>): Value;
@@ -138,6 +165,10 @@ export declare function useValue<Value>(value: Signal<Value>): Value;
  *
  * @public
  */
-export declare function useValue<Value>(name: string, fn: () => Value, deps: unknown[]): Value;
+export declare function useValue<Value>(
+	name: string,
+	fn: () => Value,
+	deps: unknown[],
+): Value;
 
-export { }
+export {};

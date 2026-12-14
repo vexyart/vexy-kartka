@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { EMPTY_ARRAY } from '@tldraw/state'
-import { LegacyMigrations, MigrationSequence } from '@tldraw/store'
+import { EMPTY_ARRAY } from "@tldraw/state";
+import { LegacyMigrations, MigrationSequence } from "@tldraw/store";
 import {
 	RecordProps,
 	TLHandle,
@@ -11,29 +11,29 @@ import {
 	TLShapeId,
 	TLShapePartial,
 	TLUnknownShape,
-} from '@tldraw/tlschema'
-import { IndexKey } from '@tldraw/utils'
-import { ReactElement } from 'react'
-import { Box, SelectionHandle } from '../../primitives/Box'
-import { Vec } from '../../primitives/Vec'
-import { Geometry2d } from '../../primitives/geometry/Geometry2d'
-import type { Editor } from '../Editor'
-import { TLFontFace } from '../managers/FontManager/FontManager'
-import { BoundsSnapGeometry } from '../managers/SnapManager/BoundsSnaps'
-import { HandleSnapGeometry } from '../managers/SnapManager/HandleSnaps'
-import { SvgExportContext } from '../types/SvgExportContext'
-import { TLClickEventInfo } from '../types/event-types'
-import { TLResizeHandle } from '../types/selection-types'
+} from "@tldraw/tlschema";
+import { IndexKey } from "@tldraw/utils";
+import { ReactElement } from "react";
+import { Box, SelectionHandle } from "../../primitives/Box";
+import { Vec } from "../../primitives/Vec";
+import { Geometry2d } from "../../primitives/geometry/Geometry2d";
+import type { Editor } from "../Editor";
+import { TLFontFace } from "../managers/FontManager/FontManager";
+import { BoundsSnapGeometry } from "../managers/SnapManager/BoundsSnaps";
+import { HandleSnapGeometry } from "../managers/SnapManager/HandleSnaps";
+import { SvgExportContext } from "../types/SvgExportContext";
+import { TLClickEventInfo } from "../types/event-types";
+import { TLResizeHandle } from "../types/selection-types";
 
 /** @public */
 export interface TLShapeUtilConstructor<
 	T extends TLUnknownShape,
 	U extends ShapeUtil<T> = ShapeUtil<T>,
 > {
-	new (editor: Editor): U
-	type: T['type']
-	props?: RecordProps<T>
-	migrations?: LegacyMigrations | TLPropsMigrations | MigrationSequence
+	new (editor: Editor): U;
+	type: T["type"];
+	props?: RecordProps<T>;
+	migrations?: LegacyMigrations | TLPropsMigrations | MigrationSequence;
 }
 
 /**
@@ -42,13 +42,15 @@ export interface TLShapeUtilConstructor<
  *
  * @public
  */
-export interface TLShapeUtilCanBindOpts<Shape extends TLUnknownShape = TLUnknownShape> {
+export interface TLShapeUtilCanBindOpts<
+	Shape extends TLUnknownShape = TLUnknownShape,
+> {
 	/** The type of shape referenced by the `fromId` of the binding. */
-	fromShapeType: string
+	fromShapeType: string;
 	/** The type of shape referenced by the `toId` of the binding. */
-	toShapeType: string
+	toShapeType: string;
 	/** The type of binding. */
-	bindingType: string
+	bindingType: string;
 }
 
 /**
@@ -58,9 +60,9 @@ export interface TLShapeUtilCanBindOpts<Shape extends TLUnknownShape = TLUnknown
  */
 export interface TLShapeUtilCanBeLaidOutOpts {
 	/** The type of action causing the layout. */
-	type?: 'align' | 'distribute' | 'pack' | 'stack' | 'flip' | 'stretch'
+	type?: "align" | "distribute" | "pack" | "stack" | "flip" | "stretch";
 	/** The other shapes being laid out */
-	shapes?: TLShape[]
+	shapes?: TLShape[];
 }
 
 /** Additional options for the {@link ShapeUtil.getGeometry} method.
@@ -69,13 +71,13 @@ export interface TLShapeUtilCanBeLaidOutOpts {
  */
 export interface TLGeometryOpts {
 	/** The context in which the geometry is being requested. */
-	context?: string
+	context?: string;
 }
 
 /** @public */
 export interface TLShapeUtilCanvasSvgDef {
-	key: string
-	component: React.ComponentType
+	key: string;
+	component: React.ComponentType;
 }
 
 /** @public */
@@ -83,13 +85,17 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	/** Configure this shape utils {@link ShapeUtil.options | `options`}. */
 	static configure<T extends TLShapeUtilConstructor<any, any>>(
 		this: T,
-		options: T extends new (...args: any[]) => { options: infer Options } ? Partial<Options> : never
+		options: T extends new (
+			...args: any[]
+		) => { options: infer Options }
+			? Partial<Options>
+			: never,
 	): T {
 		// @ts-expect-error -- typescript has no idea what's going on here but it's fine
 		return class extends this {
 			// @ts-expect-error
-			options = { ...this.options, ...options }
-		}
+			options = { ...this.options, ...options };
+		};
 	}
 
 	constructor(public editor: Editor) {}
@@ -99,7 +105,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * this to provide customization options for your shape. If using an existing shape util, you
 	 * can customizing this by calling {@link ShapeUtil.configure}.
 	 */
-	options = {}
+	options = {};
 
 	/**
 	 * Props allow you to define the shape's properties in a way that the editor can understand.
@@ -128,28 +134,28 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * }
 	 * ```
 	 */
-	static props?: RecordProps<TLUnknownShape>
+	static props?: RecordProps<TLUnknownShape>;
 
 	/**
 	 * Migrations allow you to make changes to a shape's props over time. Read the
 	 * {@link https://www.tldraw.dev/docs/persistence#Shape-props-migrations | shape prop migrations}
 	 * guide for more information.
 	 */
-	static migrations?: LegacyMigrations | TLPropsMigrations | MigrationSequence
+	static migrations?: LegacyMigrations | TLPropsMigrations | MigrationSequence;
 
 	/**
 	 * The type of the shape util, which should match the shape's type.
 	 *
 	 * @public
 	 */
-	static type: string
+	static type: string;
 
 	/**
 	 * Get the default props for a shape.
 	 *
 	 * @public
 	 */
-	abstract getDefaultProps(): Shape['props']
+	abstract getDefaultProps(): Shape["props"];
 
 	/**
 	 * Get the shape's geometry.
@@ -158,7 +164,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param opts - Additional options for the request.
 	 * @public
 	 */
-	abstract getGeometry(shape: Shape, opts?: TLGeometryOpts): Geometry2d
+	abstract getGeometry(shape: Shape, opts?: TLGeometryOpts): Geometry2d;
 
 	/**
 	 * Get a JSX element for the shape (as an HTML element).
@@ -166,7 +172,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shape - The shape.
 	 * @public
 	 */
-	abstract component(shape: Shape): any
+	abstract component(shape: Shape): any;
 
 	/**
 	 * Get JSX describing the shape's indicator (as an SVG element).
@@ -174,7 +180,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shape - The shape.
 	 * @public
 	 */
-	abstract indicator(shape: Shape): any
+	abstract indicator(shape: Shape): any;
 
 	/**
 	 * Get the font faces that should be rendered in the document in order for this shape to render
@@ -184,7 +190,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	getFontFaces(shape: Shape): TLFontFace[] {
-		return EMPTY_ARRAY
+		return EMPTY_ARRAY;
 	}
 
 	/**
@@ -194,7 +200,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canSnap(_shape: Shape): boolean {
-		return true
+		return true;
 	}
 
 	/**
@@ -204,7 +210,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canTabTo(_shape: Shape): boolean {
-		return true
+		return true;
 	}
 
 	/**
@@ -213,7 +219,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canScroll(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -222,7 +228,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canBind(_opts: TLShapeUtilCanBindOpts): boolean {
-		return true
+		return true;
 	}
 
 	/**
@@ -231,7 +237,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canEdit(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -240,7 +246,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canResize(_shape: Shape): boolean {
-		return true
+		return true;
 	}
 
 	/**
@@ -249,7 +255,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canResizeChildren(_shape: Shape): boolean {
-		return true
+		return true;
 	}
 
 	/**
@@ -258,7 +264,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canEditInReadonly(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -267,7 +273,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canCrop(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -280,7 +286,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	canBeLaidOut(_shape: Shape, _info: TLShapeUtilCanBeLaidOutOpts): boolean {
-		return true
+		return true;
 	}
 
 	/**
@@ -293,7 +299,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @internal
 	 */
 	providesBackgroundForChildren(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -302,7 +308,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	hideResizeHandles(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -311,7 +317,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	hideRotateHandle(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -320,7 +326,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	hideSelectionBoundsBg(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -329,7 +335,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	hideSelectionBoundsFg(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -338,7 +344,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @public
 	 */
 	isAspectRatioLocked(_shape: Shape): boolean {
-		return false
+		return false;
 	}
 
 	/**
@@ -347,7 +353,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shape - The shape.
 	 * @internal
 	 */
-	backgroundComponent?(shape: Shape): any
+	backgroundComponent?(shape: Shape): any;
 
 	/**
 	 * Get the interpolated props for an animating shape. This is an optional method.
@@ -363,7 +369,11 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param progress - The normalized progress between zero (start) and 1 (end).
 	 * @public
 	 */
-	getInterpolatedProps?(startShape: Shape, endShape: Shape, progress: number): Shape['props']
+	getInterpolatedProps?(
+		startShape: Shape,
+		endShape: Shape,
+		progress: number,
+	): Shape["props"];
 
 	/**
 	 * Get an array of handle models for the shape. This is an optional method.
@@ -377,7 +387,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shape - The shape.
 	 * @public
 	 */
-	getHandles?(shape: Shape): TLHandle[]
+	getHandles?(shape: Shape): TLHandle[];
 
 	/**
 	 * Get whether the shape can receive children of a given type.
@@ -386,8 +396,8 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param type - The shape type.
 	 * @public
 	 */
-	canReceiveNewChildrenOfType(_shape: Shape, _type: TLShape['type']) {
-		return false
+	canReceiveNewChildrenOfType(_shape: Shape, _type: TLShape["type"]) {
+		return false;
 	}
 
 	/**
@@ -398,7 +408,10 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns An SVG element.
 	 * @public
 	 */
-	toSvg?(shape: Shape, ctx: SvgExportContext): ReactElement | null | Promise<ReactElement | null>
+	toSvg?(
+		shape: Shape,
+		ctx: SvgExportContext,
+	): ReactElement | null | Promise<ReactElement | null>;
 
 	/**
 	 * Get the shape's background layer as an SVG object.
@@ -410,12 +423,12 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 */
 	toBackgroundSvg?(
 		shape: Shape,
-		ctx: SvgExportContext
-	): ReactElement | null | Promise<ReactElement | null>
+		ctx: SvgExportContext,
+	): ReactElement | null | Promise<ReactElement | null>;
 
 	/** @internal */
 	expandSelectionOutlinePx(shape: Shape): number | Box {
-		return 0
+		return 0;
 	}
 
 	/**
@@ -427,7 +440,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * key, only one will be used.
 	 */
 	getCanvasSvgDefs(): TLShapeUtilCanvasSvgDef[] {
-		return []
+		return [];
 	}
 
 	/**
@@ -435,7 +448,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * {@link BoundsSnapGeometry} for details.
 	 */
 	getBoundsSnapGeometry(_shape: Shape): BoundsSnapGeometry {
-		return {}
+		return {};
 	}
 
 	/**
@@ -443,15 +456,15 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * for details.
 	 */
 	getHandleSnapGeometry(_shape: Shape): HandleSnapGeometry {
-		return {}
+		return {};
 	}
 
 	getText(_shape: Shape): string | undefined {
-		return undefined
+		return undefined;
 	}
 
 	getAriaDescriptor(_shape: Shape): string | undefined {
-		return undefined
+		return undefined;
 	}
 
 	//  Events
@@ -472,7 +485,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns The next shape or void.
 	 * @public
 	 */
-	onBeforeCreate?(next: Shape): Shape | void
+	onBeforeCreate?(next: Shape): Shape | void;
 
 	/**
 	 * A callback called just before a shape is updated. This method provides a last chance to modify
@@ -493,7 +506,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns The next shape or void.
 	 * @public
 	 */
-	onBeforeUpdate?(prev: Shape, next: Shape): Shape | void
+	onBeforeUpdate?(prev: Shape, next: Shape): Shape | void;
 
 	/**
 	 * A callback called when a shape changes from a crop.
@@ -505,8 +518,8 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 */
 	onCrop?(
 		shape: Shape,
-		info: TLCropInfo<Shape>
-	): Omit<TLShapePartial<Shape>, 'id' | 'type'> | undefined | void
+		info: TLCropInfo<Shape>,
+	): Omit<TLShapePartial<Shape>, "id" | "type"> | undefined | void;
 
 	/**
 	 * A callback called when some other shapes are dragged into this one. This fires when the shapes are dragged over the shape for the first time.
@@ -515,7 +528,11 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shapes - The shapes that are being dragged in.
 	 * @public
 	 */
-	onDragShapesIn?(shape: Shape, shapes: TLShape[], info: TLDragShapesInInfo): void
+	onDragShapesIn?(
+		shape: Shape,
+		shapes: TLShape[],
+		info: TLDragShapesInInfo,
+	): void;
 
 	/**
 	 * A callback called when some other shapes are dragged over this one. This fires when the shapes are dragged over the shape for the first time (after the onDragShapesIn callback), and again on every update while the shapes are being dragged.
@@ -532,7 +549,11 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shapes - The shapes that are being dragged over this one.
 	 * @public
 	 */
-	onDragShapesOver?(shape: Shape, shapes: TLShape[], info: TLDragShapesOverInfo): void
+	onDragShapesOver?(
+		shape: Shape,
+		shapes: TLShape[],
+		info: TLDragShapesOverInfo,
+	): void;
 
 	/**
 	 * A callback called when some other shapes are dragged out of this one.
@@ -541,7 +562,11 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shapes - The shapes that are being dragged out.
 	 * @public
 	 */
-	onDragShapesOut?(shape: Shape, shapes: TLShape[], info: TLDragShapesOutInfo): void
+	onDragShapesOut?(
+		shape: Shape,
+		shapes: TLShape[],
+		info: TLDragShapesOutInfo,
+	): void;
 
 	/**
 	 * A callback called when some other shapes are dropped over this one.
@@ -550,7 +575,11 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shapes - The shapes that are being dropped over this one.
 	 * @public
 	 */
-	onDropShapesOver?(shape: Shape, shapes: TLShape[], info: TLDropShapesOverInfo): void
+	onDropShapesOver?(
+		shape: Shape,
+		shapes: TLShape[],
+		info: TLDropShapesOverInfo,
+	): void;
 
 	/**
 	 * A callback called when a shape starts being resized.
@@ -559,7 +588,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onResizeStart?(shape: Shape): TLShapePartial<Shape> | void
+	onResizeStart?(shape: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape changes from a resize.
@@ -571,8 +600,8 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 */
 	onResize?(
 		shape: Shape,
-		info: TLResizeInfo<Shape>
-	): Omit<TLShapePartial<Shape>, 'id' | 'type'> | undefined | void
+		info: TLResizeInfo<Shape>,
+	): Omit<TLShapePartial<Shape>, "id" | "type"> | undefined | void;
 
 	/**
 	 * A callback called when a shape finishes resizing.
@@ -582,7 +611,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onResizeEnd?(initial: Shape, current: Shape): TLShapePartial<Shape> | void
+	onResizeEnd?(initial: Shape, current: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape resize is cancelled.
@@ -591,7 +620,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param current - The current shape.
 	 * @public
 	 */
-	onResizeCancel?(initial: Shape, current: Shape): void
+	onResizeCancel?(initial: Shape, current: Shape): void;
 
 	/**
 	 * A callback called when a shape starts being translated.
@@ -600,7 +629,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onTranslateStart?(shape: Shape): TLShapePartial<Shape> | void
+	onTranslateStart?(shape: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape changes from a translation.
@@ -610,7 +639,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onTranslate?(initial: Shape, current: Shape): TLShapePartial<Shape> | void
+	onTranslate?(initial: Shape, current: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape finishes translating.
@@ -620,7 +649,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onTranslateEnd?(initial: Shape, current: Shape): TLShapePartial<Shape> | void
+	onTranslateEnd?(initial: Shape, current: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape translation is cancelled.
@@ -629,7 +658,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param current - The current shape.
 	 * @public
 	 */
-	onTranslateCancel?(initial: Shape, current: Shape): void
+	onTranslateCancel?(initial: Shape, current: Shape): void;
 
 	/**
 	 * A callback called when a shape's handle starts being dragged.
@@ -639,7 +668,10 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onHandleDragStart?(shape: Shape, info: TLHandleDragInfo<Shape>): TLShapePartial<Shape> | void
+	onHandleDragStart?(
+		shape: Shape,
+		info: TLHandleDragInfo<Shape>,
+	): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape's handle changes.
@@ -649,7 +681,10 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onHandleDrag?(shape: Shape, info: TLHandleDragInfo<Shape>): TLShapePartial<Shape> | void
+	onHandleDrag?(
+		shape: Shape,
+		info: TLHandleDragInfo<Shape>,
+	): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape's handle finishes being dragged.
@@ -659,7 +694,10 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onHandleDragEnd?(current: Shape, info: TLHandleDragInfo<Shape>): TLShapePartial<Shape> | void
+	onHandleDragEnd?(
+		current: Shape,
+		info: TLHandleDragInfo<Shape>,
+	): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape's handle drag is cancelled.
@@ -668,7 +706,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param info - An object containing the handle and whether the handle is 'precise' or not.
 	 * @public
 	 */
-	onHandleDragCancel?(current: Shape, info: TLHandleDragInfo<Shape>): void
+	onHandleDragCancel?(current: Shape, info: TLHandleDragInfo<Shape>): void;
 
 	/**
 	 * A callback called when a shape starts being rotated.
@@ -677,7 +715,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onRotateStart?(shape: Shape): TLShapePartial<Shape> | void
+	onRotateStart?(shape: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape changes from a rotation.
@@ -687,7 +725,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onRotate?(initial: Shape, current: Shape): TLShapePartial<Shape> | void
+	onRotate?(initial: Shape, current: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape finishes rotating.
@@ -697,7 +735,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onRotateEnd?(initial: Shape, current: Shape): TLShapePartial<Shape> | void
+	onRotateEnd?(initial: Shape, current: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape rotation is cancelled.
@@ -706,14 +744,14 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param current - The current shape.
 	 * @public
 	 */
-	onRotateCancel?(initial: Shape, current: Shape): void
+	onRotateCancel?(initial: Shape, current: Shape): void;
 
 	/**
 	 * Not currently used.
 	 *
 	 * @internal
 	 */
-	onBindingChange?(shape: Shape): TLShapePartial<Shape> | void
+	onBindingChange?(shape: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape's children change.
@@ -722,7 +760,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns An array of shape updates, or void.
 	 * @public
 	 */
-	onChildrenChange?(shape: Shape): TLShapePartial[] | void
+	onChildrenChange?(shape: Shape): TLShapePartial[] | void;
 
 	/**
 	 * A callback called when a shape's handle is double clicked.
@@ -732,7 +770,10 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onDoubleClickHandle?(shape: Shape, handle: TLHandle): TLShapePartial<Shape> | void
+	onDoubleClickHandle?(
+		shape: Shape,
+		handle: TLHandle,
+	): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape's edge is double clicked.
@@ -742,7 +783,10 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onDoubleClickEdge?(shape: Shape, info: TLClickEventInfo): TLShapePartial<Shape> | void
+	onDoubleClickEdge?(
+		shape: Shape,
+		info: TLClickEventInfo,
+	): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape's corner is double clicked.
@@ -752,7 +796,10 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onDoubleClickCorner?(shape: Shape, info: TLClickEventInfo): TLShapePartial<Shape> | void
+	onDoubleClickCorner?(
+		shape: Shape,
+		info: TLClickEventInfo,
+	): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape is double clicked.
@@ -761,7 +808,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onDoubleClick?(shape: Shape): TLShapePartial<Shape> | void
+	onDoubleClick?(shape: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape is clicked.
@@ -770,7 +817,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @returns A change to apply to the shape, or void.
 	 * @public
 	 */
-	onClick?(shape: Shape): TLShapePartial<Shape> | void
+	onClick?(shape: Shape): TLShapePartial<Shape> | void;
 
 	/**
 	 * A callback called when a shape starts being edited.
@@ -778,7 +825,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shape - The shape.
 	 * @public
 	 */
-	onEditStart?(shape: Shape): void
+	onEditStart?(shape: Shape): void;
 
 	/**
 	 * A callback called when a shape finishes being edited.
@@ -786,7 +833,7 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
 	 * @param shape - The shape.
 	 * @public
 	 */
-	onEditEnd?(shape: Shape): void
+	onEditEnd?(shape: Shape): void;
 }
 
 /**
@@ -797,42 +844,42 @@ export abstract class ShapeUtil<Shape extends TLUnknownShape = TLUnknownShape> {
  * @public
  */
 export interface TLCropInfo<T extends TLShape> {
-	handle: SelectionHandle
-	change: Vec
-	crop: TLShapeCrop
-	uncroppedSize: { w: number; h: number }
-	initialShape: T
-	aspectRatioLocked?: boolean
+	handle: SelectionHandle;
+	change: Vec;
+	crop: TLShapeCrop;
+	uncroppedSize: { w: number; h: number };
+	initialShape: T;
+	aspectRatioLocked?: boolean;
 }
 
 /** @public */
 export interface TLDragShapesInInfo {
-	initialDraggingOverShapeId: TLShapeId | null
-	prevDraggingOverShapeId: TLShapeId | null
-	initialParentIds: Map<TLShapeId, TLParentId>
-	initialIndices: Map<TLShapeId, IndexKey>
+	initialDraggingOverShapeId: TLShapeId | null;
+	prevDraggingOverShapeId: TLShapeId | null;
+	initialParentIds: Map<TLShapeId, TLParentId>;
+	initialIndices: Map<TLShapeId, IndexKey>;
 }
 
 /** @public */
 export interface TLDragShapesOverInfo {
-	initialDraggingOverShapeId: TLShapeId | null
-	initialParentIds: Map<TLShapeId, TLParentId>
-	initialIndices: Map<TLShapeId, IndexKey>
+	initialDraggingOverShapeId: TLShapeId | null;
+	initialParentIds: Map<TLShapeId, TLParentId>;
+	initialIndices: Map<TLShapeId, IndexKey>;
 }
 
 /** @public */
 export interface TLDragShapesOutInfo {
-	nextDraggingOverShapeId: TLShapeId | null
-	initialDraggingOverShapeId: TLShapeId | null
-	initialParentIds: Map<TLShapeId, TLParentId>
-	initialIndices: Map<TLShapeId, IndexKey>
+	nextDraggingOverShapeId: TLShapeId | null;
+	initialDraggingOverShapeId: TLShapeId | null;
+	initialParentIds: Map<TLShapeId, TLParentId>;
+	initialIndices: Map<TLShapeId, IndexKey>;
 }
 
 /** @public */
 export interface TLDropShapesOverInfo {
-	initialDraggingOverShapeId: TLShapeId | null
-	initialParentIds: Map<TLShapeId, TLParentId>
-	initialIndices: Map<TLShapeId, IndexKey>
+	initialDraggingOverShapeId: TLShapeId | null;
+	initialParentIds: Map<TLShapeId, TLParentId>;
+	initialIndices: Map<TLShapeId, IndexKey>;
 }
 
 /**
@@ -846,7 +893,7 @@ export interface TLDropShapesOverInfo {
  *
  * @public
  */
-export type TLResizeMode = 'scale_shape' | 'resize_bounds'
+export type TLResizeMode = "scale_shape" | "resize_bounds";
 
 /**
  * Info about a resize.
@@ -860,20 +907,20 @@ export type TLResizeMode = 'scale_shape' | 'resize_bounds'
  * @public
  */
 export interface TLResizeInfo<T extends TLShape> {
-	newPoint: Vec
-	handle: TLResizeHandle
-	mode: TLResizeMode
-	scaleX: number
-	scaleY: number
-	initialBounds: Box
-	initialShape: T
+	newPoint: Vec;
+	handle: TLResizeHandle;
+	mode: TLResizeMode;
+	scaleX: number;
+	scaleY: number;
+	initialBounds: Box;
+	initialShape: T;
 }
 
 /* -------------------- Dragging -------------------- */
 
 /** @public */
 export interface TLHandleDragInfo<T extends TLShape> {
-	handle: TLHandle
-	isPrecise: boolean
-	initial?: T | undefined
+	handle: TLHandle;
+	isPrecise: boolean;
+	initial?: T | undefined;
 }

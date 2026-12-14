@@ -1,8 +1,6 @@
 import { tlenv } from "../globals/environment.mjs";
 const isAccelKey = (e) => {
-  return tlenv.isDarwin ? e.metaKey : e.ctrlKey || e.metaKey;
+	return tlenv.isDarwin ? e.metaKey : e.ctrlKey || e.metaKey;
 };
-export {
-  isAccelKey
-};
+export { isAccelKey };
 //# sourceMappingURL=keyboard.mjs.map

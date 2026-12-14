@@ -9,41 +9,38 @@
  * where tldraw is used. We can also remove some unused features like custom alphabets.
  */
 const crypto = globalThis.crypto;
-const urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
+const urlAlphabet =
+	"useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
 const POOL_SIZE_MULTIPLIER = 128;
 let pool, poolOffset;
 function fillPool(bytes) {
-  if (!pool || pool.length < bytes) {
-    pool = new Uint8Array(bytes * POOL_SIZE_MULTIPLIER);
-    crypto.getRandomValues(pool);
-    poolOffset = 0;
-  } else if (poolOffset + bytes > pool.length) {
-    crypto.getRandomValues(pool);
-    poolOffset = 0;
-  }
-  poolOffset += bytes;
+	if (!pool || pool.length < bytes) {
+		pool = new Uint8Array(bytes * POOL_SIZE_MULTIPLIER);
+		crypto.getRandomValues(pool);
+		poolOffset = 0;
+	} else if (poolOffset + bytes > pool.length) {
+		crypto.getRandomValues(pool);
+		poolOffset = 0;
+	}
+	poolOffset += bytes;
 }
 function nanoid(size = 21) {
-  fillPool(size -= 0);
-  let id = "";
-  for (let i = poolOffset - size; i < poolOffset; i++) {
-    id += urlAlphabet[pool[i] & 63];
-  }
-  return id;
+	fillPool((size -= 0));
+	let id = "";
+	for (let i = poolOffset - size; i < poolOffset; i++) {
+		id += urlAlphabet[pool[i] & 63];
+	}
+	return id;
 }
 let impl = nanoid;
 function mockUniqueId(fn) {
-  impl = fn;
+	impl = fn;
 }
 function restoreUniqueId() {
-  impl = nanoid;
+	impl = nanoid;
 }
 function uniqueId(size) {
-  return impl(size);
+	return impl(size);
 }
-export {
-  mockUniqueId,
-  restoreUniqueId,
-  uniqueId
-};
+export { mockUniqueId, restoreUniqueId, uniqueId };
 //# sourceMappingURL=id.mjs.map

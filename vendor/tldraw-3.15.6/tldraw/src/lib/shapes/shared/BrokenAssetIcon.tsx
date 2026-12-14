@@ -14,5 +14,5 @@ export function BrokenAssetIcon() {
 			<path d="M19,27 L27,27 L27,19" strokeWidth="2" />
 			<path d="M27,3 L3,27" strokeWidth="2" />
 		</svg>
-	)
+	);
 }

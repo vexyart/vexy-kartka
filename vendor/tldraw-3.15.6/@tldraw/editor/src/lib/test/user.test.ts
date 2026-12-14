@@ -1,7 +1,7 @@
-import { createTLStore } from '../config/createTLStore'
-import { Editor } from '../editor/Editor'
+import { createTLStore } from "../config/createTLStore";
+import { Editor } from "../editor/Editor";
 
-let editor: Editor
+let editor: Editor;
 
 beforeEach(() => {
 	editor = new Editor({
@@ -10,16 +10,16 @@ beforeEach(() => {
 		tools: [],
 		store: createTLStore({ shapeUtils: [], bindingUtils: [] }),
 		getContainer: () => document.body,
-	})
-})
+	});
+});
 
-describe('user', () => {
-	it('gets a user with the correct color', () => {
-		expect(editor.user.getIsDarkMode()).toBe(false)
-	})
+describe("user", () => {
+	it("gets a user with the correct color", () => {
+		expect(editor.user.getIsDarkMode()).toBe(false);
+	});
 
-	it('gets a user with the correct', () => {
-		editor.user.updateUserPreferences({ colorScheme: 'dark' })
-		expect(editor.user.getIsDarkMode()).toBe(true)
-	})
-})
+	it("gets a user with the correct", () => {
+		editor.user.updateUserPreferences({ colorScheme: "dark" });
+		expect(editor.user.getIsDarkMode()).toBe(true);
+	});
+});

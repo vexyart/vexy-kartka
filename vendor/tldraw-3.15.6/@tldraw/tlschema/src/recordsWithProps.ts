@@ -6,30 +6,30 @@ import {
 	StandaloneDependsOn,
 	UnknownRecord,
 	createMigrationSequence,
-} from '@tldraw/store'
-import { MakeUndefinedOptional, assert } from '@tldraw/utils'
-import { T } from '@tldraw/validate'
-import { SchemaPropsInfo } from './createTLSchema'
+} from "@tldraw/store";
+import { MakeUndefinedOptional, assert } from "@tldraw/utils";
+import { T } from "@tldraw/validate";
+import { SchemaPropsInfo } from "./createTLSchema";
 
 /** @public */
 export type RecordProps<R extends UnknownRecord & { props: object }> = {
-	[K in keyof R['props']]: T.Validatable<R['props'][K]>
-}
+	[K in keyof R["props"]]: T.Validatable<R["props"][K]>;
+};
 
 /** @public */
 export type RecordPropsType<Config extends Record<string, T.Validatable<any>>> =
 	MakeUndefinedOptional<{
-		[K in keyof Config]: T.TypeOf<Config[K]>
-	}>
+		[K in keyof Config]: T.TypeOf<Config[K]>;
+	}>;
 
 /**
  * @public
  */
 export interface TLPropsMigration {
-	readonly id: MigrationId
-	readonly dependsOn?: MigrationId[]
+	readonly id: MigrationId;
+	readonly dependsOn?: MigrationId[];
 	// eslint-disable-next-line @typescript-eslint/method-signature-style
-	readonly up: (props: any) => any
+	readonly up: (props: any) => any;
 	/**
 	 * If a down migration was deployed more than a couple of months ago it should be safe to retire it.
 	 * We only really need them to smooth over the transition between versions, and some folks do keep
@@ -39,24 +39,23 @@ export interface TLPropsMigration {
 	 *
 	 * @public
 	 */
-	readonly down?: 'none' | 'retired' | ((props: any) => any)
+	readonly down?: "none" | "retired" | ((props: any) => any);
 }
 
 /**
  * @public
  */
 export interface TLPropsMigrations {
-	readonly sequence: Array<StandaloneDependsOn | TLPropsMigration>
+	readonly sequence: Array<StandaloneDependsOn | TLPropsMigration>;
 }
 
-export function processPropsMigrations<R extends UnknownRecord & { type: string; props: object }>(
-	typeName: R['typeName'],
-	records: Record<string, SchemaPropsInfo>
-) {
-	const result: MigrationSequence[] = []
+export function processPropsMigrations<
+	R extends UnknownRecord & { type: string; props: object },
+>(typeName: R["typeName"], records: Record<string, SchemaPropsInfo>) {
+	const result: MigrationSequence[] = [];
 
 	for (const [subType, { migrations }] of Object.entries(records)) {
-		const sequenceId = `com.tldraw.${typeName}.${subType}`
+		const sequenceId = `com.tldraw.${typeName}.${subType}`;
 		if (!migrations) {
 			// provide empty migrations sequence to allow for future migrations
 			result.push(
@@ -64,24 +63,24 @@ export function processPropsMigrations<R extends UnknownRecord & { type: string;
 					sequenceId,
 					retroactive: true,
 					sequence: [],
-				})
-			)
-		} else if ('sequenceId' in migrations) {
+				}),
+			);
+		} else if ("sequenceId" in migrations) {
 			assert(
 				sequenceId === migrations.sequenceId,
-				`sequenceId mismatch for ${subType} ${RecordType} migrations. Expected '${sequenceId}', got '${migrations.sequenceId}'`
-			)
-			result.push(migrations)
-		} else if ('sequence' in migrations) {
+				`sequenceId mismatch for ${subType} ${RecordType} migrations. Expected '${sequenceId}', got '${migrations.sequenceId}'`,
+			);
+			result.push(migrations);
+		} else if ("sequence" in migrations) {
 			result.push(
 				createMigrationSequence({
 					sequenceId,
 					retroactive: true,
 					sequence: migrations.sequence.map((m) =>
-						'id' in m ? createPropsMigration(typeName, subType, m) : m
+						"id" in m ? createPropsMigration(typeName, subType, m) : m,
 					),
-				})
-			)
+				}),
+			);
 		} else {
 			// legacy migrations, will be removed in the future
 			result.push(
@@ -94,54 +93,53 @@ export function processPropsMigrations<R extends UnknownRecord & { type: string;
 						.map(
 							(version): Migration => ({
 								id: `${sequenceId}/${version}`,
-								scope: 'record',
-								filter: (r) => r.typeName === typeName && (r as R).type === subType,
+								scope: "record",
+								filter: (r) =>
+									r.typeName === typeName && (r as R).type === subType,
 								up: (record: any) => {
-									const result = migrations.migrators[version].up(record)
+									const result = migrations.migrators[version].up(record);
 									if (result) {
-										return result
+										return result;
 									}
 								},
 								down: (record: any) => {
-									const result = migrations.migrators[version].down(record)
+									const result = migrations.migrators[version].down(record);
 									if (result) {
-										return result
+										return result;
 									}
 								},
-							})
+							}),
 						),
-				})
-			)
+				}),
+			);
 		}
 	}
 
-	return result
+	return result;
 }
 
-export function createPropsMigration<R extends UnknownRecord & { type: string; props: object }>(
-	typeName: R['typeName'],
-	subType: R['type'],
-	m: TLPropsMigration
-): Migration {
+export function createPropsMigration<
+	R extends UnknownRecord & { type: string; props: object },
+>(typeName: R["typeName"], subType: R["type"], m: TLPropsMigration): Migration {
 	return {
 		id: m.id,
 		dependsOn: m.dependsOn,
-		scope: 'record',
+		scope: "record",
 		filter: (r) => r.typeName === typeName && (r as R).type === subType,
 		up: (record: any) => {
-			const result = m.up(record.props)
+			const result = m.up(record.props);
 			if (result) {
-				record.props = result
+				record.props = result;
 			}
 		},
 		down:
-			typeof m.down === 'function'
+			typeof m.down === "function"
 				? (record: any) => {
-						const result = (m.down as (props: any) => any)(record.props)
+						const result = (m.down as (props: any) => any)(record.props);
 						if (result) {
-							record.props = result
+							record.props = result;
 						}
 					}
 				: undefined,
-	}
+	};
 }

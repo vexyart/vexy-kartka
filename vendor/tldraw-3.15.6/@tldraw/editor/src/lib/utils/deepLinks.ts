@@ -1,16 +1,22 @@
-import { BoxModel, PageRecordType, TLPageId, TLShapeId, createShapeId } from '@tldraw/tlschema'
-import { exhaustiveSwitchError } from '@tldraw/utils'
-import { Editor } from '../editor/Editor'
-import { Box } from '../primitives/Box'
+import {
+	BoxModel,
+	PageRecordType,
+	TLPageId,
+	TLShapeId,
+	createShapeId,
+} from "@tldraw/tlschema";
+import { exhaustiveSwitchError } from "@tldraw/utils";
+import { Editor } from "../editor/Editor";
+import { Box } from "../primitives/Box";
 
 /** @public */
 export type TLDeepLink =
 	| {
-			type: 'shapes'
-			shapeIds: TLShapeId[]
+			type: "shapes";
+			shapeIds: TLShapeId[];
 	  }
-	| { type: 'viewport'; bounds: BoxModel; pageId?: TLPageId }
-	| { type: 'page'; pageId: TLPageId }
+	| { type: "viewport"; bounds: BoxModel; pageId?: TLPageId }
+	| { type: "page"; pageId: TLPageId };
 
 /**
  * Converts a deep link descriptor to a url-safe string
@@ -28,23 +34,25 @@ export type TLDeepLink =
  */
 export function createDeepLinkString(deepLink: TLDeepLink): string {
 	switch (deepLink.type) {
-		case 'shapes': {
-			const ids = deepLink.shapeIds.map((id) => encodeId(id.slice('shape:'.length)))
-			return `s${ids.join('.')}`
+		case "shapes": {
+			const ids = deepLink.shapeIds.map((id) =>
+				encodeId(id.slice("shape:".length)),
+			);
+			return `s${ids.join(".")}`;
 		}
-		case 'page': {
-			return 'p' + encodeId(PageRecordType.parseId(deepLink.pageId))
+		case "page": {
+			return "p" + encodeId(PageRecordType.parseId(deepLink.pageId));
 		}
-		case 'viewport': {
-			const { bounds, pageId } = deepLink
-			let res = `v${Math.round(bounds.x)}.${Math.round(bounds.y)}.${Math.round(bounds.w)}.${Math.round(bounds.h)}`
+		case "viewport": {
+			const { bounds, pageId } = deepLink;
+			let res = `v${Math.round(bounds.x)}.${Math.round(bounds.y)}.${Math.round(bounds.w)}.${Math.round(bounds.h)}`;
 			if (pageId) {
-				res += '.' + encodeId(PageRecordType.parseId(pageId))
+				res += "." + encodeId(PageRecordType.parseId(pageId));
 			}
-			return res
+			return res;
 		}
 		default:
-			exhaustiveSwitchError(deepLink)
+			exhaustiveSwitchError(deepLink);
 	}
 }
 
@@ -57,36 +65,40 @@ export function createDeepLinkString(deepLink: TLDeepLink): string {
  * @public
  */
 export function parseDeepLinkString(deepLinkString: string): TLDeepLink {
-	const type = deepLinkString[0]
+	const type = deepLinkString[0];
 	switch (type) {
-		case 's': {
+		case "s": {
 			const shapeIds = deepLinkString
 				.slice(1)
-				.split('.')
+				.split(".")
 				.filter(Boolean)
-				.map((id) => createShapeId(decodeURIComponent(id)))
-			return { type: 'shapes', shapeIds }
+				.map((id) => createShapeId(decodeURIComponent(id)));
+			return { type: "shapes", shapeIds };
 		}
-		case 'p': {
-			const pageId = PageRecordType.createId(decodeURIComponent(deepLinkString.slice(1)))
-			return { type: 'page', pageId }
+		case "p": {
+			const pageId = PageRecordType.createId(
+				decodeURIComponent(deepLinkString.slice(1)),
+			);
+			return { type: "page", pageId };
 		}
-		case 'v': {
-			const [x, y, w, h, pageId] = deepLinkString.slice(1).split('.')
+		case "v": {
+			const [x, y, w, h, pageId] = deepLinkString.slice(1).split(".");
 			return {
-				type: 'viewport',
+				type: "viewport",
 				bounds: new Box(Number(x), Number(y), Number(w), Number(h)),
-				pageId: pageId ? PageRecordType.createId(decodeURIComponent(pageId)) : undefined,
-			}
+				pageId: pageId
+					? PageRecordType.createId(decodeURIComponent(pageId))
+					: undefined,
+			};
 		}
 		default:
-			throw Error('Invalid deep link string')
+			throw Error("Invalid deep link string");
 	}
 }
 
 function encodeId(str: string): string {
 	// need to encode dots because they are used as separators
-	return encodeURIComponent(str).replace(/\./g, '%2E')
+	return encodeURIComponent(str).replace(/\./g, "%2E");
 }
 
 /** @public */
@@ -96,21 +108,21 @@ export interface TLDeepLinkOptions {
 	 *
 	 * Defaults to `'d'`
 	 */
-	param?: string
+	param?: string;
 	/**
 	 * The debounce time in ms for updating the url.
 	 */
-	debounceMs?: number
+	debounceMs?: number;
 	/**
 	 * Should return the current url to augment with a deep link query parameter.
 	 * If you supply this function, you must also supply an `onChange` function.
 	 */
-	getUrl?(editor: Editor): string | URL
+	getUrl?(editor: Editor): string | URL;
 	/**
 	 * Should return the current deep link target.
 	 * Defaults to returning the current page and viewport position.
 	 */
-	getTarget?(editor: Editor): TLDeepLink
+	getTarget?(editor: Editor): TLDeepLink;
 	/**
 	 * This is fired when the URL is updated.
 	 *
@@ -118,5 +130,5 @@ export interface TLDeepLinkOptions {
 	 *
 	 * @param url - the updated URL
 	 */
-	onChange?(url: URL, editor: Editor): void
+	onChange?(url: URL, editor: Editor): void;
 }

@@ -1,9 +1,17 @@
-import { registerTldrawLibraryVersion } from '@tldraw/utils'
-export { AtomMap } from './lib/AtomMap'
-export type { BaseRecord, IdOf, RecordId, UnknownRecord } from './lib/BaseRecord'
-export { devFreeze } from './lib/devFreeze'
-export { type QueryExpression, type QueryValueMatcher } from './lib/executeQuery'
-export { IncrementalSetConstructor } from './lib/IncrementalSetConstructor'
+import { registerTldrawLibraryVersion } from "@tldraw/utils";
+export { AtomMap } from "./lib/AtomMap";
+export type {
+	BaseRecord,
+	IdOf,
+	RecordId,
+	UnknownRecord,
+} from "./lib/BaseRecord";
+export { devFreeze } from "./lib/devFreeze";
+export {
+	type QueryExpression,
+	type QueryValueMatcher,
+} from "./lib/executeQuery";
+export { IncrementalSetConstructor } from "./lib/IncrementalSetConstructor";
 export {
 	createMigrationIds,
 	createMigrationSequence,
@@ -19,7 +27,7 @@ export {
 	type MigrationResult,
 	type MigrationSequence,
 	type StandaloneDependsOn,
-} from './lib/migrate'
+} from "./lib/migrate";
 export {
 	createEmptyRecordsDiff,
 	isRecordsDiffEmpty,
@@ -27,8 +35,13 @@ export {
 	squashRecordDiffs,
 	squashRecordDiffsMutable,
 	type RecordsDiff,
-} from './lib/RecordsDiff'
-export { assertIdType, createRecordType, RecordType, type RecordScope } from './lib/RecordType'
+} from "./lib/RecordsDiff";
+export {
+	assertIdType,
+	createRecordType,
+	RecordType,
+	type RecordScope,
+} from "./lib/RecordType";
 export {
 	createComputedCache,
 	Store,
@@ -48,15 +61,20 @@ export {
 	type StoreSnapshot,
 	type StoreValidator,
 	type StoreValidators,
-} from './lib/Store'
-export { StoreQueries, type RSIndex, type RSIndexDiff, type RSIndexMap } from './lib/StoreQueries'
-export { StoreSchema, type StoreValidationFailure } from './lib/StoreSchema'
+} from "./lib/Store";
+export {
+	StoreQueries,
+	type RSIndex,
+	type RSIndexDiff,
+	type RSIndexMap,
+} from "./lib/StoreQueries";
+export { StoreSchema, type StoreValidationFailure } from "./lib/StoreSchema";
 export type {
 	SerializedSchema,
 	SerializedSchemaV1,
 	SerializedSchemaV2,
 	StoreSchemaOptions,
-} from './lib/StoreSchema'
+} from "./lib/StoreSchema";
 export {
 	StoreSideEffects,
 	type StoreAfterChangeHandler,
@@ -66,10 +84,10 @@ export {
 	type StoreBeforeCreateHandler,
 	type StoreBeforeDeleteHandler,
 	type StoreOperationCompleteHandler,
-} from './lib/StoreSideEffects'
+} from "./lib/StoreSideEffects";
 
 registerTldrawLibraryVersion(
 	(globalThis as any).TLDRAW_LIBRARY_NAME,
 	(globalThis as any).TLDRAW_LIBRARY_VERSION,
-	(globalThis as any).TLDRAW_LIBRARY_MODULES
-)
+	(globalThis as any).TLDRAW_LIBRARY_MODULES,
+);

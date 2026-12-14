@@ -5,12 +5,12 @@ import {
 	generateJSON,
 	generateText,
 	JSONContent,
-} from '@tiptap/core'
-import Code from '@tiptap/extension-code'
-import Highlight from '@tiptap/extension-highlight'
-import Link from '@tiptap/extension-link'
-import { Node } from '@tiptap/pm/model'
-import StarterKit from '@tiptap/starter-kit'
+} from "@tiptap/core";
+import Code from "@tiptap/extension-code";
+import Highlight from "@tiptap/extension-highlight";
+import Link from "@tiptap/extension-link";
+import { Node } from "@tiptap/pm/model";
+import StarterKit from "@tiptap/starter-kit";
 import {
 	Editor,
 	getOwnProperty,
@@ -18,29 +18,29 @@ import {
 	TLFontFace,
 	TLRichText,
 	WeakCache,
-} from '@tldraw/editor'
-import { DefaultFontFaces } from '../../shapes/shared/defaultFonts'
-import { TextDirection } from './textDirection'
+} from "@tldraw/editor";
+import { DefaultFontFaces } from "../../shapes/shared/defaultFonts";
+import { TextDirection } from "./textDirection";
 
 /** @public */
 export const KeyboardShiftEnterTweakExtension = Extension.create({
-	name: 'keyboardShiftEnterHandler',
+	name: "keyboardShiftEnterHandler",
 	addKeyboardShortcuts() {
 		return {
 			// We don't support soft breaks, so we just use the default enter command.
-			'Shift-Enter': ({ editor }) => editor.commands.enter(),
-		}
+			"Shift-Enter": ({ editor }) => editor.commands.enter(),
+		};
 	},
-})
+});
 
 // We change the default Code to override what's in the StarterKit.
 // It allows for other attributes/extensions.
-Code.config.excludes = undefined
+Code.config.excludes = undefined;
 
 // We want the highlighting to take precedence over bolding/italics/links
 // as far as rendering is concerned. Otherwise, the highlighting
 // looks broken up.
-Highlight.config.priority = 1100
+Highlight.config.priority = 1100;
 
 /**
  * Default extensions for the TipTap editor.
@@ -60,10 +60,10 @@ export const tipTapDefaultExtensions: Extensions = [
 	Highlight,
 	KeyboardShiftEnterTweakExtension,
 	TextDirection,
-]
+];
 
 // todo: bust this if the editor changes, too
-const htmlCache = new WeakCache<TLRichText, string>()
+const htmlCache = new WeakCache<TLRichText, string>();
 
 /**
  * Renders HTML from a rich text string.
@@ -76,11 +76,12 @@ const htmlCache = new WeakCache<TLRichText, string>()
 export function renderHtmlFromRichText(editor: Editor, richText: TLRichText) {
 	return htmlCache.get(richText, () => {
 		const tipTapExtensions =
-			editor.getTextOptions().tipTapConfig?.extensions ?? tipTapDefaultExtensions
-		const html = generateHTML(richText as JSONContent, tipTapExtensions)
+			editor.getTextOptions().tipTapConfig?.extensions ??
+			tipTapDefaultExtensions;
+		const html = generateHTML(richText as JSONContent, tipTapExtensions);
 		// We replace empty paragraphs with a single line break to prevent the browser from collapsing them.
-		return html.replaceAll('<p dir="auto"></p>', '<p><br /></p>') ?? ''
-	})
+		return html.replaceAll('<p dir="auto"></p>', "<p><br /></p>") ?? "";
+	});
 }
 
 /**
@@ -91,19 +92,22 @@ export function renderHtmlFromRichText(editor: Editor, richText: TLRichText) {
  *
  * @public
  */
-export function renderHtmlFromRichTextForMeasurement(editor: Editor, richText: TLRichText) {
-	const html = renderHtmlFromRichText(editor, richText)
-	return `<div class="tl-rich-text">${html}</div>`
+export function renderHtmlFromRichTextForMeasurement(
+	editor: Editor,
+	richText: TLRichText,
+) {
+	const html = renderHtmlFromRichText(editor, richText);
+	return `<div class="tl-rich-text">${html}</div>`;
 }
 
 // A weak cache used to store plaintext that's been extracted from rich text.
-const plainTextFromRichTextCache = new WeakCache<TLRichText, string>()
+const plainTextFromRichTextCache = new WeakCache<TLRichText, string>();
 
 export function isEmptyRichText(richText: TLRichText) {
 	if (richText.content.length === 1) {
-		if (!(richText.content[0] as any).content) return true
+		if (!(richText.content[0] as any).content) return true;
 	}
-	return false
+	return false;
 }
 
 /**
@@ -114,16 +118,20 @@ export function isEmptyRichText(richText: TLRichText) {
  *
  * @public
  */
-export function renderPlaintextFromRichText(editor: Editor, richText: TLRichText) {
-	if (isEmptyRichText(richText)) return ''
+export function renderPlaintextFromRichText(
+	editor: Editor,
+	richText: TLRichText,
+) {
+	if (isEmptyRichText(richText)) return "";
 
 	return plainTextFromRichTextCache.get(richText, () => {
 		const tipTapExtensions =
-			editor.getTextOptions().tipTapConfig?.extensions ?? tipTapDefaultExtensions
+			editor.getTextOptions().tipTapConfig?.extensions ??
+			tipTapDefaultExtensions;
 		return generateText(richText as JSONContent, tipTapExtensions, {
-			blockSeparator: '\n',
-		})
-	})
+			blockSeparator: "\n",
+		});
+	});
 }
 
 /**
@@ -134,40 +142,43 @@ export function renderPlaintextFromRichText(editor: Editor, richText: TLRichText
  *
  * @public
  */
-export function renderRichTextFromHTML(editor: Editor, html: string): TLRichText {
+export function renderRichTextFromHTML(
+	editor: Editor,
+	html: string,
+): TLRichText {
 	const tipTapExtensions =
-		editor.getTextOptions().tipTapConfig?.extensions ?? tipTapDefaultExtensions
-	return generateJSON(html, tipTapExtensions) as TLRichText
+		editor.getTextOptions().tipTapConfig?.extensions ?? tipTapDefaultExtensions;
+	return generateJSON(html, tipTapExtensions) as TLRichText;
 }
 
 /** @public */
 export function defaultAddFontsFromNode(
 	node: Node,
 	state: RichTextFontVisitorState,
-	addFont: (font: TLFontFace) => void
+	addFont: (font: TLFontFace) => void,
 ) {
 	for (const mark of node.marks) {
-		if (mark.type.name === 'bold' && state.weight !== 'bold') {
-			state = { ...state, weight: 'bold' }
+		if (mark.type.name === "bold" && state.weight !== "bold") {
+			state = { ...state, weight: "bold" };
 		}
-		if (mark.type.name === 'italic' && state.style !== 'italic') {
-			state = { ...state, style: 'italic' }
+		if (mark.type.name === "italic" && state.style !== "italic") {
+			state = { ...state, style: "italic" };
 		}
-		if (mark.type.name === 'code' && state.family !== 'tldraw_mono') {
-			state = { ...state, family: 'tldraw_mono' }
+		if (mark.type.name === "code" && state.family !== "tldraw_mono") {
+			state = { ...state, family: "tldraw_mono" };
 		}
 	}
 
-	const fontsForFamily = getOwnProperty(DefaultFontFaces, state.family)
-	if (!fontsForFamily) return state
+	const fontsForFamily = getOwnProperty(DefaultFontFaces, state.family);
+	if (!fontsForFamily) return state;
 
-	const fontsForStyle = getOwnProperty(fontsForFamily, state.style)
-	if (!fontsForStyle) return state
+	const fontsForStyle = getOwnProperty(fontsForFamily, state.style);
+	if (!fontsForStyle) return state;
 
-	const fontsForWeight = getOwnProperty(fontsForStyle, state.weight)
-	if (!fontsForWeight) return state
+	const fontsForWeight = getOwnProperty(fontsForStyle, state.weight);
+	if (!fontsForWeight) return state;
 
-	addFont(fontsForWeight)
+	addFont(fontsForWeight);
 
-	return state
+	return state;
 }

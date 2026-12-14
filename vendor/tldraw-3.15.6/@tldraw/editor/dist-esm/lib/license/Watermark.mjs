@@ -13,59 +13,69 @@ import { useLicenseManagerState } from "./useLicenseManagerState.mjs";
 const WATERMARK_DESKTOP_LOCAL_SRC = `data:image/svg+xml;utf8,${encodeURIComponent(watermarkDesktopSvg)}`;
 const WATERMARK_MOBILE_LOCAL_SRC = `data:image/svg+xml;utf8,${encodeURIComponent(watermarkMobileSvg)}`;
 const Watermark = memo(function Watermark2() {
-  const licenseManager = useLicenseContext();
-  const editor = useEditor();
-  const isMobile = useValue("is mobile", () => editor.getViewportScreenBounds().width < 700, [
-    editor
-  ]);
-  const licenseManagerState = useLicenseManagerState(licenseManager);
-  if (!["licensed-with-watermark", "unlicensed"].includes(licenseManagerState)) return null;
-  return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx(LicenseStyles, {}),
-    /* @__PURE__ */ jsx(WatermarkInner, { src: isMobile ? WATERMARK_MOBILE_LOCAL_SRC : WATERMARK_DESKTOP_LOCAL_SRC })
-  ] });
+	const licenseManager = useLicenseContext();
+	const editor = useEditor();
+	const isMobile = useValue(
+		"is mobile",
+		() => editor.getViewportScreenBounds().width < 700,
+		[editor],
+	);
+	const licenseManagerState = useLicenseManagerState(licenseManager);
+	if (!["licensed-with-watermark", "unlicensed"].includes(licenseManagerState))
+		return null;
+	return /* @__PURE__ */ jsxs(Fragment, {
+		children: [
+			/* @__PURE__ */ jsx(LicenseStyles, {}),
+			/* @__PURE__ */ jsx(WatermarkInner, {
+				src: isMobile
+					? WATERMARK_MOBILE_LOCAL_SRC
+					: WATERMARK_DESKTOP_LOCAL_SRC,
+			}),
+		],
+	});
 });
 const WatermarkInner = memo(function WatermarkInner2({ src }) {
-  const editor = useEditor();
-  const isDebugMode = useValue("debug mode", () => editor.getInstanceState().isDebugMode, [editor]);
-  const isMobile = useValue("is mobile", () => editor.getViewportScreenBounds().width < 700, [
-    editor
-  ]);
-  const events = useCanvasEvents();
-  const ref = useRef(null);
-  usePassThroughWheelEvents(ref);
-  const maskCss = `url('${src}') center 100% / 100% no-repeat`;
-  const url = "https://tldraw.dev/?utm_source=dotcom&utm_medium=organic&utm_campaign=watermark";
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      ref,
-      className: LicenseManager.className,
-      "data-debug": isDebugMode,
-      "data-mobile": isMobile,
-      draggable: false,
-      ...events,
-      children: /* @__PURE__ */ jsx(
-        "button",
-        {
-          draggable: false,
-          role: "button",
-          onPointerDown: (e) => {
-            stopEventPropagation(e);
-            preventDefault(e);
-          },
-          title: "made with tldraw",
-          onClick: () => runtime.openWindow(url, "_blank"),
-          style: { mask: maskCss, WebkitMask: maskCss }
-        }
-      )
-    }
-  );
+	const editor = useEditor();
+	const isDebugMode = useValue(
+		"debug mode",
+		() => editor.getInstanceState().isDebugMode,
+		[editor],
+	);
+	const isMobile = useValue(
+		"is mobile",
+		() => editor.getViewportScreenBounds().width < 700,
+		[editor],
+	);
+	const events = useCanvasEvents();
+	const ref = useRef(null);
+	usePassThroughWheelEvents(ref);
+	const maskCss = `url('${src}') center 100% / 100% no-repeat`;
+	const url =
+		"https://tldraw.dev/?utm_source=dotcom&utm_medium=organic&utm_campaign=watermark";
+	return /* @__PURE__ */ jsx("div", {
+		ref,
+		className: LicenseManager.className,
+		"data-debug": isDebugMode,
+		"data-mobile": isMobile,
+		draggable: false,
+		...events,
+		children: /* @__PURE__ */ jsx("button", {
+			draggable: false,
+			role: "button",
+			onPointerDown: (e) => {
+				stopEventPropagation(e);
+				preventDefault(e);
+			},
+			title: "made with tldraw",
+			onClick: () => runtime.openWindow(url, "_blank"),
+			style: { mask: maskCss, WebkitMask: maskCss },
+		}),
+	});
 });
 const LicenseStyles = memo(function LicenseStyles2() {
-  const editor = useEditor();
-  const className = LicenseManager.className;
-  const CSS = `/* ------------------- SEE LICENSE -------------------
+	const editor = useEditor();
+	const className = LicenseManager.className;
+	const CSS = `/* ------------------- SEE LICENSE -------------------
 The tldraw watermark is part of tldraw's license. It is shown for unlicensed
 or "licensed-with-watermark" users. By using this library, you agree to
 preserve the watermark's behavior, keeping it visible, unobscured, and
@@ -155,9 +165,10 @@ To remove the watermark, please purchase a license at tldraw.dev.
 			pointer-events: all;
 		}
 	}`;
-  return /* @__PURE__ */ jsx("style", { nonce: editor.options.nonce, children: CSS });
+	return /* @__PURE__ */ jsx("style", {
+		nonce: editor.options.nonce,
+		children: CSS,
+	});
 });
-export {
-  Watermark
-};
+export { Watermark };
 //# sourceMappingURL=Watermark.mjs.map

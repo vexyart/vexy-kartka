@@ -1,51 +1,51 @@
-import { Computed, react, RESET_VALUE, transact } from '@tldraw/state'
-import { BaseRecord, RecordId } from '../BaseRecord'
-import { createMigrationSequence } from '../migrate'
-import { RecordsDiff, reverseRecordsDiff } from '../RecordsDiff'
-import { createRecordType } from '../RecordType'
-import { CollectionDiff, HistoryEntry, Store } from '../Store'
-import { StoreSchema } from '../StoreSchema'
+import { Computed, react, RESET_VALUE, transact } from "@tldraw/state";
+import { BaseRecord, RecordId } from "../BaseRecord";
+import { createMigrationSequence } from "../migrate";
+import { RecordsDiff, reverseRecordsDiff } from "../RecordsDiff";
+import { createRecordType } from "../RecordType";
+import { CollectionDiff, HistoryEntry, Store } from "../Store";
+import { StoreSchema } from "../StoreSchema";
 
-interface Book extends BaseRecord<'book', RecordId<Book>> {
-	title: string
-	author: RecordId<Author>
-	numPages: number
+interface Book extends BaseRecord<"book", RecordId<Book>> {
+	title: string;
+	author: RecordId<Author>;
+	numPages: number;
 }
 
-const Book = createRecordType<Book>('book', {
+const Book = createRecordType<Book>("book", {
 	validator: { validate: (book) => book as Book },
-	scope: 'document',
-})
+	scope: "document",
+});
 
-interface Author extends BaseRecord<'author', RecordId<Author>> {
-	name: string
-	isPseudonym: boolean
+interface Author extends BaseRecord<"author", RecordId<Author>> {
+	name: string;
+	isPseudonym: boolean;
 }
 
-const Author = createRecordType<Author>('author', {
+const Author = createRecordType<Author>("author", {
 	validator: { validate: (author) => author as Author },
-	scope: 'document',
+	scope: "document",
 }).withDefaultProperties(() => ({
 	isPseudonym: false,
-}))
+}));
 
-interface Visit extends BaseRecord<'visit', RecordId<Visit>> {
-	visitorName: string
-	booksInBasket: RecordId<Book>[]
+interface Visit extends BaseRecord<"visit", RecordId<Visit>> {
+	visitorName: string;
+	booksInBasket: RecordId<Book>[];
 }
 
-const Visit = createRecordType<Visit>('visit', {
+const Visit = createRecordType<Visit>("visit", {
 	validator: { validate: (visit) => visit as Visit },
-	scope: 'session',
+	scope: "session",
 }).withDefaultProperties(() => ({
-	visitorName: 'Anonymous',
+	visitorName: "Anonymous",
 	booksInBasket: [],
-}))
+}));
 
-type LibraryType = Book | Author | Visit
+type LibraryType = Book | Author | Visit;
 
-describe('Store', () => {
-	let store: Store<Book | Author | Visit>
+describe("Store", () => {
+	let store: Store<Book | Author | Visit>;
 	beforeEach(() => {
 		store = new Store({
 			props: {},
@@ -54,50 +54,63 @@ describe('Store', () => {
 				author: Author,
 				visit: Visit,
 			}),
-		})
-	})
+		});
+	});
 
-	it('allows records to be added', () => {
-		store.put([Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })])
-		expect(store.query.records('author').get()).toEqual([
-			{ id: 'author:tolkein', typeName: 'author', name: 'J.R.R Tolkein', isPseudonym: false },
-		])
+	it("allows records to be added", () => {
+		store.put([
+			Author.create({ name: "J.R.R Tolkein", id: Author.createId("tolkein") }),
+		]);
+		expect(store.query.records("author").get()).toEqual([
+			{
+				id: "author:tolkein",
+				typeName: "author",
+				name: "J.R.R Tolkein",
+				isPseudonym: false,
+			},
+		]);
 
 		store.put([
 			{
-				id: Book.createId('the-hobbit'),
-				typeName: 'book',
-				title: 'The Hobbit',
+				id: Book.createId("the-hobbit"),
+				typeName: "book",
+				title: "The Hobbit",
 				numPages: 423,
-				author: Author.createId('tolkein'),
+				author: Author.createId("tolkein"),
 			},
-		])
+		]);
 
-		expect(store.query.records('book').get()).toEqual([
+		expect(store.query.records("book").get()).toEqual([
 			{
-				id: 'book:the-hobbit',
-				typeName: 'book',
-				title: 'The Hobbit',
+				id: "book:the-hobbit",
+				typeName: "book",
+				title: "The Hobbit",
 				numPages: 423,
-				author: 'author:tolkein',
+				author: "author:tolkein",
 			},
-		])
-	})
+		]);
+	});
 
-	describe('with history', () => {
-		let authorHistory: Computed<number, RecordsDiff<Author>>
-		let lastDiff: RecordsDiff<Author>[] | typeof RESET_VALUE = 'undefined' as any
+	describe("with history", () => {
+		let authorHistory: Computed<number, RecordsDiff<Author>>;
+		let lastDiff: RecordsDiff<Author>[] | typeof RESET_VALUE =
+			"undefined" as any;
 		beforeEach(() => {
-			authorHistory = store.query.filterHistory('author')
-			react('', (lastReactedEpoch) => {
-				lastDiff = authorHistory.getDiffSince(lastReactedEpoch)
-			})
+			authorHistory = store.query.filterHistory("author");
+			react("", (lastReactedEpoch) => {
+				lastDiff = authorHistory.getDiffSince(lastReactedEpoch);
+			});
 
-			expect(lastDiff!).toBe(RESET_VALUE)
-		})
+			expect(lastDiff!).toBe(RESET_VALUE);
+		});
 
-		it('allows listening to the change history', () => {
-			store.put([Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })])
+		it("allows listening to the change history", () => {
+			store.put([
+				Author.create({
+					name: "J.R.R Tolkein",
+					id: Author.createId("tolkein"),
+				}),
+			]);
 
 			expect(lastDiff!).toMatchInlineSnapshot(`
 			        [
@@ -114,9 +127,12 @@ describe('Store', () => {
 			            "updated": {},
 			          },
 			        ]
-		      `)
+		      `);
 
-			store.update(Author.createId('tolkein'), (r) => ({ ...r, name: 'Jimmy Tolks' }))
+			store.update(Author.createId("tolkein"), (r) => ({
+				...r,
+				name: "Jimmy Tolks",
+			}));
 
 			expect(lastDiff!).toMatchInlineSnapshot(`
 			        [
@@ -141,9 +157,9 @@ describe('Store', () => {
 			            },
 			          },
 			        ]
-		      `)
+		      `);
 
-			store.remove([Author.createId('tolkein')])
+			store.remove([Author.createId("tolkein")]);
 
 			expect(lastDiff!).toMatchInlineSnapshot(`
 			        [
@@ -160,18 +176,30 @@ describe('Store', () => {
 			            "updated": {},
 			          },
 			        ]
-		      `)
+		      `);
 
 			transact(() => {
 				store.put([
-					Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') }),
-					Author.create({ name: 'David Foster Wallace', id: Author.createId('dfw') }),
-					Author.create({ name: 'Cynan Jones', id: Author.createId('cj') }),
-				])
+					Author.create({
+						name: "J.R.R Tolkein",
+						id: Author.createId("tolkein"),
+					}),
+					Author.create({
+						name: "David Foster Wallace",
+						id: Author.createId("dfw"),
+					}),
+					Author.create({ name: "Cynan Jones", id: Author.createId("cj") }),
+				]);
 
-				store.update(Author.createId('tolkein'), (r) => ({ ...r, name: 'Jimmy Tolks' }))
-				store.update(Author.createId('cj'), (r) => ({ ...r, name: 'Carter, Jimmy' }))
-			})
+				store.update(Author.createId("tolkein"), (r) => ({
+					...r,
+					name: "Jimmy Tolks",
+				}));
+				store.update(Author.createId("cj"), (r) => ({
+					...r,
+					name: "Carter, Jimmy",
+				}));
+			});
 
 			expect(lastDiff!).toMatchInlineSnapshot(`
 			[
@@ -200,82 +228,100 @@ describe('Store', () => {
 			    "updated": {},
 			  },
 			]
-		`)
-		})
-	})
+		`);
+		});
+	});
 
-	it('allows adding onAfterChange callbacks that see the final state of the world', () => {
+	it("allows adding onAfterChange callbacks that see the final state of the world", () => {
 		/* ADDING */
 		const onAfterCreate = jest.fn((current) => {
 			expect(current).toEqual(
-				Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })
-			)
-			expect([...store.query.ids('author').get()]).toEqual([Author.createId('tolkein')])
-		})
-		store.sideEffects.registerAfterCreateHandler('author', onAfterCreate)
-		store.put([Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })])
+				Author.create({
+					name: "J.R.R Tolkein",
+					id: Author.createId("tolkein"),
+				}),
+			);
+			expect([...store.query.ids("author").get()]).toEqual([
+				Author.createId("tolkein"),
+			]);
+		});
+		store.sideEffects.registerAfterCreateHandler("author", onAfterCreate);
+		store.put([
+			Author.create({ name: "J.R.R Tolkein", id: Author.createId("tolkein") }),
+		]);
 
-		expect(onAfterCreate).toHaveBeenCalledTimes(1)
+		expect(onAfterCreate).toHaveBeenCalledTimes(1);
 
 		/* UPDATING */
 		const onAfterChange = jest.fn((prev, current) => {
-			expect(prev.name).toBe('J.R.R Tolkein')
-			expect(current.name).toBe('Butch Cassidy')
+			expect(prev.name).toBe("J.R.R Tolkein");
+			expect(current.name).toBe("Butch Cassidy");
 
-			expect(store.get(Author.createId('tolkein'))!.name).toBe('Butch Cassidy')
-		})
-		store.sideEffects.registerAfterChangeHandler('author', onAfterChange)
+			expect(store.get(Author.createId("tolkein"))!.name).toBe("Butch Cassidy");
+		});
+		store.sideEffects.registerAfterChangeHandler("author", onAfterChange);
 
-		store.update(Author.createId('tolkein'), (r) => ({ ...r, name: 'Butch Cassidy' }))
+		store.update(Author.createId("tolkein"), (r) => ({
+			...r,
+			name: "Butch Cassidy",
+		}));
 
-		expect(onAfterChange).toHaveBeenCalledTimes(1)
+		expect(onAfterChange).toHaveBeenCalledTimes(1);
 
 		/* REMOVING */
 		const onAfterDelete = jest.fn((prev) => {
-			if (prev.typeName === 'author') {
-				expect(prev.name).toBe('Butch Cassidy')
+			if (prev.typeName === "author") {
+				expect(prev.name).toBe("Butch Cassidy");
 			}
-		})
-		store.sideEffects.registerAfterDeleteHandler('author', onAfterDelete)
+		});
+		store.sideEffects.registerAfterDeleteHandler("author", onAfterDelete);
 
-		store.remove([Author.createId('tolkein')])
+		store.remove([Author.createId("tolkein")]);
 
-		expect(onAfterDelete).toHaveBeenCalledTimes(1)
-	})
+		expect(onAfterDelete).toHaveBeenCalledTimes(1);
+	});
 
-	it('allows finding and filtering records with a predicate', () => {
+	it("allows finding and filtering records with a predicate", () => {
 		store.put([
-			Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') }),
-			Author.create({ name: 'James McAvoy', id: Author.createId('mcavoy') }),
-			Author.create({ name: 'Butch Cassidy', id: Author.createId('cassidy') }),
-			Author.create({ name: 'Cynan Jones', id: Author.createId('cj') }),
-			Author.create({ name: 'David Foster Wallace', id: Author.createId('dfw') }),
-		])
+			Author.create({ name: "J.R.R Tolkein", id: Author.createId("tolkein") }),
+			Author.create({ name: "James McAvoy", id: Author.createId("mcavoy") }),
+			Author.create({ name: "Butch Cassidy", id: Author.createId("cassidy") }),
+			Author.create({ name: "Cynan Jones", id: Author.createId("cj") }),
+			Author.create({
+				name: "David Foster Wallace",
+				id: Author.createId("dfw"),
+			}),
+		]);
 		const Js = store.query
-			.records('author')
+			.records("author")
 			.get()
-			.filter((r) => r.name.startsWith('J'))
-		expect(Js.map((j) => j.name).sort()).toEqual(['J.R.R Tolkein', 'James McAvoy'])
+			.filter((r) => r.name.startsWith("J"));
+		expect(Js.map((j) => j.name).sort()).toEqual([
+			"J.R.R Tolkein",
+			"James McAvoy",
+		]);
 
 		const david = store.query
-			.records('author')
+			.records("author")
 			.get()
-			.find((r) => r.name.startsWith('David'))
-		expect(david?.name).toBe('David Foster Wallace')
-	})
+			.find((r) => r.name.startsWith("David"));
+		expect(david?.name).toBe("David Foster Wallace");
+	});
 
-	it('allows keeping track of the ids of a particular type', () => {
-		let lastIdDiff: CollectionDiff<RecordId<Author>>[] | RESET_VALUE = []
+	it("allows keeping track of the ids of a particular type", () => {
+		let lastIdDiff: CollectionDiff<RecordId<Author>>[] | RESET_VALUE = [];
 
-		const authorIds = store.query.ids('author')
+		const authorIds = store.query.ids("author");
 
-		react('', (lastReactedEpoch) => {
-			lastIdDiff = authorIds.getDiffSince(lastReactedEpoch)
-		})
+		react("", (lastReactedEpoch) => {
+			lastIdDiff = authorIds.getDiffSince(lastReactedEpoch);
+		});
 
-		expect(lastIdDiff).toBe(RESET_VALUE)
+		expect(lastIdDiff).toBe(RESET_VALUE);
 
-		store.put([Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })])
+		store.put([
+			Author.create({ name: "J.R.R Tolkein", id: Author.createId("tolkein") }),
+		]);
 
 		expect(lastIdDiff).toMatchInlineSnapshot(`
 		      [
@@ -285,13 +331,20 @@ describe('Store', () => {
 		          },
 		        },
 		      ]
-	    `)
+	    `);
 
 		transact(() => {
-			store.put([Author.create({ name: 'James McAvoy', id: Author.createId('mcavoy') })])
-			store.put([Author.create({ name: 'Butch Cassidy', id: Author.createId('cassidy') })])
-			store.remove([Author.createId('tolkein')])
-		})
+			store.put([
+				Author.create({ name: "James McAvoy", id: Author.createId("mcavoy") }),
+			]);
+			store.put([
+				Author.create({
+					name: "Butch Cassidy",
+					id: Author.createId("cassidy"),
+				}),
+			]);
+			store.remove([Author.createId("tolkein")]);
+		});
 
 		expect(lastIdDiff).toMatchInlineSnapshot(`
 		      [
@@ -305,37 +358,43 @@ describe('Store', () => {
 		          },
 		        },
 		      ]
-	    `)
-	})
+	    `);
+	});
 
-	it('supports listening for changes to the whole store', async () => {
-		const listener = jest.fn()
-		store.listen(listener)
+	it("supports listening for changes to the whole store", async () => {
+		const listener = jest.fn();
+		store.listen(listener);
 
 		transact(() => {
 			store.put([
-				Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') }),
-				Author.create({ name: 'James McAvoy', id: Author.createId('mcavoy') }),
-				Author.create({ name: 'Butch Cassidy', id: Author.createId('cassidy') }),
+				Author.create({
+					name: "J.R.R Tolkein",
+					id: Author.createId("tolkein"),
+				}),
+				Author.create({ name: "James McAvoy", id: Author.createId("mcavoy") }),
+				Author.create({
+					name: "Butch Cassidy",
+					id: Author.createId("cassidy"),
+				}),
 				Book.create({
-					title: 'The Hobbit',
-					id: Book.createId('hobbit'),
-					author: Author.createId('tolkein'),
+					title: "The Hobbit",
+					id: Book.createId("hobbit"),
+					author: Author.createId("tolkein"),
 					numPages: 300,
 				}),
-			])
+			]);
 			store.put([
 				Book.create({
-					title: 'The Lord of the Rings',
-					id: Book.createId('lotr'),
-					author: Author.createId('tolkein'),
+					title: "The Lord of the Rings",
+					id: Book.createId("lotr"),
+					author: Author.createId("tolkein"),
 					numPages: 1000,
 				}),
-			])
-		})
+			]);
+		});
 
-		await new Promise((resolve) => requestAnimationFrame(resolve))
-		expect(listener).toHaveBeenCalledTimes(1)
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(listener).toHaveBeenCalledTimes(1);
 		expect(listener.mock.lastCall[0]).toMatchInlineSnapshot(`
 		{
 		  "changes": {
@@ -378,18 +437,21 @@ describe('Store', () => {
 		  },
 		  "source": "user",
 		}
-	`)
+	`);
 
 		transact(() => {
-			store.update(Author.createId('tolkein'), (author) => ({
+			store.update(Author.createId("tolkein"), (author) => ({
 				...author,
-				name: 'Jimmy Tolks',
-			}))
-			store.update(Book.createId('lotr'), (book) => ({ ...book, numPages: 42 }))
-		})
+				name: "Jimmy Tolks",
+			}));
+			store.update(Book.createId("lotr"), (book) => ({
+				...book,
+				numPages: 42,
+			}));
+		});
 
-		await new Promise((resolve) => requestAnimationFrame(resolve))
-		expect(listener).toHaveBeenCalledTimes(2)
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(listener).toHaveBeenCalledTimes(2);
 
 		expect(listener.mock.lastCall[0]).toMatchInlineSnapshot(`
 		{
@@ -431,18 +493,18 @@ describe('Store', () => {
 		  },
 		  "source": "user",
 		}
-	`)
+	`);
 
 		transact(() => {
-			store.update(Author.createId('mcavoy'), (author) => ({
+			store.update(Author.createId("mcavoy"), (author) => ({
 				...author,
-				name: 'Sookie Houseboat',
-			}))
-			store.remove([Book.createId('lotr')])
-		})
+				name: "Sookie Houseboat",
+			}));
+			store.remove([Book.createId("lotr")]);
+		});
 
-		await new Promise((resolve) => requestAnimationFrame(resolve))
-		expect(listener).toHaveBeenCalledTimes(3)
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(listener).toHaveBeenCalledTimes(3);
 
 		expect(listener.mock.lastCall[0]).toMatchInlineSnapshot(`
 		{
@@ -476,33 +538,33 @@ describe('Store', () => {
 		  },
 		  "source": "user",
 		}
-	`)
-	})
+	`);
+	});
 
-	it('supports filtering history by scope', () => {
-		const listener = jest.fn()
+	it("supports filtering history by scope", () => {
+		const listener = jest.fn();
 		store.listen(listener, {
-			scope: 'session',
-		})
+			scope: "session",
+		});
 
 		store.put([
-			Author.create({ name: 'J.R.R Tolkien', id: Author.createId('tolkien') }),
+			Author.create({ name: "J.R.R Tolkien", id: Author.createId("tolkien") }),
 			Book.create({
-				title: 'The Hobbit',
-				id: Book.createId('hobbit'),
-				author: Author.createId('tolkien'),
+				title: "The Hobbit",
+				id: Book.createId("hobbit"),
+				author: Author.createId("tolkien"),
 				numPages: 300,
 			}),
-		])
+		]);
 
-		expect(listener).toHaveBeenCalledTimes(0)
+		expect(listener).toHaveBeenCalledTimes(0);
 
 		store.put([
-			Author.create({ name: 'J.D. Salinger', id: Author.createId('salinger') }),
-			Visit.create({ id: Visit.createId('jimmy'), visitorName: 'Jimmy Beans' }),
-		])
+			Author.create({ name: "J.D. Salinger", id: Author.createId("salinger") }),
+			Visit.create({ id: Visit.createId("jimmy"), visitorName: "Jimmy Beans" }),
+		]);
 
-		expect(listener).toHaveBeenCalledTimes(1)
+		expect(listener).toHaveBeenCalledTimes(1);
 
 		expect(listener.mock.calls[0][0].changes).toMatchInlineSnapshot(`
 		{
@@ -517,21 +579,21 @@ describe('Store', () => {
 		  "removed": {},
 		  "updated": {},
 		}
-	`)
-	})
+	`);
+	});
 
-	it('supports filtering history by scope (2)', () => {
-		const listener = jest.fn()
+	it("supports filtering history by scope (2)", () => {
+		const listener = jest.fn();
 		store.listen(listener, {
-			scope: 'document',
-		})
+			scope: "document",
+		});
 
 		store.put([
-			Author.create({ name: 'J.D. Salinger', id: Author.createId('salinger') }),
-			Visit.create({ id: Visit.createId('jimmy'), visitorName: 'Jimmy Beans' }),
-		])
+			Author.create({ name: "J.D. Salinger", id: Author.createId("salinger") }),
+			Visit.create({ id: Visit.createId("jimmy"), visitorName: "Jimmy Beans" }),
+		]);
 
-		expect(listener).toHaveBeenCalledTimes(1)
+		expect(listener).toHaveBeenCalledTimes(1);
 
 		expect(listener.mock.calls[0][0].changes).toMatchInlineSnapshot(`
 		{
@@ -546,35 +608,38 @@ describe('Store', () => {
 		  "removed": {},
 		  "updated": {},
 		}
-	`)
-	})
+	`);
+	});
 
-	it('supports filtering history by source', () => {
-		const listener = jest.fn()
+	it("supports filtering history by source", () => {
+		const listener = jest.fn();
 		store.listen(listener, {
-			source: 'remote',
-		})
+			source: "remote",
+		});
 
 		store.put([
-			Author.create({ name: 'J.D. Salinger', id: Author.createId('salinger') }),
-			Visit.create({ id: Visit.createId('jimmy'), visitorName: 'Jimmy Beans' }),
-		])
+			Author.create({ name: "J.D. Salinger", id: Author.createId("salinger") }),
+			Visit.create({ id: Visit.createId("jimmy"), visitorName: "Jimmy Beans" }),
+		]);
 
-		expect(listener).toHaveBeenCalledTimes(0)
+		expect(listener).toHaveBeenCalledTimes(0);
 
 		store.mergeRemoteChanges(() => {
 			store.put([
-				Author.create({ name: 'J.R.R Tolkien', id: Author.createId('tolkien') }),
+				Author.create({
+					name: "J.R.R Tolkien",
+					id: Author.createId("tolkien"),
+				}),
 				Book.create({
-					title: 'The Hobbit',
-					id: Book.createId('hobbit'),
-					author: Author.createId('tolkien'),
+					title: "The Hobbit",
+					id: Book.createId("hobbit"),
+					author: Author.createId("tolkien"),
 					numPages: 300,
 				}),
-			])
-		})
+			]);
+		});
 
-		expect(listener).toHaveBeenCalledTimes(1)
+		expect(listener).toHaveBeenCalledTimes(1);
 
 		expect(listener.mock.calls[0][0].changes).toMatchInlineSnapshot(`
 		{
@@ -596,35 +661,38 @@ describe('Store', () => {
 		  "removed": {},
 		  "updated": {},
 		}
-	`)
-	})
+	`);
+	});
 
-	it('supports filtering history by source (user)', () => {
-		const listener = jest.fn()
+	it("supports filtering history by source (user)", () => {
+		const listener = jest.fn();
 		store.listen(listener, {
-			source: 'user',
-		})
+			source: "user",
+		});
 
 		store.mergeRemoteChanges(() => {
 			store.put([
-				Author.create({ name: 'J.R.R Tolkien', id: Author.createId('tolkien') }),
+				Author.create({
+					name: "J.R.R Tolkien",
+					id: Author.createId("tolkien"),
+				}),
 				Book.create({
-					title: 'The Hobbit',
-					id: Book.createId('hobbit'),
-					author: Author.createId('tolkien'),
+					title: "The Hobbit",
+					id: Book.createId("hobbit"),
+					author: Author.createId("tolkien"),
 					numPages: 300,
 				}),
-			])
-		})
+			]);
+		});
 
-		expect(listener).toHaveBeenCalledTimes(0)
+		expect(listener).toHaveBeenCalledTimes(0);
 
 		store.put([
-			Author.create({ name: 'J.D. Salinger', id: Author.createId('salinger') }),
-			Visit.create({ id: Visit.createId('jimmy'), visitorName: 'Jimmy Beans' }),
-		])
+			Author.create({ name: "J.D. Salinger", id: Author.createId("salinger") }),
+			Visit.create({ id: Visit.createId("jimmy"), visitorName: "Jimmy Beans" }),
+		]);
 
-		expect(listener).toHaveBeenCalledTimes(1)
+		expect(listener).toHaveBeenCalledTimes(1);
 
 		expect(listener.mock.calls[0][0].changes).toMatchInlineSnapshot(`
 		{
@@ -645,113 +713,134 @@ describe('Store', () => {
 		  "removed": {},
 		  "updated": {},
 		}
-	`)
-	})
+	`);
+	});
 
-	it('does not keep global history if no listeners are attached', () => {
-		store.put([Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })])
-		expect((store as any).historyAccumulator._history).toHaveLength(0)
-	})
+	it("does not keep global history if no listeners are attached", () => {
+		store.put([
+			Author.create({ name: "J.R.R Tolkein", id: Author.createId("tolkein") }),
+		]);
+		expect((store as any).historyAccumulator._history).toHaveLength(0);
+	});
 
-	it('flushes history before attaching listeners', async () => {
+	it("flushes history before attaching listeners", async () => {
 		try {
 			// @ts-expect-error
-			globalThis.__FORCE_RAF_IN_TESTS__ = true
-			store.put([Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })])
-			const firstListener = jest.fn()
-			store.listen(firstListener)
-			expect(firstListener).toHaveBeenCalledTimes(0)
+			globalThis.__FORCE_RAF_IN_TESTS__ = true;
+			store.put([
+				Author.create({
+					name: "J.R.R Tolkein",
+					id: Author.createId("tolkein"),
+				}),
+			]);
+			const firstListener = jest.fn();
+			store.listen(firstListener);
+			expect(firstListener).toHaveBeenCalledTimes(0);
 
-			store.put([Author.create({ name: 'Chips McCoy', id: Author.createId('chips') })])
+			store.put([
+				Author.create({ name: "Chips McCoy", id: Author.createId("chips") }),
+			]);
 
-			expect(firstListener).toHaveBeenCalledTimes(0)
+			expect(firstListener).toHaveBeenCalledTimes(0);
 
-			const secondListener = jest.fn()
+			const secondListener = jest.fn();
 
-			store.listen(secondListener)
+			store.listen(secondListener);
 
-			expect(firstListener).toHaveBeenCalledTimes(1)
-			expect(secondListener).toHaveBeenCalledTimes(0)
+			expect(firstListener).toHaveBeenCalledTimes(1);
+			expect(secondListener).toHaveBeenCalledTimes(0);
 
-			await new Promise((resolve) => requestAnimationFrame(resolve))
+			await new Promise((resolve) => requestAnimationFrame(resolve));
 
-			expect(firstListener).toHaveBeenCalledTimes(1)
-			expect(secondListener).toHaveBeenCalledTimes(0)
+			expect(firstListener).toHaveBeenCalledTimes(1);
+			expect(secondListener).toHaveBeenCalledTimes(0);
 		} finally {
 			// @ts-expect-error
-			globalThis.__FORCE_RAF_IN_TESTS__ = false
+			globalThis.__FORCE_RAF_IN_TESTS__ = false;
 		}
-	})
+	});
 
-	it('does not overwrite default properties with undefined', () => {
-		const tolkein = Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })
-		expect(tolkein.isPseudonym).toBe(false)
+	it("does not overwrite default properties with undefined", () => {
+		const tolkein = Author.create({
+			name: "J.R.R Tolkein",
+			id: Author.createId("tolkein"),
+		});
+		expect(tolkein.isPseudonym).toBe(false);
 
 		const harkaway = Author.create({
-			name: 'Nick Harkaway',
-			id: Author.createId('harkaway'),
+			name: "Nick Harkaway",
+			id: Author.createId("harkaway"),
 			isPseudonym: true,
-		})
-		expect(harkaway.isPseudonym).toBe(true)
+		});
+		expect(harkaway.isPseudonym).toBe(true);
 
 		const burns = Author.create({
-			name: 'Anna Burns',
-			id: Author.createId('burns'),
+			name: "Anna Burns",
+			id: Author.createId("burns"),
 			isPseudonym: undefined,
-		})
+		});
 
-		expect(burns.isPseudonym).toBe(false)
-	})
+		expect(burns.isPseudonym).toBe(false);
+	});
 
-	it('allows changed to be merged without triggering listeners', () => {
-		const id = Author.createId('tolkein')
-		store.put([Author.create({ name: 'J.R.R Tolkein', id })])
+	it("allows changed to be merged without triggering listeners", () => {
+		const id = Author.createId("tolkein");
+		store.put([Author.create({ name: "J.R.R Tolkein", id })]);
 
-		const listener = jest.fn()
-		store.listen(listener)
+		const listener = jest.fn();
+		store.listen(listener);
 
 		// Return the exact same value that came in
-		store.update(id, (author) => author)
+		store.update(id, (author) => author);
 
-		expect(listener).not.toHaveBeenCalled()
-	})
+		expect(listener).not.toHaveBeenCalled();
+	});
 
-	it('tells listeners the source of the changes so they can decide if they want to run or not', async () => {
-		const listener = jest.fn()
-		store.listen(listener)
+	it("tells listeners the source of the changes so they can decide if they want to run or not", async () => {
+		const listener = jest.fn();
+		store.listen(listener);
 
-		store.put([Author.create({ name: 'Jimmy Beans', id: Author.createId('jimmy') })])
+		store.put([
+			Author.create({ name: "Jimmy Beans", id: Author.createId("jimmy") }),
+		]);
 
-		await new Promise((resolve) => requestAnimationFrame(resolve))
-		expect(listener).toHaveBeenCalledTimes(1)
-		expect(listener.mock.calls[0][0].source).toBe('user')
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(listener).toHaveBeenCalledTimes(1);
+		expect(listener.mock.calls[0][0].source).toBe("user");
 
 		store.mergeRemoteChanges(() => {
-			store.put([Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') })])
+			store.put([
+				Author.create({
+					name: "J.R.R Tolkein",
+					id: Author.createId("tolkein"),
+				}),
+			]);
 			store.put([
 				Book.create({
-					title: 'The Hobbit',
-					id: Book.createId('hobbit'),
-					author: Author.createId('tolkein'),
+					title: "The Hobbit",
+					id: Book.createId("hobbit"),
+					author: Author.createId("tolkein"),
 					numPages: 300,
 				}),
-			])
-		})
+			]);
+		});
 
-		await new Promise((resolve) => requestAnimationFrame(resolve))
-		expect(listener).toHaveBeenCalledTimes(2)
-		expect(listener.mock.calls[1][0].source).toBe('remote')
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(listener).toHaveBeenCalledTimes(2);
+		expect(listener.mock.calls[1][0].source).toBe("remote");
 
-		store.put([Author.create({ name: 'Steve Ok', id: Author.createId('stever') })])
+		store.put([
+			Author.create({ name: "Steve Ok", id: Author.createId("stever") }),
+		]);
 
-		await new Promise((resolve) => requestAnimationFrame(resolve))
-		expect(listener).toHaveBeenCalledTimes(3)
-		expect(listener.mock.calls[2][0].source).toBe('user')
-	})
-})
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(listener).toHaveBeenCalledTimes(3);
+		expect(listener.mock.calls[2][0].source).toBe("user");
+	});
+});
 
-describe('snapshots', () => {
-	let store: Store<Book | Author>
+describe("snapshots", () => {
+	let store: Store<Book | Author>;
 
 	beforeEach(() => {
 		store = new Store({
@@ -760,36 +849,42 @@ describe('snapshots', () => {
 				book: Book,
 				author: Author,
 			}),
-		})
+		});
 
 		transact(() => {
 			store.put([
-				Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') }),
-				Author.create({ name: 'James McAvoy', id: Author.createId('mcavoy') }),
-				Author.create({ name: 'Butch Cassidy', id: Author.createId('cassidy') }),
+				Author.create({
+					name: "J.R.R Tolkein",
+					id: Author.createId("tolkein"),
+				}),
+				Author.create({ name: "James McAvoy", id: Author.createId("mcavoy") }),
+				Author.create({
+					name: "Butch Cassidy",
+					id: Author.createId("cassidy"),
+				}),
 				Book.create({
-					title: 'The Hobbit',
-					id: Book.createId('hobbit'),
-					author: Author.createId('tolkein'),
+					title: "The Hobbit",
+					id: Book.createId("hobbit"),
+					author: Author.createId("tolkein"),
 					numPages: 300,
 				}),
-			])
+			]);
 			store.put([
 				Book.create({
-					title: 'The Lord of the Rings',
-					id: Book.createId('lotr'),
-					author: Author.createId('tolkein'),
+					title: "The Lord of the Rings",
+					id: Book.createId("lotr"),
+					author: Author.createId("tolkein"),
 					numPages: 1000,
 				}),
-			])
-		})
-	})
+			]);
+		});
+	});
 
-	it('creates and loads a snapshot', () => {
-		const serializedStore1 = store.serialize('all')
-		const serializedSchema1 = store.schema.serialize()
+	it("creates and loads a snapshot", () => {
+		const serializedStore1 = store.serialize("all");
+		const serializedSchema1 = store.schema.serialize();
 
-		const snapshot1 = store.getStoreSnapshot()
+		const snapshot1 = store.getStoreSnapshot();
 
 		const store2 = new Store({
 			props: {},
@@ -797,21 +892,21 @@ describe('snapshots', () => {
 				book: Book,
 				author: Author,
 			}),
-		})
+		});
 
-		store2.loadStoreSnapshot(snapshot1)
+		store2.loadStoreSnapshot(snapshot1);
 
-		const serializedStore2 = store2.serialize('all')
-		const serializedSchema2 = store2.schema.serialize()
-		const snapshot2 = store2.getStoreSnapshot()
+		const serializedStore2 = store2.serialize("all");
+		const serializedSchema2 = store2.schema.serialize();
+		const snapshot2 = store2.getStoreSnapshot();
 
-		expect(serializedStore1).toEqual(serializedStore2)
-		expect(serializedSchema1).toEqual(serializedSchema2)
-		expect(snapshot1).toEqual(snapshot2)
-	})
+		expect(serializedStore1).toEqual(serializedStore2);
+		expect(serializedSchema1).toEqual(serializedSchema2);
+		expect(snapshot1).toEqual(snapshot2);
+	});
 
-	it('throws errors when loading a snapshot with a different schema', () => {
-		const snapshot1 = store.getStoreSnapshot()
+	it("throws errors when loading a snapshot with a different schema", () => {
+		const snapshot1 = store.getStoreSnapshot();
 
 		const store2 = new Store({
 			props: {},
@@ -819,36 +914,40 @@ describe('snapshots', () => {
 				book: Book,
 				// no author
 			}),
-		})
+		});
 
 		expect(() => {
 			// @ts-expect-error
-			store2.loadStoreSnapshot(snapshot1)
-		}).toThrowErrorMatchingInlineSnapshot(`"Missing definition for record type author"`)
-	})
+			store2.loadStoreSnapshot(snapshot1);
+		}).toThrowErrorMatchingInlineSnapshot(
+			`"Missing definition for record type author"`,
+		);
+	});
 
-	it('throws errors when loading a snapshot with a different schema', () => {
-		const snapshot1 = store.getStoreSnapshot()
+	it("throws errors when loading a snapshot with a different schema", () => {
+		const snapshot1 = store.getStoreSnapshot();
 
 		const store2 = new Store({
 			props: {},
 			schema: StoreSchema.create<Book>({
 				book: Book,
 			}),
-		})
+		});
 
 		expect(() => {
-			store2.loadStoreSnapshot(snapshot1 as any)
-		}).toThrowErrorMatchingInlineSnapshot(`"Missing definition for record type author"`)
-	})
+			store2.loadStoreSnapshot(snapshot1 as any);
+		}).toThrowErrorMatchingInlineSnapshot(
+			`"Missing definition for record type author"`,
+		);
+	});
 
-	it('migrates the snapshot', () => {
-		const snapshot1 = store.getStoreSnapshot()
+	it("migrates the snapshot", () => {
+		const snapshot1 = store.getStoreSnapshot();
 		const up = jest.fn((s: any) => {
-			s['book:lotr'].numPages = 42
-		})
+			s["book:lotr"].numPages = 42;
+		});
 
-		expect((snapshot1.store as any)['book:lotr'].numPages).toBe(1000)
+		expect((snapshot1.store as any)["book:lotr"].numPages).toBe(1000);
 
 		const store2 = new Store({
 			props: {},
@@ -860,34 +959,34 @@ describe('snapshots', () => {
 				{
 					migrations: [
 						createMigrationSequence({
-							sequenceId: 'com.tldraw',
+							sequenceId: "com.tldraw",
 							retroactive: true,
 							sequence: [
 								{
 									id: `com.tldraw/1`,
-									scope: 'store',
+									scope: "store",
 									up,
 								},
 							],
 						}),
 					],
-				}
+				},
 			),
-		})
+		});
 
 		expect(() => {
-			store2.loadStoreSnapshot(snapshot1)
-		}).not.toThrow()
+			store2.loadStoreSnapshot(snapshot1);
+		}).not.toThrow();
 
-		expect(up).toHaveBeenCalledTimes(1)
-		expect(store2.get(Book.createId('lotr'))!.numPages).toBe(42)
-	})
-})
+		expect(up).toHaveBeenCalledTimes(1);
+		expect(store2.get(Book.createId("lotr"))!.numPages).toBe(42);
+	});
+});
 
-describe('diffs', () => {
-	let store: Store<LibraryType>
-	const authorId = Author.createId('tolkein')
-	const bookId = Book.createId('hobbit')
+describe("diffs", () => {
+	let store: Store<LibraryType>;
+	const authorId = Author.createId("tolkein");
+	const bookId = Book.createId("hobbit");
 
 	beforeEach(() => {
 		store = new Store({
@@ -897,17 +996,22 @@ describe('diffs', () => {
 				author: Author,
 				visit: Visit,
 			}),
-		})
-	})
+		});
+	});
 
-	it('produces diffs from `extractingChanges`', () => {
+	it("produces diffs from `extractingChanges`", () => {
 		expect(
 			store.extractingChanges(() => {
-				store.put([Author.create({ name: 'J.R.R Tolkein', id: authorId })])
+				store.put([Author.create({ name: "J.R.R Tolkein", id: authorId })]);
 				store.put([
-					Book.create({ title: 'The Hobbit', id: bookId, author: authorId, numPages: 300 }),
-				])
-			})
+					Book.create({
+						title: "The Hobbit",
+						id: bookId,
+						author: authorId,
+						numPages: 300,
+					}),
+				]);
+			}),
 		).toMatchInlineSnapshot(`
 		{
 		  "added": {
@@ -928,13 +1032,16 @@ describe('diffs', () => {
 		  "removed": {},
 		  "updated": {},
 		}
-	`)
+	`);
 
 		expect(
 			store.extractingChanges(() => {
-				store.remove([authorId])
-				store.update(bookId, (book) => ({ ...book, title: 'The Hobbit: There and Back Again' }))
-			})
+				store.remove([authorId]);
+				store.update(bookId, (book) => ({
+					...book,
+					title: "The Hobbit: There and Back Again",
+				}));
+			}),
 		).toMatchInlineSnapshot(`
 		{
 		  "added": {},
@@ -965,25 +1072,33 @@ describe('diffs', () => {
 		    ],
 		  },
 		}
-	`)
-	})
-	it('produces diffs from `addHistoryInterceptor`', () => {
-		const diffs: any[] = []
-		const interceptor = jest.fn((diff) => diffs.push(diff))
-		store.addHistoryInterceptor(interceptor)
+	`);
+	});
+	it("produces diffs from `addHistoryInterceptor`", () => {
+		const diffs: any[] = [];
+		const interceptor = jest.fn((diff) => diffs.push(diff));
+		store.addHistoryInterceptor(interceptor);
 
 		store.put([
-			Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') }),
-			Book.create({ title: 'The Hobbit', id: bookId, author: authorId, numPages: 300 }),
-		])
-		expect(interceptor).toHaveBeenCalledTimes(1)
+			Author.create({ name: "J.R.R Tolkein", id: Author.createId("tolkein") }),
+			Book.create({
+				title: "The Hobbit",
+				id: bookId,
+				author: authorId,
+				numPages: 300,
+			}),
+		]);
+		expect(interceptor).toHaveBeenCalledTimes(1);
 
 		store.extractingChanges(() => {
-			store.remove([authorId])
+			store.remove([authorId]);
 
-			store.update(bookId, (book) => ({ ...book, title: 'The Hobbit: There and Back Again' }))
-		})
-		expect(interceptor).toHaveBeenCalledTimes(3)
+			store.update(bookId, (book) => ({
+				...book,
+				title: "The Hobbit: There and Back Again",
+			}));
+		});
+		expect(interceptor).toHaveBeenCalledTimes(3);
 
 		expect(diffs).toMatchInlineSnapshot(`
 		[
@@ -1050,60 +1165,68 @@ describe('diffs', () => {
 		    "source": "user",
 		  },
 		]
-	`)
-	})
+	`);
+	});
 
-	it('can apply and invert diffs', () => {
+	it("can apply and invert diffs", () => {
 		store.put([
-			Author.create({ name: 'J.R.R Tolkein', id: Author.createId('tolkein') }),
-			Book.create({ title: 'The Hobbit', id: bookId, author: authorId, numPages: 300 }),
-		])
+			Author.create({ name: "J.R.R Tolkein", id: Author.createId("tolkein") }),
+			Book.create({
+				title: "The Hobbit",
+				id: bookId,
+				author: authorId,
+				numPages: 300,
+			}),
+		]);
 
-		const checkpoint1 = store.getStoreSnapshot()
+		const checkpoint1 = store.getStoreSnapshot();
 
 		const forwardsDiff = store.extractingChanges(() => {
-			store.remove([authorId])
-			store.update(bookId, (book) => ({ ...book, title: 'The Hobbit: There and Back Again' }))
-		})
+			store.remove([authorId]);
+			store.update(bookId, (book) => ({
+				...book,
+				title: "The Hobbit: There and Back Again",
+			}));
+		});
 
-		const checkpoint2 = store.getStoreSnapshot()
+		const checkpoint2 = store.getStoreSnapshot();
 
-		store.applyDiff(reverseRecordsDiff(forwardsDiff))
-		expect(store.getStoreSnapshot()).toEqual(checkpoint1)
+		store.applyDiff(reverseRecordsDiff(forwardsDiff));
+		expect(store.getStoreSnapshot()).toEqual(checkpoint1);
 
-		store.applyDiff(forwardsDiff)
-		expect(store.getStoreSnapshot()).toEqual(checkpoint2)
-	})
-})
+		store.applyDiff(forwardsDiff);
+		expect(store.getStoreSnapshot()).toEqual(checkpoint2);
+	});
+});
 
-describe('callbacks', () => {
-	let store: Store<Book>
-	let callbacks: any[] = []
+describe("callbacks", () => {
+	let store: Store<Book>;
+	let callbacks: any[] = [];
 
-	const book1Id = Book.createId('darkness')
+	const book1Id = Book.createId("darkness");
 	const book1 = Book.create({
-		title: 'the left hand of darkness',
+		title: "the left hand of darkness",
 		id: book1Id,
-		author: Author.createId('ursula'),
+		author: Author.createId("ursula"),
 		numPages: 1,
-	})
-	const book2Id = Book.createId('dispossessed')
+	});
+	const book2Id = Book.createId("dispossessed");
 	const book2 = Book.create({
-		title: 'the dispossessed',
+		title: "the dispossessed",
 		id: book2Id,
-		author: Author.createId('ursula'),
+		author: Author.createId("ursula"),
 		numPages: 1,
-	})
+	});
 
-	let onAfterCreate: jest.Mock
-	let onAfterChange: jest.Mock
-	let onAfterDelete: jest.Mock
+	let onAfterCreate: jest.Mock;
+	let onAfterChange: jest.Mock;
+	let onAfterDelete: jest.Mock;
 
-	let onBeforeCreate: jest.Mock
-	let onBeforeChange: jest.Mock
-	let onBeforeDelete: jest.Mock
+	let onBeforeCreate: jest.Mock;
+	let onBeforeChange: jest.Mock;
+	let onBeforeDelete: jest.Mock;
 
-	let onOperationComplete: jest.Mock
+	let onOperationComplete: jest.Mock;
 
 	beforeEach(() => {
 		store = new Store({
@@ -1111,80 +1234,88 @@ describe('callbacks', () => {
 			schema: StoreSchema.create<Book>({
 				book: Book,
 			}),
-		})
+		});
 
-		onAfterCreate = jest.fn((record) => callbacks.push({ type: 'create', record }))
-		onAfterChange = jest.fn((from, to) => callbacks.push({ type: 'change', from, to }))
-		onAfterDelete = jest.fn((record) => callbacks.push({ type: 'delete', record }))
+		onAfterCreate = jest.fn((record) =>
+			callbacks.push({ type: "create", record }),
+		);
+		onAfterChange = jest.fn((from, to) =>
+			callbacks.push({ type: "change", from, to }),
+		);
+		onAfterDelete = jest.fn((record) =>
+			callbacks.push({ type: "delete", record }),
+		);
 
-		onBeforeCreate = jest.fn((record) => record)
-		onBeforeChange = jest.fn((_from, to) => to)
-		onBeforeDelete = jest.fn((_record) => {})
+		onBeforeCreate = jest.fn((record) => record);
+		onBeforeChange = jest.fn((_from, to) => to);
+		onBeforeDelete = jest.fn((_record) => {});
 
-		onOperationComplete = jest.fn(() => callbacks.push({ type: 'complete' }))
-		callbacks = []
+		onOperationComplete = jest.fn(() => callbacks.push({ type: "complete" }));
+		callbacks = [];
 
-		store.sideEffects.registerAfterCreateHandler('book', onAfterCreate)
-		store.sideEffects.registerAfterChangeHandler('book', onAfterChange)
-		store.sideEffects.registerAfterDeleteHandler('book', onAfterDelete)
+		store.sideEffects.registerAfterCreateHandler("book", onAfterCreate);
+		store.sideEffects.registerAfterChangeHandler("book", onAfterChange);
+		store.sideEffects.registerAfterDeleteHandler("book", onAfterDelete);
 
-		store.sideEffects.registerBeforeCreateHandler('book', onBeforeCreate)
-		store.sideEffects.registerBeforeChangeHandler('book', onBeforeChange)
-		store.sideEffects.registerBeforeDeleteHandler('book', onBeforeDelete)
+		store.sideEffects.registerBeforeCreateHandler("book", onBeforeCreate);
+		store.sideEffects.registerBeforeChangeHandler("book", onBeforeChange);
+		store.sideEffects.registerBeforeDeleteHandler("book", onBeforeDelete);
 
-		store.sideEffects.registerOperationCompleteHandler(onOperationComplete)
-	})
+		store.sideEffects.registerOperationCompleteHandler(onOperationComplete);
+	});
 
-	it('fires callbacks at the end of an `atomic` op', () => {
+	it("fires callbacks at the end of an `atomic` op", () => {
 		store.atomic(() => {
-			expect(callbacks).toHaveLength(0)
+			expect(callbacks).toHaveLength(0);
 
-			store.put([book1, book2])
+			store.put([book1, book2]);
 
-			expect(callbacks).toHaveLength(0)
-		})
+			expect(callbacks).toHaveLength(0);
+		});
 
 		expect(callbacks).toMatchObject([
-			{ type: 'create', record: { id: book1Id } },
-			{ type: 'create', record: { id: book2Id } },
-			{ type: 'complete' },
-		])
-	})
+			{ type: "create", record: { id: book1Id } },
+			{ type: "create", record: { id: book2Id } },
+			{ type: "complete" },
+		]);
+	});
 
-	it('doesnt fire callback for a record created then deleted', () => {
+	it("doesnt fire callback for a record created then deleted", () => {
 		store.atomic(() => {
-			store.put([book1])
-			store.remove([book1Id])
-		})
-		expect(callbacks).toMatchObject([{ type: 'complete' }])
-	})
+			store.put([book1]);
+			store.remove([book1Id]);
+		});
+		expect(callbacks).toMatchObject([{ type: "complete" }]);
+	});
 
-	it('bails out if too many callbacks are fired', () => {
-		let limit = 10
+	it("bails out if too many callbacks are fired", () => {
+		let limit = 10;
 		onAfterCreate.mockImplementation((record) => {
 			if (record.numPages < limit) {
-				store.put([{ ...record, numPages: record.numPages + 1 }])
+				store.put([{ ...record, numPages: record.numPages + 1 }]);
 			}
-		})
+		});
 		onAfterChange.mockImplementation((from, to) => {
 			if (to.numPages < limit) {
-				store.put([{ ...to, numPages: to.numPages + 1 }])
+				store.put([{ ...to, numPages: to.numPages + 1 }]);
 			}
-		})
+		});
 
 		// this should be fine:
-		store.put([book1])
-		expect(store.get(book1Id)!.numPages).toBe(limit)
+		store.put([book1]);
+		expect(store.get(book1Id)!.numPages).toBe(limit);
 
 		// if we increase the limit thought, it should crash:
-		limit = 10000
-		store.clear()
+		limit = 10000;
+		store.clear();
 		expect(() => {
-			store.put([book2])
-		}).toThrowErrorMatchingInlineSnapshot(`"Maximum store update depth exceeded, bailing out"`)
-	})
+			store.put([book2]);
+		}).toThrowErrorMatchingInlineSnapshot(
+			`"Maximum store update depth exceeded, bailing out"`,
+		);
+	});
 
-	it('keeps firing operation complete callbacks until all are cleared', () => {
+	it("keeps firing operation complete callbacks until all are cleared", () => {
 		// steps:
 		// 0, 1, 2: after change increment pages
 		// 3: after change, do nothing
@@ -1193,62 +1324,62 @@ describe('callbacks', () => {
 		// 7: after change, do nothing
 		// 8: operation complete, do nothing
 		// 9: done!
-		let step = 0
+		let step = 0;
 
-		store.put([book1])
+		store.put([book1]);
 
 		onAfterChange.mockImplementation((prev, next) => {
 			if ([0, 1, 2, 5, 6].includes(step)) {
-				step++
-				store.put([{ ...next, numPages: next.numPages + 1 }])
+				step++;
+				store.put([{ ...next, numPages: next.numPages + 1 }]);
 			} else if ([3, 7].includes(step)) {
-				step++
+				step++;
 			} else {
-				throw new Error(`Wrong step: ${step}`)
+				throw new Error(`Wrong step: ${step}`);
 			}
-		})
+		});
 
 		onOperationComplete.mockImplementation(() => {
 			if (step === 4) {
-				step++
-				const book = store.get(book1Id)!
-				store.put([{ ...book, numPages: book.numPages + 1000 }])
+				step++;
+				const book = store.get(book1Id)!;
+				store.put([{ ...book, numPages: book.numPages + 1000 }]);
 			} else if (step === 8) {
-				step++
+				step++;
 			} else {
-				throw new Error(`Wrong step: ${step}`)
+				throw new Error(`Wrong step: ${step}`);
 			}
-		})
+		});
 
-		store.put([{ ...book1, numPages: 2 }])
+		store.put([{ ...book1, numPages: 2 }]);
 
-		expect(store.get(book1Id)!.numPages).toBe(1007)
-		expect(step).toBe(9)
-	})
+		expect(store.get(book1Id)!.numPages).toBe(1007);
+		expect(step).toBe(9);
+	});
 
-	test('fired during mergeRemoteChanges are flushed at the end so that they end up receiving remote source but outputting user source changes', () => {
-		const diffs: HistoryEntry<Book>[] = []
+	test("fired during mergeRemoteChanges are flushed at the end so that they end up receiving remote source but outputting user source changes", () => {
+		const diffs: HistoryEntry<Book>[] = [];
 		store.listen((entry) => {
-			diffs.push(entry)
-		})
+			diffs.push(entry);
+		});
 
-		const firstOrderEffectSources: string[] = []
-		store.sideEffects.registerAfterCreateHandler('book', (record, source) => {
-			firstOrderEffectSources.push(source)
-			if (record.title.startsWith('Harry Potter')) {
+		const firstOrderEffectSources: string[] = [];
+		store.sideEffects.registerAfterCreateHandler("book", (record, source) => {
+			firstOrderEffectSources.push(source);
+			if (record.title.startsWith("Harry Potter")) {
 				store.put([
 					{
 						...record,
-						title: record.title + ' is a really great book fr fr',
+						title: record.title + " is a really great book fr fr",
 					},
-				])
+				]);
 			}
-		})
+		});
 
-		const secondOrderEffectSources: string[] = []
-		store.sideEffects.registerAfterChangeHandler('book', (from, to, source) => {
-			secondOrderEffectSources.push(source)
-		})
+		const secondOrderEffectSources: string[] = [];
+		store.sideEffects.registerAfterChangeHandler("book", (from, to, source) => {
+			secondOrderEffectSources.push(source);
+		});
 
 		store.mergeRemoteChanges(() => {
 			store.put([
@@ -1256,21 +1387,21 @@ describe('callbacks', () => {
 					...book1,
 					title: "Harry Potter and the Philosopher's Stone",
 				},
-			])
-		})
+			]);
+		});
 
 		expect(firstOrderEffectSources).toMatchInlineSnapshot(`
 		[
 		  "remote",
 		]
-	`)
+	`);
 
 		// recursive changes are always user
 		expect(secondOrderEffectSources).toMatchInlineSnapshot(`
 		[
 		  "user",
 		]
-	`)
+	`);
 
 		expect(diffs).toMatchInlineSnapshot(`
 		[
@@ -1316,67 +1447,67 @@ describe('callbacks', () => {
 		    "source": "user",
 		  },
 		]
-	`)
-	})
+	`);
+	});
 
-	test('noop changes do not fire with store.atomic', () => {
-		const book1A = book1
+	test("noop changes do not fire with store.atomic", () => {
+		const book1A = book1;
 		const book1B = {
 			...book1,
-			title: book1.title + ' is a really great book fr fr',
-		}
-		const book1C = structuredClone(book1A)
-		store.put([book1A])
+			title: book1.title + " is a really great book fr fr",
+		};
+		const book1C = structuredClone(book1A);
+		store.put([book1A]);
 
 		store.atomic(() => {
-			store.put([book1B])
-			store.put([book1C])
-		})
-		expect(onAfterChange).toHaveBeenCalledTimes(0)
+			store.put([book1B]);
+			store.put([book1C]);
+		});
+		expect(onAfterChange).toHaveBeenCalledTimes(0);
 
 		store.atomic(() => {
-			store.put([book1B])
-			store.put([book1C])
-			store.put([book1B])
-		})
+			store.put([book1B]);
+			store.put([book1C]);
+			store.put([book1B]);
+		});
 
-		expect(onAfterChange).toHaveBeenCalledTimes(1)
-	})
+		expect(onAfterChange).toHaveBeenCalledTimes(1);
+	});
 
-	test('an atomic block with callbacks enabled can be overridden with an atomic block with callbacks disabled which causes the beforeCallbacks only to not run', () => {
+	test("an atomic block with callbacks enabled can be overridden with an atomic block with callbacks disabled which causes the beforeCallbacks only to not run", () => {
 		store.atomic(() => {
-			store.put([book1])
+			store.put([book1]);
 			store.atomic(() => {
-				store.put([book2])
-			}, false)
-		})
+				store.put([book2]);
+			}, false);
+		});
 
-		expect(onBeforeCreate).toHaveBeenCalledTimes(1)
-		expect(onAfterCreate).toHaveBeenCalledTimes(2)
+		expect(onBeforeCreate).toHaveBeenCalledTimes(1);
+		expect(onAfterCreate).toHaveBeenCalledTimes(2);
 
 		store.atomic(() => {
 			store.update(book1Id, (book) => ({
 				...book,
 				numPages: book.numPages + 1,
-			}))
+			}));
 			store.atomic(() => {
 				store.update(book2Id, (book) => ({
 					...book,
 					numPages: book.numPages + 1,
-				}))
-			}, false)
-		})
+				}));
+			}, false);
+		});
 
-		expect(onBeforeChange).toHaveBeenCalledTimes(1)
-		expect(onAfterChange).toHaveBeenCalledTimes(2)
+		expect(onBeforeChange).toHaveBeenCalledTimes(1);
+		expect(onAfterChange).toHaveBeenCalledTimes(2);
 
 		store.atomic(() => {
-			store.remove([book1Id])
+			store.remove([book1Id]);
 			store.atomic(() => {
-				store.remove([book2Id])
-			}, false)
-		})
-		expect(onBeforeDelete).toHaveBeenCalledTimes(1)
-		expect(onAfterDelete).toHaveBeenCalledTimes(2)
-	})
-})
+				store.remove([book2Id]);
+			}, false);
+		});
+		expect(onBeforeDelete).toHaveBeenCalledTimes(1);
+		expect(onAfterDelete).toHaveBeenCalledTimes(2);
+	});
+});

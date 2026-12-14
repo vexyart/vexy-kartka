@@ -4,123 +4,137 @@ import {
 	createMigrationIds,
 	createRecordMigrationSequence,
 	createRecordType,
-} from '@tldraw/store'
-import { Expand, mapObjectMapValues, uniqueId } from '@tldraw/utils'
-import { T } from '@tldraw/validate'
-import { TLArrowBinding } from '../bindings/TLArrowBinding'
-import { TLBaseBinding, createBindingValidator } from '../bindings/TLBaseBinding'
-import { SchemaPropsInfo } from '../createTLSchema'
-import { TLPropsMigrations } from '../recordsWithProps'
+} from "@tldraw/store";
+import { Expand, mapObjectMapValues, uniqueId } from "@tldraw/utils";
+import { T } from "@tldraw/validate";
+import { TLArrowBinding } from "../bindings/TLArrowBinding";
+import {
+	TLBaseBinding,
+	createBindingValidator,
+} from "../bindings/TLBaseBinding";
+import { SchemaPropsInfo } from "../createTLSchema";
+import { TLPropsMigrations } from "../recordsWithProps";
 
 /**
  * The default set of bindings that are available in the editor.
  *
  * @public */
-export type TLDefaultBinding = TLArrowBinding
+export type TLDefaultBinding = TLArrowBinding;
 
 /**
  * A type for a binding that is available in the editor but whose type is
  * unknown—either one of the editor's default bindings or else a custom binding.
  *
  * @public */
-export type TLUnknownBinding = TLBaseBinding<string, object>
+export type TLUnknownBinding = TLBaseBinding<string, object>;
 
 /**
  * The set of all bindings that are available in the editor, including unknown bindings.
  *
  * @public
  */
-export type TLBinding = TLDefaultBinding | TLUnknownBinding
+export type TLBinding = TLDefaultBinding | TLUnknownBinding;
 
 /** @public */
 export type TLBindingUpdate<T extends TLBinding = TLBinding> = Expand<{
-	id: TLBindingId
-	type: T['type']
-	typeName?: T['typeName']
-	fromId?: T['fromId']
-	toId?: T['toId']
-	props?: Partial<T['props']>
-	meta?: Partial<T['meta']>
-}>
+	id: TLBindingId;
+	type: T["type"];
+	typeName?: T["typeName"];
+	fromId?: T["fromId"];
+	toId?: T["toId"];
+	props?: Partial<T["props"]>;
+	meta?: Partial<T["meta"]>;
+}>;
 
 /** @public */
 export type TLBindingCreate<T extends TLBinding = TLBinding> = Expand<{
-	id?: TLBindingId
-	type: T['type']
-	typeName?: T['typeName']
-	fromId: T['fromId']
-	toId: T['toId']
-	props?: Partial<T['props']>
-	meta?: Partial<T['meta']>
-}>
+	id?: TLBindingId;
+	type: T["type"];
+	typeName?: T["typeName"];
+	fromId: T["fromId"];
+	toId: T["toId"];
+	props?: Partial<T["props"]>;
+	meta?: Partial<T["meta"]>;
+}>;
 
 /**
  * An ID for a {@link TLBinding}.
  *
  * @public
  */
-export type TLBindingId = RecordId<TLUnknownBinding>
+export type TLBindingId = RecordId<TLUnknownBinding>;
 
 /** @public */
-export const rootBindingVersions = createMigrationIds('com.tldraw.binding', {} as const)
+export const rootBindingVersions = createMigrationIds(
+	"com.tldraw.binding",
+	{} as const,
+);
 
 /** @public */
 export const rootBindingMigrations = createRecordMigrationSequence({
-	sequenceId: 'com.tldraw.binding',
-	recordType: 'binding',
+	sequenceId: "com.tldraw.binding",
+	recordType: "binding",
 	sequence: [],
-})
+});
 
 /** @public */
 export function isBinding(record?: UnknownRecord): record is TLBinding {
-	if (!record) return false
-	return record.typeName === 'binding'
+	if (!record) return false;
+	return record.typeName === "binding";
 }
 
 /** @public */
 export function isBindingId(id?: string): id is TLBindingId {
-	if (!id) return false
-	return id.startsWith('binding:')
+	if (!id) return false;
+	return id.startsWith("binding:");
 }
 
 /** @public */
 export function createBindingId(id?: string): TLBindingId {
-	return `binding:${id ?? uniqueId()}` as TLBindingId
+	return `binding:${id ?? uniqueId()}` as TLBindingId;
 }
 
 /**
  * @public
  */
 export function createBindingPropsMigrationSequence(
-	migrations: TLPropsMigrations
+	migrations: TLPropsMigrations,
 ): TLPropsMigrations {
-	return migrations
+	return migrations;
 }
 
 /**
  * @public
  */
-export function createBindingPropsMigrationIds<S extends string, T extends Record<string, number>>(
+export function createBindingPropsMigrationIds<
+	S extends string,
+	T extends Record<string, number>,
+>(
 	bindingType: S,
-	ids: T
+	ids: T,
 ): { [k in keyof T]: `com.tldraw.binding.${S}/${T[k]}` } {
-	return mapObjectMapValues(ids, (_k, v) => `com.tldraw.binding.${bindingType}/${v}`) as any
+	return mapObjectMapValues(
+		ids,
+		(_k, v) => `com.tldraw.binding.${bindingType}/${v}`,
+	) as any;
 }
 
 /** @internal */
-export function createBindingRecordType(bindings: Record<string, SchemaPropsInfo>) {
-	return createRecordType<TLBinding>('binding', {
-		scope: 'document',
+export function createBindingRecordType(
+	bindings: Record<string, SchemaPropsInfo>,
+) {
+	return createRecordType<TLBinding>("binding", {
+		scope: "document",
 		validator: T.model(
-			'binding',
+			"binding",
 			T.union(
-				'type',
+				"type",
 				mapObjectMapValues(bindings, (type, { props, meta }) =>
-					createBindingValidator(type, props, meta)
-				)
-			)
+					createBindingValidator(type, props, meta),
+				),
+			),
 		),
 	}).withDefaultProperties(() => ({
 		meta: {},
-	}))
+	}));
 }

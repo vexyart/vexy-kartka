@@ -1,3 +1,3 @@
-export {}
+export {};
 
-it.todo('Editor.blur')
+it.todo("Editor.blur");

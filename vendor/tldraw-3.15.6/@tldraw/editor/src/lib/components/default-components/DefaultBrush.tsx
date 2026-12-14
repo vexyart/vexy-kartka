@@ -1,24 +1,29 @@
-import { BoxModel } from '@tldraw/tlschema'
-import { useRef } from 'react'
-import { useTransform } from '../../hooks/useTransform'
-import { toDomPrecision } from '../../primitives/utils'
+import { BoxModel } from "@tldraw/tlschema";
+import { useRef } from "react";
+import { useTransform } from "../../hooks/useTransform";
+import { toDomPrecision } from "../../primitives/utils";
 
 /** @public */
 export interface TLBrushProps {
-	userId?: string
-	brush: BoxModel
-	color?: string
-	opacity?: number
-	className?: string
+	userId?: string;
+	brush: BoxModel;
+	color?: string;
+	opacity?: number;
+	className?: string;
 }
 
 /** @public @react */
-export const DefaultBrush = ({ brush, color, opacity, className }: TLBrushProps) => {
-	const rSvg = useRef<SVGSVGElement>(null)
-	useTransform(rSvg, brush.x, brush.y)
+export const DefaultBrush = ({
+	brush,
+	color,
+	opacity,
+	className,
+}: TLBrushProps) => {
+	const rSvg = useRef<SVGSVGElement>(null);
+	useTransform(rSvg, brush.x, brush.y);
 
-	const w = toDomPrecision(Math.max(1, brush.w))
-	const h = toDomPrecision(Math.max(1, brush.h))
+	const w = toDomPrecision(Math.max(1, brush.w));
+	const h = toDomPrecision(Math.max(1, brush.h));
 
 	return (
 		<svg className="tl-overlays__item" ref={rSvg} aria-hidden="true">
@@ -28,8 +33,12 @@ export const DefaultBrush = ({ brush, color, opacity, className }: TLBrushProps)
 					<rect width={w} height={h} fill="none" stroke={color} opacity={0.1} />
 				</g>
 			) : (
-				<rect className={`tl-brush tl-brush__default ${className}`} width={w} height={h} />
+				<rect
+					className={`tl-brush tl-brush__default ${className}`}
+					width={w}
+					height={h}
+				/>
 			)}
 		</svg>
-	)
-}
+	);
+};

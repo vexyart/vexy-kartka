@@ -14,20 +14,21 @@
  *
  * @public
  */
-export declare interface Atom<Value, Diff = unknown> extends Signal<Value, Diff> {
-    /**
-     * Sets the value of this atom to the given value. If the value is the same as the current value, this is a no-op.
-     *
-     * @param value - The new value to set.
-     * @param diff - The diff to use for the update. If not provided, the diff will be computed using {@link AtomOptions.computeDiff}.
-     */
-    set(value: Value, diff?: Diff): Value;
-    /**
-     * Updates the value of this atom using the given updater function. If the returned value is the same as the current value, this is a no-op.
-     *
-     * @param updater - A function that takes the current value and returns the new value.
-     */
-    update(updater: (value: Value) => Value): Value;
+export declare interface Atom<Value, Diff = unknown>
+	extends Signal<Value, Diff> {
+	/**
+	 * Sets the value of this atom to the given value. If the value is the same as the current value, this is a no-op.
+	 *
+	 * @param value - The new value to set.
+	 * @param diff - The diff to use for the update. If not provided, the diff will be computed using {@link AtomOptions.computeDiff}.
+	 */
+	set(value: Value, diff?: Diff): Value;
+	/**
+	 * Updates the value of this atom using the given updater function. If the returned value is the same as the current value, this is a no-op.
+	 *
+	 * @param updater - A function that takes the current value and returns the new value.
+	 */
+	update(updater: (value: Value) => Value): Value;
 }
 
 /**
@@ -49,47 +50,48 @@ export declare interface Atom<Value, Diff = unknown> extends Signal<Value, Diff>
  * @public
  */
 export declare function atom<Value, Diff = unknown>(
-/**
- * A name for the signal. This is used for debugging and profiling purposes, it does not need to be unique.
- */
-name: string, 
-/**
- * The initial value of the signal.
- */
-initialValue: Value, 
-/**
- * The options to configure the atom. See {@link AtomOptions}.
- */
-options?: AtomOptions<Value, Diff>): Atom<Value, Diff>;
+	/**
+	 * A name for the signal. This is used for debugging and profiling purposes, it does not need to be unique.
+	 */
+	name: string,
+	/**
+	 * The initial value of the signal.
+	 */
+	initialValue: Value,
+	/**
+	 * The options to configure the atom. See {@link AtomOptions}.
+	 */
+	options?: AtomOptions<Value, Diff>,
+): Atom<Value, Diff>;
 
 /**
  * The options to configure an atom, passed into the {@link atom} function.
  * @public
  */
 export declare interface AtomOptions<Value, Diff> {
-    /**
-     * The maximum number of diffs to keep in the history buffer.
-     *
-     * If you don't need to compute diffs, or if you will supply diffs manually via {@link Atom.set}, you can leave this as `undefined` and no history buffer will be created.
-     *
-     * If you expect the value to be part of an active effect subscription all the time, and to not change multiple times inside of a single transaction, you can set this to a relatively low number (e.g. 10).
-     *
-     * Otherwise, set this to a higher number based on your usage pattern and memory constraints.
-     *
-     */
-    historyLength?: number;
-    /**
-     * A method used to compute a diff between the atom's old and new values. If provided, it will not be used unless you also specify {@link AtomOptions.historyLength}.
-     */
-    computeDiff?: ComputeDiff<Value, Diff>;
-    /**
-     * If provided, this will be used to compare the old and new values of the atom to determine if the value has changed.
-     * By default, values are compared using first using strict equality (`===`), then `Object.is`, and finally any `.equals` method present in the object's prototype chain.
-     * @param a - The old value
-     * @param b - The new value
-     * @returns
-     */
-    isEqual?(a: any, b: any): boolean;
+	/**
+	 * The maximum number of diffs to keep in the history buffer.
+	 *
+	 * If you don't need to compute diffs, or if you will supply diffs manually via {@link Atom.set}, you can leave this as `undefined` and no history buffer will be created.
+	 *
+	 * If you expect the value to be part of an active effect subscription all the time, and to not change multiple times inside of a single transaction, you can set this to a relatively low number (e.g. 10).
+	 *
+	 * Otherwise, set this to a higher number based on your usage pattern and memory constraints.
+	 *
+	 */
+	historyLength?: number;
+	/**
+	 * A method used to compute a diff between the atom's old and new values. If provided, it will not be used unless you also specify {@link AtomOptions.historyLength}.
+	 */
+	computeDiff?: ComputeDiff<Value, Diff>;
+	/**
+	 * If provided, this will be used to compare the old and new values of the atom to determine if the value has changed.
+	 * By default, values are compared using first using strict equality (`===`), then `Object.is`, and finally any `.equals` method present in the object's prototype chain.
+	 * @param a - The old value
+	 * @param b - The new value
+	 * @returns
+	 */
+	isEqual?(a: any, b: any): boolean;
 }
 
 /* Excluded from this release type: Child */
@@ -99,15 +101,16 @@ export declare interface AtomOptions<Value, Diff> {
  *
  * @public
  */
-export declare interface Computed<Value, Diff = unknown> extends Signal<Value, Diff> {
-    /**
-     * Whether this computed child is involved in an actively-running effect graph.
-     * @public
-     */
-    readonly isActivelyListening: boolean;
-    /* Excluded from this release type: parentSet */
-    /* Excluded from this release type: parents */
-    /* Excluded from this release type: parentEpochs */
+export declare interface Computed<Value, Diff = unknown>
+	extends Signal<Value, Diff> {
+	/**
+	 * Whether this computed child is involved in an actively-running effect graph.
+	 * @public
+	 */
+	readonly isActivelyListening: boolean;
+	/* Excluded from this release type: parentSet */
+	/* Excluded from this release type: parents */
+	/* Excluded from this release type: parentEpochs */
 }
 
 /**
@@ -155,25 +158,49 @@ export declare interface Computed<Value, Diff = unknown> extends Signal<Value, D
  *
  * @public
  */
-export declare function computed<Value, Diff = unknown>(name: string, compute: (previousValue: typeof UNINITIALIZED | Value, lastComputedEpoch: number) => Value | WithDiff<Value, Diff>, options?: ComputedOptions<Value, Diff>): Computed<Value, Diff>;
+export declare function computed<Value, Diff = unknown>(
+	name: string,
+	compute: (
+		previousValue: typeof UNINITIALIZED | Value,
+		lastComputedEpoch: number,
+	) => Value | WithDiff<Value, Diff>,
+	options?: ComputedOptions<Value, Diff>,
+): Computed<Value, Diff>;
 
 /**
  * `@computed` decorator (TC39 decorators).
  * @public
  */
-export declare function computed<This extends object, Value>(compute: () => Value, context: ClassMethodDecoratorContext<This, () => Value>): () => Value;
+export declare function computed<This extends object, Value>(
+	compute: () => Value,
+	context: ClassMethodDecoratorContext<This, () => Value>,
+): () => Value;
 
 /**
  * `@computed` decorator (legacy typescript decorator syntax).
  *
  * @public */
-export declare function computed(target: any, key: string, descriptor: PropertyDescriptor): PropertyDescriptor;
+export declare function computed(
+	target: any,
+	key: string,
+	descriptor: PropertyDescriptor,
+): PropertyDescriptor;
 
 /**
  * `@computed` decorator with options.
  * @public
  */
-export declare function computed<Value, Diff = unknown>(options?: ComputedOptions<Value, Diff>): ((target: any, key: string, descriptor: PropertyDescriptor) => PropertyDescriptor) & (<This>(compute: () => Value, context: ClassMethodDecoratorContext<This, () => Value>) => () => Value);
+export declare function computed<Value, Diff = unknown>(
+	options?: ComputedOptions<Value, Diff>,
+): ((
+	target: any,
+	key: string,
+	descriptor: PropertyDescriptor,
+) => PropertyDescriptor) &
+	(<This>(
+		compute: () => Value,
+		context: ClassMethodDecoratorContext<This, () => Value>,
+	) => () => Value);
 
 /**
  * Computes the diff between the previous and current value.
@@ -182,36 +209,41 @@ export declare function computed<Value, Diff = unknown>(options?: ComputedOption
  *
  * @public
  */
-export declare type ComputeDiff<Value, Diff> = (previousValue: Value, currentValue: Value, lastComputedEpoch: number, currentEpoch: number) => Diff | RESET_VALUE;
+export declare type ComputeDiff<Value, Diff> = (
+	previousValue: Value,
+	currentValue: Value,
+	lastComputedEpoch: number,
+	currentEpoch: number,
+) => Diff | RESET_VALUE;
 
 /**
  * Options for creating computed signals. Used when calling `computed`.
  * @public
  */
 export declare interface ComputedOptions<Value, Diff> {
-    /**
-     * The maximum number of diffs to keep in the history buffer.
-     *
-     * If you don't need to compute diffs, or if you will supply diffs manually via {@link Atom.set}, you can leave this as `undefined` and no history buffer will be created.
-     *
-     * If you expect the value to be part of an active effect subscription all the time, and to not change multiple times inside of a single transaction, you can set this to a relatively low number (e.g. 10).
-     *
-     * Otherwise, set this to a higher number based on your usage pattern and memory constraints.
-     *
-     */
-    historyLength?: number;
-    /**
-     * A method used to compute a diff between the atom's old and new values. If provided, it will not be used unless you also specify {@link AtomOptions.historyLength}.
-     */
-    computeDiff?: ComputeDiff<Value, Diff>;
-    /**
-     * If provided, this will be used to compare the old and new values of the atom to determine if the value has changed.
-     * By default, values are compared using first using strict equality (`===`), then `Object.is`, and finally any `.equals` method present in the object's prototype chain.
-     * @param a - The old value
-     * @param b - The new value
-     * @returns
-     */
-    isEqual?(a: any, b: any): boolean;
+	/**
+	 * The maximum number of diffs to keep in the history buffer.
+	 *
+	 * If you don't need to compute diffs, or if you will supply diffs manually via {@link Atom.set}, you can leave this as `undefined` and no history buffer will be created.
+	 *
+	 * If you expect the value to be part of an active effect subscription all the time, and to not change multiple times inside of a single transaction, you can set this to a relatively low number (e.g. 10).
+	 *
+	 * Otherwise, set this to a higher number based on your usage pattern and memory constraints.
+	 *
+	 */
+	historyLength?: number;
+	/**
+	 * A method used to compute a diff between the atom's old and new values. If provided, it will not be used unless you also specify {@link AtomOptions.historyLength}.
+	 */
+	computeDiff?: ComputeDiff<Value, Diff>;
+	/**
+	 * If provided, this will be used to compare the old and new values of the atom to determine if the value has changed.
+	 * By default, values are compared using first using strict equality (`===`), then `Object.is`, and finally any `.equals` method present in the object's prototype chain.
+	 * @param a - The old value
+	 * @param b - The new value
+	 * @returns
+	 */
+	isEqual?(a: any, b: any): boolean;
 }
 
 /* Excluded from this release type: deferAsyncEffects */
@@ -233,82 +265,86 @@ export declare interface ComputedOptions<Value, Diff> {
  *
  * @public
  */
-export declare const EffectScheduler: new <Result>(name: string, runEffect: (lastReactedEpoch: number) => Result, options?: EffectSchedulerOptions) => EffectScheduler<Result>;
+export declare const EffectScheduler: new <Result>(
+	name: string,
+	runEffect: (lastReactedEpoch: number) => Result,
+	options?: EffectSchedulerOptions,
+) => EffectScheduler<Result>;
 
 /** @public */
 export declare interface EffectScheduler<Result> {
-    /** @internal */
-    /**
-     * Whether this scheduler is attached and actively listening to its parents.
-     * @public
-     */
-    readonly isActivelyListening: boolean;
-    /* Excluded from this release type: lastTraversedEpoch */
-    /** @public */
-    readonly name: string;
-    /* Excluded from this release type: __debug_ancestor_epochs__ */
-    /**
-     * The number of times this effect has been scheduled.
-     * @public
-     */
-    readonly scheduleCount: number;
-    /* Excluded from this release type: parentSet */
-    /* Excluded from this release type: parentEpochs */
-    /* Excluded from this release type: parents */
-    /* Excluded from this release type: maybeScheduleEffect */
-    /* Excluded from this release type: scheduleEffect */
-    /* Excluded from this release type: maybeExecute */
-    /**
-     * Makes this scheduler become 'actively listening' to its parents.
-     * If it has been executed before it will immediately become eligible to receive 'maybeScheduleEffect' calls.
-     * If it has not executed before it will need to be manually executed once to become eligible for scheduling, i.e. by calling `EffectScheduler.execute`.
-     * @public
-     */
-    attach(): void;
-    /**
-     * Makes this scheduler stop 'actively listening' to its parents.
-     * It will no longer be eligible to receive 'maybeScheduleEffect' calls until `EffectScheduler.attach` is called again.
-     */
-    detach(): void;
-    /**
-     * Executes the effect immediately and returns the result.
-     * @returns The result of the effect.
-     */
-    execute(): Result;
+	/** @internal */
+	/**
+	 * Whether this scheduler is attached and actively listening to its parents.
+	 * @public
+	 */
+	readonly isActivelyListening: boolean;
+	/* Excluded from this release type: lastTraversedEpoch */
+	/** @public */
+	readonly name: string;
+	/* Excluded from this release type: __debug_ancestor_epochs__ */
+	/**
+	 * The number of times this effect has been scheduled.
+	 * @public
+	 */
+	readonly scheduleCount: number;
+	/* Excluded from this release type: parentSet */
+	/* Excluded from this release type: parentEpochs */
+	/* Excluded from this release type: parents */
+	/* Excluded from this release type: maybeScheduleEffect */
+	/* Excluded from this release type: scheduleEffect */
+	/* Excluded from this release type: maybeExecute */
+	/**
+	 * Makes this scheduler become 'actively listening' to its parents.
+	 * If it has been executed before it will immediately become eligible to receive 'maybeScheduleEffect' calls.
+	 * If it has not executed before it will need to be manually executed once to become eligible for scheduling, i.e. by calling `EffectScheduler.execute`.
+	 * @public
+	 */
+	attach(): void;
+	/**
+	 * Makes this scheduler stop 'actively listening' to its parents.
+	 * It will no longer be eligible to receive 'maybeScheduleEffect' calls until `EffectScheduler.attach` is called again.
+	 */
+	detach(): void;
+	/**
+	 * Executes the effect immediately and returns the result.
+	 * @returns The result of the effect.
+	 */
+	execute(): Result;
 }
 
 /** @public */
 export declare interface EffectSchedulerOptions {
-    /**
-     * scheduleEffect is a function that will be called when the effect is scheduled.
-     *
-     * It can be used to defer running effects until a later time, for example to batch them together with requestAnimationFrame.
-     *
-     *
-     * @example
-     * ```ts
-     * let isRafScheduled = false
-     * const scheduledEffects: Array<() => void> = []
-     * const scheduleEffect = (runEffect: () => void) => {
-     * 	scheduledEffects.push(runEffect)
-     * 	if (!isRafScheduled) {
-     * 		isRafScheduled = true
-     * 		requestAnimationFrame(() => {
-     * 			isRafScheduled = false
-     * 			scheduledEffects.forEach((runEffect) => runEffect())
-     * 			scheduledEffects.length = 0
-     * 		})
-     * 	}
-     * }
-     * const stop = react('set page title', () => {
-     * 	document.title = doc.title,
-     * }, scheduleEffect)
-     * ```
-     *
-     * @param execute - A function that will execute the effect.
-     * @returns
-     */
-    scheduleEffect?: (execute: () => void) => void;
+	/**
+	 * scheduleEffect is a function that will be called when the effect is scheduled.
+	 *
+	 * It can be used to defer running effects until a later time, for example to batch them together with requestAnimationFrame.
+	 *
+	 *
+	 * @example
+	 * ```ts
+	 * let isRafScheduled = false
+	 * const scheduledEffects: Array<() => void> = []
+	 * const scheduleEffect = (runEffect: () => void) => {
+	 * 	scheduledEffects.push(runEffect)
+	 * 	if (!isRafScheduled) {
+	 * 		isRafScheduled = true
+	 * 		requestAnimationFrame(() => {
+	 * 			isRafScheduled = false
+	 * 			scheduledEffects.forEach((runEffect) => runEffect())
+	 * 			scheduledEffects.length = 0
+	 * 		})
+	 * 	}
+	 * }
+	 * const stop = react('set page title', () => {
+	 * 	document.title = doc.title,
+	 * }, scheduleEffect)
+	 * ```
+	 *
+	 * @param execute - A function that will execute the effect.
+	 * @returns
+	 */
+	scheduleEffect?: (execute: () => void) => void;
 }
 
 /**
@@ -342,7 +378,10 @@ export declare const EMPTY_ARRAY: [];
  * @param propertyName - The property name
  * @public
  */
-export declare function getComputedInstance<Obj extends object, Prop extends keyof Obj>(obj: Obj, propertyName: Prop): Computed<Obj[Prop]>;
+export declare function getComputedInstance<
+	Obj extends object,
+	Prop extends keyof Obj,
+>(obj: Obj, propertyName: Prop): Computed<Obj[Prop]>;
 
 /**
  * Returns true if the given value is an {@link Atom}.
@@ -406,7 +445,11 @@ export declare function isUninitialized(value: any): value is UNINITIALIZED;
  *
  * @public
  */
-export declare function react(name: string, fn: (lastReactedEpoch: number) => any, options?: EffectSchedulerOptions): () => void;
+export declare function react(
+	name: string,
+	fn: (lastReactedEpoch: number) => any,
+	options?: EffectSchedulerOptions,
+): () => void;
 
 /**
  * The reactor is a user-friendly interface for starting and stopping an `EffectScheduler`.
@@ -419,27 +462,25 @@ export declare function react(name: string, fn: (lastReactedEpoch: number) => an
  * @public
  */
 export declare interface Reactor<T = unknown> {
-    /**
-     * The underlying effect scheduler.
-     * @public
-     */
-    scheduler: EffectScheduler<T>;
-    /**
-     * Start the scheduler. The first time this is called the effect will be scheduled immediately.
-     *
-     * If the reactor is stopped, calling this will start the scheduler again but will only execute the effect if any of its parents have changed since it was stopped.
-     *
-     * If you need to force re-execution of the effect, pass `{ force: true }`.
-     * @public
-     */
-    start(options?: {
-        force?: boolean;
-    }): void;
-    /**
-     * Stop the scheduler.
-     * @public
-     */
-    stop(): void;
+	/**
+	 * The underlying effect scheduler.
+	 * @public
+	 */
+	scheduler: EffectScheduler<T>;
+	/**
+	 * Start the scheduler. The first time this is called the effect will be scheduled immediately.
+	 *
+	 * If the reactor is stopped, calling this will start the scheduler again but will only execute the effect if any of its parents have changed since it was stopped.
+	 *
+	 * If you need to force re-execution of the effect, pass `{ force: true }`.
+	 * @public
+	 */
+	start(options?: { force?: boolean }): void;
+	/**
+	 * Stop the scheduler.
+	 * @public
+	 */
+	stop(): void;
 }
 
 /**
@@ -447,7 +488,11 @@ export declare interface Reactor<T = unknown> {
  *
  * @public
  */
-export declare function reactor<Result>(name: string, fn: (lastReactedEpoch: number) => Result, options?: EffectSchedulerOptions): Reactor<Result>;
+export declare function reactor<Result>(
+	name: string,
+	fn: (lastReactedEpoch: number) => Result,
+	options?: EffectSchedulerOptions,
+): Reactor<Result>;
 
 /** @public */
 export declare const RESET_VALUE: unique symbol;
@@ -466,33 +511,33 @@ export declare type RESET_VALUE = typeof RESET_VALUE;
  * @public
  */
 export declare interface Signal<Value, Diff = unknown> {
-    /**
-     * The name of the signal. This is used at runtime for debugging and perf profiling only. It does not need to be globally unique.
-     */
-    name: string;
-    /**
-     * The current value of the signal. This is a reactive value, and will update when the signal changes.
-     * Any computed signal that depends on this signal will be lazily recomputed if this signal changes.
-     * Any effect that depends on this signal will be rescheduled if this signal changes.
-     */
-    get(): Value;
-    /**
-     * The epoch when this signal's value last changed. Note that this is not the same as when the value was last computed.
-     * A signal may recompute it's value without changing it.
-     */
-    lastChangedEpoch: number;
-    /**
-     * Returns the sequence of diffs between the the value at the given epoch and the current value.
-     * Returns the `RESET_VALUE` constant if there is not enough information to compute the diff sequence.
-     * @param epoch - The epoch to get diffs since.
-     */
-    getDiffSince(epoch: number): Diff[] | RESET_VALUE;
-    /**
-     * Returns the current value of the signal without capturing it as a dependency.
-     * Use this if you need to retrieve the signal's value in a hot loop where the performance overhead of dependency tracking is too high.
-     */
-    __unsafe__getWithoutCapture(ignoreErrors?: boolean): Value;
-    /* Excluded from this release type: children */
+	/**
+	 * The name of the signal. This is used at runtime for debugging and perf profiling only. It does not need to be globally unique.
+	 */
+	name: string;
+	/**
+	 * The current value of the signal. This is a reactive value, and will update when the signal changes.
+	 * Any computed signal that depends on this signal will be lazily recomputed if this signal changes.
+	 * Any effect that depends on this signal will be rescheduled if this signal changes.
+	 */
+	get(): Value;
+	/**
+	 * The epoch when this signal's value last changed. Note that this is not the same as when the value was last computed.
+	 * A signal may recompute it's value without changing it.
+	 */
+	lastChangedEpoch: number;
+	/**
+	 * Returns the sequence of diffs between the the value at the given epoch and the current value.
+	 * Returns the `RESET_VALUE` constant if there is not enough information to compute the diff sequence.
+	 * @param epoch - The epoch to get diffs since.
+	 */
+	getDiffSince(epoch: number): Diff[] | RESET_VALUE;
+	/**
+	 * Returns the current value of the signal without capturing it as a dependency.
+	 * Use this if you need to retrieve the signal's value in a hot loop where the performance overhead of dependency tracking is too high.
+	 */
+	__unsafe__getWithoutCapture(ignoreErrors?: boolean): Value;
+	/* Excluded from this release type: children */
 }
 
 /**
@@ -639,16 +684,19 @@ export declare function whyAmIRunning(): void;
 
 /** @public */
 export declare const WithDiff: {
-    new <Value, Diff>(value: Value, diff: Diff): {
-        diff: Diff;
-        value: Value;
-    };
+	new <Value, Diff>(
+		value: Value,
+		diff: Diff,
+	): {
+		diff: Diff;
+		value: Value;
+	};
 };
 
 /** @public */
 export declare interface WithDiff<Value, Diff> {
-    value: Value;
-    diff: Diff;
+	value: Value;
+	diff: Diff;
 }
 
 /**
@@ -673,6 +721,9 @@ export declare interface WithDiff<Value, Diff> {
  * @param diff - The diff.
  * @public
  */
-export declare function withDiff<Value, Diff>(value: Value, diff: Diff): WithDiff<Value, Diff>;
+export declare function withDiff<Value, Diff>(
+	value: Value,
+	diff: Diff,
+): WithDiff<Value, Diff>;
 
-export { }
+export {};

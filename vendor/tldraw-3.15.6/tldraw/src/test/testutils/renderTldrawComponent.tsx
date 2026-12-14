@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
-import { Editor, promiseWithResolve } from '@tldraw/editor'
-import { ReactElement } from 'react'
+import { render } from "@testing-library/react";
+import { Editor, promiseWithResolve } from "@tldraw/editor";
+import { ReactElement } from "react";
 
 /**
  * Render a <Tldraw /> component and wait for it to become ready. By default, this includes waiting
@@ -15,23 +15,23 @@ import { ReactElement } from 'react'
  */
 export async function renderTldrawComponent(
 	element: ReactElement,
-	{ waitForPatterns }: { waitForPatterns: boolean }
+	{ waitForPatterns }: { waitForPatterns: boolean },
 ) {
-	const result = render(element)
-	await result.findAllByTestId('canvas')
-	if (waitForPatterns) await result.findByTestId('ready-pattern-fill-defs')
-	return result
+	const result = render(element);
+	await result.findAllByTestId("canvas");
+	if (waitForPatterns) await result.findByTestId("ready-pattern-fill-defs");
+	return result;
 }
 
 export async function renderTldrawComponentWithEditor(
 	cb: (onMount: (editor: Editor) => void) => ReactElement,
-	opts: { waitForPatterns: boolean }
+	opts: { waitForPatterns: boolean },
 ) {
-	const editorPromise = promiseWithResolve<Editor>()
+	const editorPromise = promiseWithResolve<Editor>();
 	const element = cb((editor) => {
-		editorPromise.resolve(editor)
-	})
-	const rendered = await renderTldrawComponent(element, opts)
-	const editor = await editorPromise
-	return { editor, rendered }
+		editorPromise.resolve(editor);
+	});
+	const rendered = await renderTldrawComponent(element, opts);
+	const editor = await editorPromise;
+	return { editor, rendered };
 }

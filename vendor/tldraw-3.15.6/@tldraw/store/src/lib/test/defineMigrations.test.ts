@@ -1,37 +1,37 @@
-import { defineMigrations } from '../migrate'
+import { defineMigrations } from "../migrate";
 
 const Versions = {
 	Initial: 0,
 	January: 1,
 	February: 2,
 	March: 3,
-} as const
+} as const;
 
-describe('define migrations tests', () => {
-	it('defines migrations', () => {
+describe("define migrations tests", () => {
+	it("defines migrations", () => {
 		expect(() => {
 			// no versions
 			// eslint-disable-next-line @typescript-eslint/no-deprecated
 			defineMigrations({
 				firstVersion: Versions.Initial,
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// no versions
 			// eslint-disable-next-line @typescript-eslint/no-deprecated
 			defineMigrations({
 				firstVersion: Versions.February,
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// empty migrators
 			// eslint-disable-next-line @typescript-eslint/no-deprecated
 			defineMigrations({
 				migrators: {},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// no versions!
@@ -43,8 +43,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// wrong current version!
@@ -57,8 +57,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// eslint-disable-next-line @typescript-eslint/no-deprecated
@@ -76,8 +76,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// can't provide only first version
@@ -85,8 +85,8 @@ describe('define migrations tests', () => {
 			defineMigrations({
 				firstVersion: Versions.January,
 				migrators: {},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// same version
@@ -95,8 +95,8 @@ describe('define migrations tests', () => {
 				firstVersion: Versions.Initial,
 				currentVersion: Versions.Initial,
 				migrators: {},
-			})
-		}).toThrow()
+			});
+		}).toThrow();
 
 		expect(() => {
 			// only first version
@@ -104,8 +104,8 @@ describe('define migrations tests', () => {
 			defineMigrations({
 				firstVersion: Versions.January,
 				migrators: {},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// missing only version
@@ -114,8 +114,8 @@ describe('define migrations tests', () => {
 				firstVersion: Versions.January,
 				currentVersion: Versions.January,
 				migrators: {},
-			})
-		}).toThrow()
+			});
+		}).toThrow();
 
 		expect(() => {
 			// only version, explicit start and current
@@ -129,8 +129,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).toThrow()
+			});
+		}).toThrow();
 
 		expect(() => {
 			// missing later versions
@@ -139,8 +139,8 @@ describe('define migrations tests', () => {
 				firstVersion: Versions.January,
 				currentVersion: Versions.February,
 				migrators: {},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// missing later versions
@@ -154,8 +154,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// missing earlier versions
@@ -169,8 +169,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// got em all
@@ -188,8 +188,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// got em all starting later
@@ -207,8 +207,8 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
+			});
+		}).not.toThrow();
 
 		expect(() => {
 			// first migration should be first version + 1
@@ -226,7 +226,7 @@ describe('define migrations tests', () => {
 						down: (rec: any) => rec,
 					},
 				},
-			})
-		}).not.toThrow()
-	})
-})
+			});
+		}).not.toThrow();
+	});
+});

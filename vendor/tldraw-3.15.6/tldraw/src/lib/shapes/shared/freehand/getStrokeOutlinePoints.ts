@@ -1,52 +1,52 @@
-import { Vec } from '@tldraw/editor'
-import type { StrokeOptions, StrokePoint } from './types'
+import { Vec } from "@tldraw/editor";
+import type { StrokeOptions, StrokePoint } from "./types";
 
-const { PI } = Math
+const { PI } = Math;
 
 // Browser strokes seem to be off if PI is regular, a tiny offset seems to fix it
-const FIXED_PI = PI + 0.0001
+const FIXED_PI = PI + 0.0001;
 
 /**
  * @internal
  */
 export function getStrokeOutlineTracks(
 	strokePoints: StrokePoint[],
-	options: StrokeOptions = {}
+	options: StrokeOptions = {},
 ): { left: Vec[]; right: Vec[] } {
-	const { size = 16, smoothing = 0.5 } = options
+	const { size = 16, smoothing = 0.5 } = options;
 
 	// We can't do anything with an empty array or a stroke with negative size.
 	if (strokePoints.length === 0 || size <= 0) {
-		return { left: [], right: [] }
+		return { left: [], right: [] };
 	}
 
-	const firstStrokePoint = strokePoints[0]
-	const lastStrokePoint = strokePoints[strokePoints.length - 1]
+	const firstStrokePoint = strokePoints[0];
+	const lastStrokePoint = strokePoints[strokePoints.length - 1];
 
 	// The total length of the line
-	const totalLength = lastStrokePoint.runningLength
+	const totalLength = lastStrokePoint.runningLength;
 
 	// The minimum allowed distance between points (squared)
-	const minDistance = Math.pow(size * smoothing, 2)
+	const minDistance = Math.pow(size * smoothing, 2);
 
 	// Our collected left and right points
-	const leftPts: Vec[] = []
-	const rightPts: Vec[] = []
+	const leftPts: Vec[] = [];
+	const rightPts: Vec[] = [];
 
 	// Previous vector
-	let prevVector = strokePoints[0].vector
+	let prevVector = strokePoints[0].vector;
 
 	// Previous left and right points
-	let pl = strokePoints[0].point
-	let pr = pl
+	let pl = strokePoints[0].point;
+	let pr = pl;
 
 	// Temporary left and right points
-	let tl = pl
-	let tr = pr
+	let tl = pl;
+	let tr = pr;
 
 	// Keep track of whether the previous point is a sharp corner
 	// ... so that we don't detect the same corner twice
-	let isPrevPointSharpCorner = false
+	let isPrevPointSharpCorner = false;
 
 	/*
     Find the outline's left and right points
@@ -55,11 +55,11 @@ export function getStrokeOutlineTracks(
     skipping the first and last pointsm, which will get caps later on.
   */
 
-	let strokePoint: StrokePoint
+	let strokePoint: StrokePoint;
 
 	for (let i = 0; i < strokePoints.length; i++) {
-		strokePoint = strokePoints[i]
-		const { point, vector } = strokePoints[i]
+		strokePoint = strokePoints[i];
+		const { point, vector } = strokePoints[i];
 
 		/*
       Handle sharp corners
@@ -69,65 +69,71 @@ export function getStrokeOutlineTracks(
       draw a cap at the current point.
     */
 
-		const prevDpr = strokePoint.vector.dpr(prevVector)
-		const nextVector = (i < strokePoints.length - 1 ? strokePoints[i + 1] : strokePoints[i]).vector
-		const nextDpr = i < strokePoints.length - 1 ? nextVector.dpr(strokePoint.vector) : 1
+		const prevDpr = strokePoint.vector.dpr(prevVector);
+		const nextVector = (
+			i < strokePoints.length - 1 ? strokePoints[i + 1] : strokePoints[i]
+		).vector;
+		const nextDpr =
+			i < strokePoints.length - 1 ? nextVector.dpr(strokePoint.vector) : 1;
 
-		const isPointSharpCorner = prevDpr < 0 && !isPrevPointSharpCorner
-		const isNextPointSharpCorner = nextDpr !== null && nextDpr < 0.2
+		const isPointSharpCorner = prevDpr < 0 && !isPrevPointSharpCorner;
+		const isNextPointSharpCorner = nextDpr !== null && nextDpr < 0.2;
 
 		if (isPointSharpCorner || isNextPointSharpCorner) {
 			// It's a sharp corner. Draw a rounded cap and move on to the next point
 			// Considering saving these and drawing them later? So that we can avoid
 			// crossing future points.
 
-			if (nextDpr > -0.62 && totalLength - strokePoint.runningLength > strokePoint.radius) {
+			if (
+				nextDpr > -0.62 &&
+				totalLength - strokePoint.runningLength > strokePoint.radius
+			) {
 				// Draw a "soft" corner
-				const offset = prevVector.clone().mul(strokePoint.radius)
-				const cpr = prevVector.clone().cpr(nextVector)
+				const offset = prevVector.clone().mul(strokePoint.radius);
+				const cpr = prevVector.clone().cpr(nextVector);
 
 				if (cpr < 0) {
-					tl = Vec.Add(point, offset)
-					tr = Vec.Sub(point, offset)
+					tl = Vec.Add(point, offset);
+					tr = Vec.Sub(point, offset);
 				} else {
-					tl = Vec.Sub(point, offset)
-					tr = Vec.Add(point, offset)
+					tl = Vec.Sub(point, offset);
+					tr = Vec.Add(point, offset);
 				}
 
-				leftPts.push(tl)
-				rightPts.push(tr)
+				leftPts.push(tl);
+				rightPts.push(tr);
 			} else {
 				// Draw a "sharp" corner
-				const offset = prevVector.clone().mul(strokePoint.radius).per()
-				const start = Vec.Sub(strokePoint.input, offset)
+				const offset = prevVector.clone().mul(strokePoint.radius).per();
+				const start = Vec.Sub(strokePoint.input, offset);
 
 				for (let step = 1 / 13, t = 0; t < 1; t += step) {
-					tl = Vec.RotWith(start, strokePoint.input, FIXED_PI * t)
-					leftPts.push(tl)
+					tl = Vec.RotWith(start, strokePoint.input, FIXED_PI * t);
+					leftPts.push(tl);
 
-					tr = Vec.RotWith(start, strokePoint.input, FIXED_PI + FIXED_PI * -t)
-					rightPts.push(tr)
+					tr = Vec.RotWith(start, strokePoint.input, FIXED_PI + FIXED_PI * -t);
+					rightPts.push(tr);
 				}
 			}
 
-			pl = tl
-			pr = tr
+			pl = tl;
+			pr = tr;
 
 			if (isNextPointSharpCorner) {
-				isPrevPointSharpCorner = true
+				isPrevPointSharpCorner = true;
 			}
 
-			continue
+			continue;
 		}
 
-		isPrevPointSharpCorner = false
+		isPrevPointSharpCorner = false;
 
 		if (strokePoint === firstStrokePoint || strokePoint === lastStrokePoint) {
-			const offset = Vec.Per(vector).mul(strokePoint.radius)
-			leftPts.push(Vec.Sub(point, offset))
-			rightPts.push(Vec.Add(point, offset))
+			const offset = Vec.Per(vector).mul(strokePoint.radius);
+			leftPts.push(Vec.Sub(point, offset));
+			rightPts.push(Vec.Add(point, offset));
 
-			continue
+			continue;
 		}
 
 		/* 
@@ -140,26 +146,28 @@ export function getStrokeOutlineTracks(
       points array.
     */
 
-		const offset = Vec.Lrp(nextVector, vector, nextDpr).per().mul(strokePoint.radius)
+		const offset = Vec.Lrp(nextVector, vector, nextDpr)
+			.per()
+			.mul(strokePoint.radius);
 
-		tl = Vec.Sub(point, offset)
+		tl = Vec.Sub(point, offset);
 
 		if (i <= 1 || Vec.Dist2(pl, tl) > minDistance) {
-			leftPts.push(tl)
-			pl = tl
+			leftPts.push(tl);
+			pl = tl;
 		}
 
-		tr = Vec.Add(point, offset)
+		tr = Vec.Add(point, offset);
 
 		if (i <= 1 || Vec.Dist2(pr, tr) > minDistance) {
-			rightPts.push(tr)
-			pr = tr
+			rightPts.push(tr);
+			pr = tr;
 		}
 
 		// Set variables for next iteration
-		prevVector = vector
+		prevVector = vector;
 
-		continue
+		continue;
 	}
 
 	/*
@@ -171,7 +179,7 @@ export function getStrokeOutlineTracks(
 	return {
 		left: leftPts,
 		right: rightPts,
-	}
+	};
 }
 
 /**
@@ -185,41 +193,44 @@ export function getStrokeOutlineTracks(
  */
 export function getStrokeOutlinePoints(
 	strokePoints: StrokePoint[],
-	options: StrokeOptions = {}
+	options: StrokeOptions = {},
 ): Vec[] {
-	const { size = 16, start = {}, end = {}, last: isComplete = false } = options
+	const { size = 16, start = {}, end = {}, last: isComplete = false } = options;
 
-	const { cap: capStart = true } = start
-	const { cap: capEnd = true } = end
+	const { cap: capStart = true } = start;
+	const { cap: capEnd = true } = end;
 
 	// We can't do anything with an empty array or a stroke with negative size.
 	if (strokePoints.length === 0 || size <= 0) {
-		return []
+		return [];
 	}
 
-	const firstStrokePoint = strokePoints[0]
-	const lastStrokePoint = strokePoints[strokePoints.length - 1]
+	const firstStrokePoint = strokePoints[0];
+	const lastStrokePoint = strokePoints[strokePoints.length - 1];
 
 	// The total length of the line
-	const totalLength = lastStrokePoint.runningLength
+	const totalLength = lastStrokePoint.runningLength;
 
 	const taperStart =
 		start.taper === false
 			? 0
 			: start.taper === true
 				? Math.max(size, totalLength)
-				: (start.taper as number)
+				: (start.taper as number);
 
 	const taperEnd =
 		end.taper === false
 			? 0
 			: end.taper === true
 				? Math.max(size, totalLength)
-				: (end.taper as number)
+				: (end.taper as number);
 
 	// The minimum allowed distance between points (squared)
 	// Our collected left and right points
-	const { left: leftPts, right: rightPts } = getStrokeOutlineTracks(strokePoints, options)
+	const { left: leftPts, right: rightPts } = getStrokeOutlineTracks(
+		strokePoints,
+		options,
+	);
 
 	/*
     Drawing caps
@@ -229,12 +240,12 @@ export function getStrokeOutlinePoints(
     may have dots for very short lines.
   */
 
-	const firstPoint = firstStrokePoint.point
+	const firstPoint = firstStrokePoint.point;
 
 	const lastPoint =
 		strokePoints.length > 1
 			? strokePoints[strokePoints.length - 1].point
-			: Vec.AddXY(firstStrokePoint.point, 1, 1)
+			: Vec.AddXY(firstStrokePoint.point, 1, 1);
 
 	/* 
     Draw a dot for very short or completed strokes
@@ -249,13 +260,16 @@ export function getStrokeOutlinePoints(
 		if (!(taperStart || taperEnd) || isComplete) {
 			const start = Vec.Add(
 				firstPoint,
-				Vec.Sub(firstPoint, lastPoint).uni().per().mul(-firstStrokePoint.radius)
-			)
-			const dotPts: Vec[] = []
+				Vec.Sub(firstPoint, lastPoint)
+					.uni()
+					.per()
+					.mul(-firstStrokePoint.radius),
+			);
+			const dotPts: Vec[] = [];
 			for (let step = 1 / 13, t = step; t <= 1; t += step) {
-				dotPts.push(Vec.RotWith(start, firstPoint, FIXED_PI * 2 * t))
+				dotPts.push(Vec.RotWith(start, firstPoint, FIXED_PI * 2 * t));
 			}
-			return dotPts
+			return dotPts;
 		}
 	}
 
@@ -268,27 +282,27 @@ export function getStrokeOutlinePoints(
     Finally remove the first left and right points. :psyduck:
   */
 
-	const startCap: Vec[] = []
+	const startCap: Vec[] = [];
 	if (taperStart || (taperEnd && strokePoints.length === 1)) {
 		// The start point is tapered, noop
 	} else if (capStart) {
 		// Draw the round cap - add thirteen points rotating the right point around the start point to the left point
 		for (let step = 1 / 8, t = step; t <= 1; t += step) {
-			const pt = Vec.RotWith(rightPts[0], firstPoint, FIXED_PI * t)
-			startCap.push(pt)
+			const pt = Vec.RotWith(rightPts[0], firstPoint, FIXED_PI * t);
+			startCap.push(pt);
 		}
 	} else {
 		// Draw the flat cap - add a point to the left and right of the start point
-		const cornersVector = Vec.Sub(leftPts[0], rightPts[0])
-		const offsetA = Vec.Mul(cornersVector, 0.5)
-		const offsetB = Vec.Mul(cornersVector, 0.51)
+		const cornersVector = Vec.Sub(leftPts[0], rightPts[0]);
+		const offsetA = Vec.Mul(cornersVector, 0.5);
+		const offsetB = Vec.Mul(cornersVector, 0.51);
 
 		startCap.push(
 			Vec.Sub(firstPoint, offsetA),
 			Vec.Sub(firstPoint, offsetB),
 			Vec.Add(firstPoint, offsetB),
-			Vec.Add(firstPoint, offsetA)
-		)
+			Vec.Add(firstPoint, offsetA),
+		);
 	}
 
 	/*
@@ -301,17 +315,20 @@ export function getStrokeOutlinePoints(
     sharp end turns.
   */
 
-	const endCap: Vec[] = []
-	const direction = lastStrokePoint.vector.clone().per().neg()
+	const endCap: Vec[] = [];
+	const direction = lastStrokePoint.vector.clone().per().neg();
 
 	if (taperEnd || (taperStart && strokePoints.length === 1)) {
 		// Tapered end - push the last point to the line
-		endCap.push(lastPoint)
+		endCap.push(lastPoint);
 	} else if (capEnd) {
 		// Draw the round end cap
-		const start = Vec.Add(lastPoint, Vec.Mul(direction, lastStrokePoint.radius))
+		const start = Vec.Add(
+			lastPoint,
+			Vec.Mul(direction, lastStrokePoint.radius),
+		);
 		for (let step = 1 / 29, t = step; t < 1; t += step) {
-			endCap.push(Vec.RotWith(start, lastPoint, FIXED_PI * 3 * t))
+			endCap.push(Vec.RotWith(start, lastPoint, FIXED_PI * 3 * t));
 		}
 	} else {
 		// Draw the flat end cap
@@ -319,8 +336,8 @@ export function getStrokeOutlinePoints(
 			Vec.Add(lastPoint, Vec.Mul(direction, lastStrokePoint.radius)),
 			Vec.Add(lastPoint, Vec.Mul(direction, lastStrokePoint.radius * 0.99)),
 			Vec.Sub(lastPoint, Vec.Mul(direction, lastStrokePoint.radius * 0.99)),
-			Vec.Sub(lastPoint, Vec.Mul(direction, lastStrokePoint.radius))
-		)
+			Vec.Sub(lastPoint, Vec.Mul(direction, lastStrokePoint.radius)),
+		);
 	}
 
 	/*
@@ -329,5 +346,5 @@ export function getStrokeOutlinePoints(
     complete the start cap.
   */
 
-	return leftPts.concat(endCap, rightPts.reverse(), startCap)
+	return leftPts.concat(endCap, rightPts.reverse(), startCap);
 }

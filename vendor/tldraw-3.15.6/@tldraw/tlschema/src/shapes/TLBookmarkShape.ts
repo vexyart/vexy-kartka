@@ -1,20 +1,23 @@
-import { T } from '@tldraw/validate'
-import { assetIdValidator } from '../assets/TLBaseAsset'
-import { TLAssetId } from '../records/TLAsset'
-import { createShapePropsMigrationIds, createShapePropsMigrationSequence } from '../records/TLShape'
-import { RecordProps } from '../recordsWithProps'
-import { TLBaseShape } from './TLBaseShape'
+import { T } from "@tldraw/validate";
+import { assetIdValidator } from "../assets/TLBaseAsset";
+import { TLAssetId } from "../records/TLAsset";
+import {
+	createShapePropsMigrationIds,
+	createShapePropsMigrationSequence,
+} from "../records/TLShape";
+import { RecordProps } from "../recordsWithProps";
+import { TLBaseShape } from "./TLBaseShape";
 
 /** @public */
 export interface TLBookmarkShapeProps {
-	w: number
-	h: number
-	assetId: TLAssetId | null
-	url: string
+	w: number;
+	h: number;
+	assetId: TLAssetId | null;
+	url: string;
 }
 
 /** @public */
-export type TLBookmarkShape = TLBaseShape<'bookmark', TLBookmarkShapeProps>
+export type TLBookmarkShape = TLBaseShape<"bookmark", TLBookmarkShapeProps>;
 
 /** @public */
 export const bookmarkShapeProps: RecordProps<TLBookmarkShape> = {
@@ -22,14 +25,14 @@ export const bookmarkShapeProps: RecordProps<TLBookmarkShape> = {
 	h: T.nonZeroNumber,
 	assetId: assetIdValidator.nullable(),
 	url: T.linkUrl,
-}
+};
 
-const Versions = createShapePropsMigrationIds('bookmark', {
+const Versions = createShapePropsMigrationIds("bookmark", {
 	NullAssetId: 1,
 	MakeUrlsValid: 2,
-})
+});
 
-export { Versions as bookmarkShapeVersions }
+export { Versions as bookmarkShapeVersions };
 
 /** @public */
 export const bookmarkShapeMigrations = createShapePropsMigrationSequence({
@@ -38,16 +41,16 @@ export const bookmarkShapeMigrations = createShapePropsMigrationSequence({
 			id: Versions.NullAssetId,
 			up: (props) => {
 				if (props.assetId === undefined) {
-					props.assetId = null
+					props.assetId = null;
 				}
 			},
-			down: 'retired',
+			down: "retired",
 		},
 		{
 			id: Versions.MakeUrlsValid,
 			up: (props) => {
 				if (!T.linkUrl.isValid(props.url)) {
-					props.url = ''
+					props.url = "";
 				}
 			},
 			down: (_props) => {
@@ -55,4 +58,4 @@ export const bookmarkShapeMigrations = createShapePropsMigrationSequence({
 			},
 		},
 	],
-})
+});

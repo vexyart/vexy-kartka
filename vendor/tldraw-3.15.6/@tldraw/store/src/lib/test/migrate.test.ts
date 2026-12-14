@@ -1,20 +1,20 @@
-import { SerializedStore } from '../Store'
-import { testSchemaV0 } from './testSchema.v0'
-import { testSchemaV1 } from './testSchema.v1'
+import { SerializedStore } from "../Store";
+import { testSchemaV0 } from "./testSchema.v0";
+import { testSchemaV1 } from "./testSchema.v1";
 
-const serializedV0Schenma = testSchemaV0.serialize()
-const serializedV1Schenma = testSchemaV1.serialize()
+const serializedV0Schenma = testSchemaV0.serialize();
+const serializedV1Schenma = testSchemaV1.serialize();
 
-test('serializedV0Schenma', () => {
+test("serializedV0Schenma", () => {
 	expect(serializedV0Schenma).toMatchInlineSnapshot(`
 		{
 		  "schemaVersion": 2,
 		  "sequences": {},
 		}
-	`)
-})
+	`);
+});
 
-test('serializedV1Schenma', () => {
+test("serializedV1Schenma", () => {
 	expect(serializedV1Schenma).toMatchInlineSnapshot(`
 		{
 		  "schemaVersion": 2,
@@ -26,79 +26,79 @@ test('serializedV1Schenma', () => {
 		    "com.tldraw.user": 2,
 		  },
 		}
-	`)
-})
+	`);
+});
 
-test('unknown types fail', () => {
+test("unknown types fail", () => {
 	expect(
 		testSchemaV1.migratePersistedRecord(
 			{
-				id: 'whatevere',
-				typeName: 'steve',
+				id: "whatevere",
+				typeName: "steve",
 			} as any,
 			serializedV0Schenma,
-			'up'
-		)
+			"up",
+		),
 	).toMatchObject({
-		type: 'error',
-	})
+		type: "error",
+	});
 
 	expect(
 		testSchemaV1.migratePersistedRecord(
 			{
-				id: 'whatevere',
-				typeName: 'jeff',
+				id: "whatevere",
+				typeName: "jeff",
 			} as any,
 			serializedV0Schenma,
-			'down'
-		)
+			"down",
+		),
 	).toMatchObject({
-		type: 'error',
-	})
-})
+		type: "error",
+	});
+});
 
-test('migrating a whole store snapshot works', () => {
+test("migrating a whole store snapshot works", () => {
 	const serializedStore: SerializedStore<any> = {
-		'user-1': {
-			id: 'user-1',
-			typeName: 'user',
-			name: 'name',
+		"user-1": {
+			id: "user-1",
+			typeName: "user",
+			name: "name",
 		},
-		'shape-1': {
-			id: 'shape-1',
-			typeName: 'shape',
+		"shape-1": {
+			id: "shape-1",
+			typeName: "shape",
 			x: 0,
 			y: 0,
-			type: 'rectangle',
+			type: "rectangle",
 			props: {
 				width: 100,
 				height: 100,
 			},
 		},
-		'org-1': {
-			id: 'org-1',
-			typeName: 'org',
-			name: 'tldraw',
+		"org-1": {
+			id: "org-1",
+			typeName: "org",
+			name: "tldraw",
 		},
-	}
+	};
 
 	const result = testSchemaV1.migrateStoreSnapshot({
 		store: serializedStore,
 		schema: serializedV0Schenma,
-	})
+	});
 
-	if (result.type !== 'success') {
-		console.error(result)
-		throw new Error('Migration failed')
+	if (result.type !== "success") {
+		console.error(result);
+		throw new Error("Migration failed");
 	}
 
 	expect(result.value).toEqual({
-		'shape-1': {
-			id: 'shape-1',
-			typeName: 'shape',
+		"shape-1": {
+			id: "shape-1",
+			typeName: "shape",
 			x: 0,
 			y: 0,
-			type: 'rectangle',
+			type: "rectangle",
 			parentId: null,
 			rotation: 0,
 			props: {
@@ -107,12 +107,12 @@ test('migrating a whole store snapshot works', () => {
 				opacity: 1,
 			},
 		},
-		'user-1': {
-			id: 'user-1',
-			typeName: 'user',
-			name: 'name',
-			locale: 'en',
+		"user-1": {
+			id: "user-1",
+			typeName: "user",
+			name: "name",
+			locale: "en",
 			phoneNumber: null,
 		},
-	})
-})
+	});
+});

@@ -1,9 +1,7 @@
 import { useGetEmbedShapeUtil } from "./useGetEmbedDefinition.mjs";
 function useGetEmbedDefinitions() {
-  const embedUtil = useGetEmbedShapeUtil();
-  return embedUtil ? embedUtil.getEmbedDefinitions() : [];
+	const embedUtil = useGetEmbedShapeUtil();
+	return embedUtil ? embedUtil.getEmbedDefinitions() : [];
 }
-export {
-  useGetEmbedDefinitions
-};
+export { useGetEmbedDefinitions };
 //# sourceMappingURL=useGetEmbedDefinitions.mjs.map

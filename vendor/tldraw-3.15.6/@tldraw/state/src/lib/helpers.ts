@@ -1,4 +1,4 @@
-import { Child, Signal } from './types'
+import { Child, Signal } from "./types";
 
 /**
  * Get whether the given value is a child.
@@ -7,7 +7,7 @@ import { Child, Signal } from './types'
  * @returns True if the value is a child, false otherwise.
  */
 function isChild(x: any): x is Child {
-	return x && typeof x === 'object' && 'parents' in x
+	return x && typeof x === "object" && "parents" in x;
 }
 
 /**
@@ -19,15 +19,15 @@ function isChild(x: any): x is Child {
 export function haveParentsChanged(child: Child): boolean {
 	for (let i = 0, n = child.parents.length; i < n; i++) {
 		// Get the parent's value without capturing it.
-		child.parents[i].__unsafe__getWithoutCapture(true)
+		child.parents[i].__unsafe__getWithoutCapture(true);
 
 		// If the parent's epoch does not match the child's view of the parent's epoch, then the parent has changed.
 		if (child.parents[i].lastChangedEpoch !== child.parentEpochs[i]) {
-			return true
+			return true;
 		}
 	}
 
-	return false
+	return false;
 }
 
 /**
@@ -39,13 +39,13 @@ export function haveParentsChanged(child: Child): boolean {
 export function detach(parent: Signal<any>, child: Child) {
 	// If the child is not attached to the parent, do nothing.
 	if (!parent.children.remove(child)) {
-		return
+		return;
 	}
 
 	// If the parent has no more children, then detach the parent from its parents.
 	if (parent.children.isEmpty && isChild(parent)) {
 		for (let i = 0, n = parent.parents.length; i < n; i++) {
-			detach(parent.parents[i], parent)
+			detach(parent.parents[i], parent);
 		}
 	}
 }
@@ -59,13 +59,13 @@ export function detach(parent: Signal<any>, child: Child) {
 export function attach(parent: Signal<any>, child: Child) {
 	// If the child is already attached to the parent, do nothing.
 	if (!parent.children.add(child)) {
-		return
+		return;
 	}
 
 	// If the parent itself is a child, add the parent to the parent's parents.
 	if (isChild(parent)) {
 		for (let i = 0, n = parent.parents.length; i < n; i++) {
-			attach(parent.parents[i], parent)
+			attach(parent.parents[i], parent);
 		}
 	}
 }
@@ -78,23 +78,28 @@ export function attach(parent: Signal<any>, child: Child) {
  */
 export function equals(a: any, b: any): boolean {
 	const shallowEquals =
-		a === b || Object.is(a, b) || Boolean(a && b && typeof a.equals === 'function' && a.equals(b))
-	return shallowEquals
+		a === b ||
+		Object.is(a, b) ||
+		Boolean(a && b && typeof a.equals === "function" && a.equals(b));
+	return shallowEquals;
 }
 
-export declare function assertNever(x: never): never
+export declare function assertNever(x: never): never;
 
 export function singleton<T>(key: string, init: () => T): T {
-	const symbol = Symbol.for(`com.tldraw.state/${key}`)
-	const global = globalThis as any
-	global[symbol] ??= init()
-	return global[symbol]
+	const symbol = Symbol.for(`com.tldraw.state/${key}`);
+	const global = globalThis as any;
+	global[symbol] ??= init();
+	return global[symbol];
 }
 
 /**
  * @public
  */
-export const EMPTY_ARRAY: [] = singleton('empty_array', () => Object.freeze([]) as any)
+export const EMPTY_ARRAY: [] = singleton(
+	"empty_array",
+	() => Object.freeze([]) as any,
+);
 
 /**
  * Does this signal have any active reactors attached to it? When it changes, will it cause anything to run?
@@ -103,9 +108,9 @@ export const EMPTY_ARRAY: [] = singleton('empty_array', () => Object.freeze([]) 
 export function hasReactors(signal: Signal<any>) {
 	for (const child of signal.children) {
 		if (child.isActivelyListening) {
-			return true
+			return true;
 		}
 	}
 
-	return false
+	return false;
 }

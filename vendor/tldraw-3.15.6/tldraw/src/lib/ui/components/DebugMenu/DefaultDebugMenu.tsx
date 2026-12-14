@@ -1,22 +1,22 @@
-import { ReactNode } from 'react'
-import { TldrawUiButton } from '../primitives/Button/TldrawUiButton'
-import { TldrawUiButtonIcon } from '../primitives/Button/TldrawUiButtonIcon'
+import { ReactNode } from "react";
+import { TldrawUiButton } from "../primitives/Button/TldrawUiButton";
+import { TldrawUiButtonIcon } from "../primitives/Button/TldrawUiButtonIcon";
 import {
 	TldrawUiDropdownMenuContent,
 	TldrawUiDropdownMenuRoot,
 	TldrawUiDropdownMenuTrigger,
-} from '../primitives/TldrawUiDropdownMenu'
-import { TldrawUiMenuContextProvider } from '../primitives/menus/TldrawUiMenuContext'
-import { DefaultDebugMenuContent } from './DefaultDebugMenuContent'
+} from "../primitives/TldrawUiDropdownMenu";
+import { TldrawUiMenuContextProvider } from "../primitives/menus/TldrawUiMenuContext";
+import { DefaultDebugMenuContent } from "./DefaultDebugMenuContent";
 
 /** @public */
 export interface TLUiDebugMenuProps {
-	children?: ReactNode
+	children?: ReactNode;
 }
 
 /** @public @react */
 export function DefaultDebugMenu({ children }: TLUiDebugMenuProps) {
-	const content = children ?? <DefaultDebugMenuContent />
+	const content = children ?? <DefaultDebugMenuContent />;
 
 	return (
 		<TldrawUiDropdownMenuRoot id="debug">
@@ -31,5 +31,5 @@ export function DefaultDebugMenu({ children }: TLUiDebugMenuProps) {
 				</TldrawUiMenuContextProvider>
 			</TldrawUiDropdownMenuContent>
 		</TldrawUiDropdownMenuRoot>
-	)
+	);
 }

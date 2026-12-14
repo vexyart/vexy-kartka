@@ -1,7 +1,10 @@
 function isRecord(record) {
-  return typeof record === "object" && record !== null && "id" in record && "typeName" in record;
+	return (
+		typeof record === "object" &&
+		record !== null &&
+		"id" in record &&
+		"typeName" in record
+	);
 }
-export {
-  isRecord
-};
+export { isRecord };
 //# sourceMappingURL=BaseRecord.mjs.map

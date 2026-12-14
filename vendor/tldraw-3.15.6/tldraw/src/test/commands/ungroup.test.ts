@@ -6,12 +6,12 @@
 // 	editor =new TestEditor()
 // })
 
-it.todo('Ungroups any selected groups.')
+it.todo("Ungroups any selected groups.");
 
-it.todo('Does, undoes, and redoes.')
+it.todo("Does, undoes, and redoes.");
 
-describe('When ungrouping shapes', () => {
+describe("When ungrouping shapes", () => {
 	it.todo(
-		'Puts the grouped shapes as siblings with the highest sibling being at the z-index of the group'
-	)
-})
+		"Puts the grouped shapes as siblings with the highest sibling being at the z-index of the group",
+	);
+});

@@ -1,32 +1,35 @@
-import classNames from 'classnames'
-import * as React from 'react'
+import classNames from "classnames";
+import * as React from "react";
 import {
 	type GapsSnapIndicator,
 	type PointsSnapIndicator,
 	type SnapIndicator,
-} from '../../editor/managers/SnapManager/SnapManager'
-import { rangeIntersection } from '../../primitives/utils'
+} from "../../editor/managers/SnapManager/SnapManager";
+import { rangeIntersection } from "../../primitives/utils";
 
-function PointsSnapIndicator({ points, zoom }: { zoom: number } & PointsSnapIndicator) {
-	const l = 2.5 / zoom
+function PointsSnapIndicator({
+	points,
+	zoom,
+}: { zoom: number } & PointsSnapIndicator) {
+	const l = 2.5 / zoom;
 
-	const minX = points.reduce((acc, p) => Math.min(acc, p.x), Infinity)
-	const maxX = points.reduce((acc, p) => Math.max(acc, p.x), -Infinity)
-	const minY = points.reduce((acc, p) => Math.min(acc, p.y), Infinity)
-	const maxY = points.reduce((acc, p) => Math.max(acc, p.y), -Infinity)
+	const minX = points.reduce((acc, p) => Math.min(acc, p.x), Infinity);
+	const maxX = points.reduce((acc, p) => Math.max(acc, p.x), -Infinity);
+	const minY = points.reduce((acc, p) => Math.min(acc, p.y), Infinity);
+	const maxY = points.reduce((acc, p) => Math.max(acc, p.y), -Infinity);
 
-	const useNWtoSEdireciton = points.some((p) => p.x === minX && p.y === minY)
-	let firstX: number, firstY: number, secondX: number, secondY: number
+	const useNWtoSEdireciton = points.some((p) => p.x === minX && p.y === minY);
+	let firstX: number, firstY: number, secondX: number, secondY: number;
 	if (useNWtoSEdireciton) {
-		firstX = minX
-		firstY = minY
-		secondX = maxX
-		secondY = maxY
+		firstX = minX;
+		firstY = minY;
+		secondX = maxX;
+		secondY = maxY;
 	} else {
-		firstX = minX
-		firstY = maxY
-		secondX = maxX
-		secondY = minY
+		firstX = minX;
+		firstY = maxY;
+		secondX = maxX;
+		secondY = minY;
 	}
 
 	return (
@@ -41,16 +44,20 @@ function PointsSnapIndicator({ points, zoom }: { zoom: number } & PointsSnapIndi
 				</g>
 			))}
 		</g>
-	)
+	);
 }
 
-function GapsSnapIndicator({ gaps, direction, zoom }: { zoom: number } & GapsSnapIndicator) {
-	const l = 3.5 / zoom
+function GapsSnapIndicator({
+	gaps,
+	direction,
+	zoom,
+}: { zoom: number } & GapsSnapIndicator) {
+	const l = 3.5 / zoom;
 
-	let edgeIntersection: number[] | null = [-Infinity, +Infinity]
-	let nextEdgeIntersection: number[] | null = null
+	let edgeIntersection: number[] | null = [-Infinity, +Infinity];
+	let nextEdgeIntersection: number[] | null = null;
 
-	const horizontal = direction === 'horizontal'
+	const horizontal = direction === "horizontal";
 
 	// find intersection of all gaps so we can render a straight line through it;
 	// some range intersections may return null, in which case we skip that gap.
@@ -59,34 +66,34 @@ function GapsSnapIndicator({ gaps, direction, zoom }: { zoom: number } & GapsSna
 			edgeIntersection[0],
 			edgeIntersection[1],
 			horizontal ? gap.startEdge[0].y : gap.startEdge[0].x,
-			horizontal ? gap.startEdge[1].y : gap.startEdge[1].x
-		)
+			horizontal ? gap.startEdge[1].y : gap.startEdge[1].x,
+		);
 
 		if (nextEdgeIntersection) {
-			edgeIntersection = nextEdgeIntersection
+			edgeIntersection = nextEdgeIntersection;
 		} else {
-			continue
+			continue;
 		}
 
 		nextEdgeIntersection = rangeIntersection(
 			edgeIntersection[0],
 			edgeIntersection[1],
 			horizontal ? gap.endEdge[0].y : gap.endEdge[0].x,
-			horizontal ? gap.endEdge[1].y : gap.endEdge[1].x
-		)
+			horizontal ? gap.endEdge[1].y : gap.endEdge[1].x,
+		);
 
 		if (nextEdgeIntersection) {
-			edgeIntersection = nextEdgeIntersection
+			edgeIntersection = nextEdgeIntersection;
 		} else {
-			continue
+			continue;
 		}
 	}
 
 	if (edgeIntersection === null) {
-		return null
+		return null;
 	}
 
-	const midPoint = (edgeIntersection[0] + edgeIntersection[1]) / 2
+	const midPoint = (edgeIntersection[0] + edgeIntersection[1]) / 2;
 
 	return (
 		<g className="tl-snap-indicator" stroke="cyan">
@@ -110,7 +117,12 @@ function GapsSnapIndicator({ gaps, direction, zoom }: { zoom: number } & GapsSna
 								y2={midPoint + 2 * l}
 							/>
 							{/* joining line */}
-							<line x1={startEdge[0].x} y1={midPoint} x2={endEdge[0].x} y2={midPoint} />
+							<line
+								x1={startEdge[0].x}
+								y1={midPoint}
+								x2={endEdge[0].x}
+								y2={midPoint}
+							/>
 							{/* center point marker */}
 							<line
 								x1={(startEdge[0].x + endEdge[0].x) / 2}
@@ -137,7 +149,12 @@ function GapsSnapIndicator({ gaps, direction, zoom }: { zoom: number } & GapsSna
 								y2={endEdge[1].y}
 							/>
 							{/* joining line */}
-							<line x1={midPoint} y1={startEdge[0].y} x2={midPoint} y2={endEdge[0].y} />
+							<line
+								x1={midPoint}
+								y1={startEdge[0].y}
+								x2={midPoint}
+								y2={endEdge[0].y}
+							/>
 							{/* center point marker */}
 							<line
 								x1={midPoint - l}
@@ -150,25 +167,32 @@ function GapsSnapIndicator({ gaps, direction, zoom }: { zoom: number } & GapsSna
 				</React.Fragment>
 			))}
 		</g>
-	)
+	);
 }
 
 /** @public */
 export interface TLSnapIndicatorProps {
-	className?: string
-	line: SnapIndicator
-	zoom: number
+	className?: string;
+	line: SnapIndicator;
+	zoom: number;
 }
 
 /** @public @react */
-export function DefaultSnapIndicator({ className, line, zoom }: TLSnapIndicatorProps) {
+export function DefaultSnapIndicator({
+	className,
+	line,
+	zoom,
+}: TLSnapIndicatorProps) {
 	return (
-		<svg className={classNames('tl-overlays__item', className)} aria-hidden="true">
-			{line.type === 'points' ? (
+		<svg
+			className={classNames("tl-overlays__item", className)}
+			aria-hidden="true"
+		>
+			{line.type === "points" ? (
 				<PointsSnapIndicator {...line} zoom={zoom} />
-			) : line.type === 'gaps' ? (
+			) : line.type === "gaps" ? (
 				<GapsSnapIndicator {...line} zoom={zoom} />
 			) : null}
 		</svg>
-	)
+	);
 }

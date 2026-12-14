@@ -9,9 +9,9 @@
  */
 export function getFromLocalStorage(key: string) {
 	try {
-		return localStorage.getItem(key)
+		return localStorage.getItem(key);
 	} catch {
-		return null
+		return null;
 	}
 }
 
@@ -25,7 +25,7 @@ export function getFromLocalStorage(key: string) {
  */
 export function setInLocalStorage(key: string, value: string) {
 	try {
-		localStorage.setItem(key, value)
+		localStorage.setItem(key, value);
 	} catch {
 		// noop
 	}
@@ -40,7 +40,7 @@ export function setInLocalStorage(key: string, value: string) {
  */
 export function deleteFromLocalStorage(key: string) {
 	try {
-		localStorage.removeItem(key)
+		localStorage.removeItem(key);
 	} catch {
 		// noop
 	}
@@ -53,7 +53,7 @@ export function deleteFromLocalStorage(key: string) {
  */
 export function clearLocalStorage() {
 	try {
-		localStorage.clear()
+		localStorage.clear();
 	} catch {
 		// noop
 	}
@@ -68,9 +68,9 @@ export function clearLocalStorage() {
  */
 export function getFromSessionStorage(key: string) {
 	try {
-		return sessionStorage.getItem(key)
+		return sessionStorage.getItem(key);
 	} catch {
-		return null
+		return null;
 	}
 }
 
@@ -84,7 +84,7 @@ export function getFromSessionStorage(key: string) {
  */
 export function setInSessionStorage(key: string, value: string) {
 	try {
-		sessionStorage.setItem(key, value)
+		sessionStorage.setItem(key, value);
 	} catch {
 		// noop
 	}
@@ -99,7 +99,7 @@ export function setInSessionStorage(key: string, value: string) {
  */
 export function deleteFromSessionStorage(key: string) {
 	try {
-		sessionStorage.removeItem(key)
+		sessionStorage.removeItem(key);
 	} catch {
 		// noop
 	}
@@ -112,7 +112,7 @@ export function deleteFromSessionStorage(key: string) {
  */
 export function clearSessionStorage() {
 	try {
-		sessionStorage.clear()
+		sessionStorage.clear();
 	} catch {
 		// noop
 	}

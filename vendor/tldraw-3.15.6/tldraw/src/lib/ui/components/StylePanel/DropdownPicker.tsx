@@ -1,30 +1,33 @@
-import { SharedStyle, StyleProp, tlmenus, useEditor } from '@tldraw/editor'
-import classNames from 'classnames'
-import * as React from 'react'
-import { StyleValuesForUi } from '../../../styles'
-import { TLUiTranslationKey } from '../../hooks/useTranslation/TLUiTranslationKey'
-import { useTranslation } from '../../hooks/useTranslation/useTranslation'
-import { TLUiIconType } from '../../icon-types'
-import { TldrawUiButtonIcon } from '../primitives/Button/TldrawUiButtonIcon'
-import { TldrawUiButtonLabel } from '../primitives/Button/TldrawUiButtonLabel'
+import { SharedStyle, StyleProp, tlmenus, useEditor } from "@tldraw/editor";
+import classNames from "classnames";
+import * as React from "react";
+import { StyleValuesForUi } from "../../../styles";
+import { TLUiTranslationKey } from "../../hooks/useTranslation/TLUiTranslationKey";
+import { useTranslation } from "../../hooks/useTranslation/useTranslation";
+import { TLUiIconType } from "../../icon-types";
+import { TldrawUiButtonIcon } from "../primitives/Button/TldrawUiButtonIcon";
+import { TldrawUiButtonLabel } from "../primitives/Button/TldrawUiButtonLabel";
 import {
 	TldrawUiPopover,
 	TldrawUiPopoverContent,
 	TldrawUiPopoverTrigger,
-} from '../primitives/TldrawUiPopover'
-import { TldrawUiToolbar, TldrawUiToolbarButton } from '../primitives/TldrawUiToolbar'
-import { TldrawUiMenuContextProvider } from '../primitives/menus/TldrawUiMenuContext'
+} from "../primitives/TldrawUiPopover";
+import {
+	TldrawUiToolbar,
+	TldrawUiToolbarButton,
+} from "../primitives/TldrawUiToolbar";
+import { TldrawUiMenuContextProvider } from "../primitives/menus/TldrawUiMenuContext";
 
 interface DropdownPickerProps<T extends string> {
-	id: string
-	label?: TLUiTranslationKey | Exclude<string, TLUiTranslationKey>
-	uiType: string
-	stylePanelType: string
-	style: StyleProp<T>
-	value: SharedStyle<T>
-	items: StyleValuesForUi<T>
-	type: 'icon' | 'tool' | 'menu'
-	onValueChange(style: StyleProp<T>, value: T): void
+	id: string;
+	label?: TLUiTranslationKey | Exclude<string, TLUiTranslationKey>;
+	uiType: string;
+	stylePanelType: string;
+	style: StyleProp<T>;
+	value: SharedStyle<T>;
+	items: StyleValuesForUi<T>;
+	type: "icon" | "tool" | "menu";
+	onValueChange(style: StyleProp<T>, value: T): void;
 }
 
 function DropdownPickerInner<T extends string>({
@@ -38,24 +41,31 @@ function DropdownPickerInner<T extends string>({
 	value,
 	onValueChange,
 }: DropdownPickerProps<T>) {
-	const msg = useTranslation()
-	const editor = useEditor()
-	const [isOpen, setIsOpen] = React.useState(false)
+	const msg = useTranslation();
+	const editor = useEditor();
+	const [isOpen, setIsOpen] = React.useState(false);
 
 	const icon = React.useMemo(
-		() => items.find((item) => value.type === 'shared' && item.value === value.value)?.icon,
-		[items, value]
-	)
+		() =>
+			items.find(
+				(item) => value.type === "shared" && item.value === value.value,
+			)?.icon,
+		[items, value],
+	);
 
-	const stylePanelName = msg(`style-panel.${stylePanelType}` as TLUiTranslationKey)
+	const stylePanelName = msg(
+		`style-panel.${stylePanelType}` as TLUiTranslationKey,
+	);
 
 	const titleStr =
-		value.type === 'mixed'
-			? msg('style-panel.mixed')
-			: stylePanelName + ' — ' + msg(`${uiType}-style.${value.value}` as TLUiTranslationKey)
-	const labelStr = label ? msg(label) : ''
+		value.type === "mixed"
+			? msg("style-panel.mixed")
+			: stylePanelName +
+				" — " +
+				msg(`${uiType}-style.${value.value}` as TLUiTranslationKey);
+	const labelStr = label ? msg(label) : "";
 
-	const popoverId = `style panel ${id}`
+	const popoverId = `style panel ${id}`;
 	return (
 		<TldrawUiPopover id={popoverId} open={isOpen} onOpenChange={setIsOpen}>
 			<TldrawUiPopoverTrigger>
@@ -66,13 +76,16 @@ function DropdownPickerInner<T extends string>({
 					title={titleStr}
 				>
 					{labelStr && <TldrawUiButtonLabel>{labelStr}</TldrawUiButtonLabel>}
-					<TldrawUiButtonIcon icon={(icon as TLUiIconType) ?? 'mixed'} />
+					<TldrawUiButtonIcon icon={(icon as TLUiIconType) ?? "mixed"} />
 				</TldrawUiToolbarButton>
 			</TldrawUiPopoverTrigger>
 			<TldrawUiPopoverContent side="left" align="center">
 				<TldrawUiToolbar
 					label={labelStr}
-					className={classNames('tlui-buttons__grid', `tlui-buttons__${stylePanelType}`)}
+					className={classNames(
+						"tlui-buttons__grid",
+						`tlui-buttons__${stylePanelType}`,
+					)}
 				>
 					<TldrawUiMenuContextProvider type="icons" sourceId="style-panel">
 						{items.map((item) => {
@@ -83,27 +96,31 @@ function DropdownPickerInner<T extends string>({
 									data-testid={`style.${uiType}.${item.value}`}
 									title={
 										stylePanelName +
-										' — ' +
+										" — " +
 										msg(`${uiType}-style.${item.value}` as TLUiTranslationKey)
 									}
 									isActive={icon === item.icon}
 									onClick={() => {
-										editor.markHistoryStoppingPoint('select style dropdown item')
-										onValueChange(style, item.value)
-										tlmenus.deleteOpenMenu(popoverId, editor.contextId)
-										setIsOpen(false)
+										editor.markHistoryStoppingPoint(
+											"select style dropdown item",
+										);
+										onValueChange(style, item.value);
+										tlmenus.deleteOpenMenu(popoverId, editor.contextId);
+										setIsOpen(false);
 									}}
 								>
 									<TldrawUiButtonIcon icon={item.icon} />
 								</TldrawUiToolbarButton>
-							)
+							);
 						})}
 					</TldrawUiMenuContextProvider>
 				</TldrawUiToolbar>
 			</TldrawUiPopoverContent>
 		</TldrawUiPopover>
-	)
+	);
 }
 
 // need to export like this to get generics
-export const DropdownPicker = React.memo(DropdownPickerInner) as typeof DropdownPickerInner
+export const DropdownPicker = React.memo(
+	DropdownPickerInner,
+) as typeof DropdownPickerInner;

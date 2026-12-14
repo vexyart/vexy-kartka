@@ -1,13 +1,13 @@
-import { Editor, TLShape } from '@tldraw/editor'
+import { Editor, TLShape } from "@tldraw/editor";
 
 export function getHitShapeOnCanvasPointerDown(
 	editor: Editor,
-	hitLabels = false
+	hitLabels = false,
 ): TLShape | undefined {
-	const zoomLevel = editor.getZoomLevel()
+	const zoomLevel = editor.getZoomLevel();
 	const {
 		inputs: { currentPagePoint },
-	} = editor
+	} = editor;
 
 	return (
 		// hovered shape at point
@@ -19,5 +19,5 @@ export function getHitShapeOnCanvasPointerDown(
 		}) ??
 		// selected shape at point
 		editor.getSelectedShapeAtPoint(currentPagePoint)
-	)
+	);
 }

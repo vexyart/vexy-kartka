@@ -1,23 +1,33 @@
-import { TLScribble } from '@tldraw/tlschema'
-import classNames from 'classnames'
-import { getSvgPathFromPoints } from '../../utils/getSvgPathFromPoints'
+import { TLScribble } from "@tldraw/tlschema";
+import classNames from "classnames";
+import { getSvgPathFromPoints } from "../../utils/getSvgPathFromPoints";
 
 /** @public */
 export interface TLScribbleProps {
-	userId?: string
-	scribble: TLScribble
-	zoom: number
-	color?: string
-	opacity?: number
-	className?: string
+	userId?: string;
+	scribble: TLScribble;
+	zoom: number;
+	color?: string;
+	opacity?: number;
+	className?: string;
 }
 
 /** @public @react */
-export function DefaultScribble({ scribble, zoom, color, opacity, className }: TLScribbleProps) {
-	if (!scribble.points.length) return null
+export function DefaultScribble({
+	scribble,
+	zoom,
+	color,
+	opacity,
+	className,
+}: TLScribbleProps) {
+	if (!scribble.points.length) return null;
 
 	return (
-		<svg className={className ? classNames('tl-overlays__item', className) : className}>
+		<svg
+			className={
+				className ? classNames("tl-overlays__item", className) : className
+			}
+		>
 			<path
 				className="tl-scribble"
 				d={getSvgPathFromPoints(scribble.points, false)}
@@ -27,5 +37,5 @@ export function DefaultScribble({ scribble, zoom, color, opacity, className }: T
 				opacity={opacity ?? scribble.opacity}
 			/>
 		</svg>
-	)
+	);
 }

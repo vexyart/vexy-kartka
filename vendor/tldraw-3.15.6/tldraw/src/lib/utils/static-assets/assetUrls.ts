@@ -1,27 +1,27 @@
-import { RecursivePartial, getDefaultCdnBaseUrl } from '@tldraw/editor'
-import { useMemo } from 'react'
+import { RecursivePartial, getDefaultCdnBaseUrl } from "@tldraw/editor";
+import { useMemo } from "react";
 
 /** @public */
 export interface TLEditorAssetUrls {
 	fonts?: {
-		tldraw_mono?: string
-		tldraw_mono_italic?: string
-		tldraw_mono_bold?: string
-		tldraw_mono_italic_bold?: string
-		tldraw_serif?: string
-		tldraw_serif_italic?: string
-		tldraw_serif_bold?: string
-		tldraw_serif_italic_bold?: string
-		tldraw_sans?: string
-		tldraw_sans_italic?: string
-		tldraw_sans_bold?: string
-		tldraw_sans_italic_bold?: string
-		tldraw_draw?: string
-		tldraw_draw_italic?: string
-		tldraw_draw_bold?: string
-		tldraw_draw_italic_bold?: string
-		[key: string]: string | undefined
-	}
+		tldraw_mono?: string;
+		tldraw_mono_italic?: string;
+		tldraw_mono_bold?: string;
+		tldraw_mono_italic_bold?: string;
+		tldraw_serif?: string;
+		tldraw_serif_italic?: string;
+		tldraw_serif_bold?: string;
+		tldraw_serif_italic_bold?: string;
+		tldraw_sans?: string;
+		tldraw_sans_italic?: string;
+		tldraw_sans_bold?: string;
+		tldraw_sans_italic_bold?: string;
+		tldraw_draw?: string;
+		tldraw_draw_italic?: string;
+		tldraw_draw_bold?: string;
+		tldraw_draw_italic_bold?: string;
+		[key: string]: string | undefined;
+	};
 }
 
 /** @public */
@@ -44,22 +44,22 @@ export let defaultEditorAssetUrls: TLEditorAssetUrls = {
 		tldraw_draw_bold: `${getDefaultCdnBaseUrl()}/fonts/Shantell_Sans-Informal_Bold.woff2`,
 		tldraw_draw_italic_bold: `${getDefaultCdnBaseUrl()}/fonts/Shantell_Sans-Informal_Bold_Italic.woff2`,
 	},
-}
+};
 
 /** @internal */
 export function setDefaultEditorAssetUrls(assetUrls: TLEditorAssetUrls) {
-	defaultEditorAssetUrls = assetUrls
+	defaultEditorAssetUrls = assetUrls;
 }
 
 /** @internal */
 export function useDefaultEditorAssetsWithOverrides(
-	overrides?: RecursivePartial<TLEditorAssetUrls>
+	overrides?: RecursivePartial<TLEditorAssetUrls>,
 ): TLEditorAssetUrls {
 	return useMemo(() => {
-		if (!overrides) return defaultEditorAssetUrls
+		if (!overrides) return defaultEditorAssetUrls;
 
 		return {
 			fonts: { ...defaultEditorAssetUrls.fonts, ...overrides?.fonts },
-		}
-	}, [overrides])
+		};
+	}, [overrides]);
 }

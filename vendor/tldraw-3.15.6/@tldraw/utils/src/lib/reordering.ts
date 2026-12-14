@@ -2,10 +2,12 @@ import {
 	generateJitteredKeyBetween,
 	generateNJitteredKeysBetween,
 	generateNKeysBetween,
-} from 'fractional-indexing-jittered'
+} from "fractional-indexing-jittered";
 
 const generateKeysFn =
-	process.env.NODE_ENV === 'test' ? generateNKeysBetween : generateNJitteredKeysBetween
+	process.env.NODE_ENV === "test"
+		? generateNKeysBetween
+		: generateNJitteredKeysBetween;
 
 /**
  * A string made up of an integer part followed by a fraction part. The fraction point consists of
@@ -14,20 +16,20 @@ const generateKeysFn =
  *
  * @public
  */
-export type IndexKey = string & { __brand: 'indexKey' }
+export type IndexKey = string & { __brand: "indexKey" };
 
 /**
  * The index key for the first index - 'a0'.
  * @public
  */
-export const ZERO_INDEX_KEY = 'a0' as IndexKey
+export const ZERO_INDEX_KEY = "a0" as IndexKey;
 
 /** @internal */
 export function validateIndexKey(index: string): asserts index is IndexKey {
 	try {
-		generateJitteredKeyBetween(index, null)
+		generateJitteredKeyBetween(index, null);
 	} catch {
-		throw new Error('invalid index: ' + index)
+		throw new Error("invalid index: " + index);
 	}
 }
 
@@ -41,9 +43,9 @@ export function validateIndexKey(index: string): asserts index is IndexKey {
 export function getIndicesBetween(
 	below: IndexKey | null | undefined,
 	above: IndexKey | null | undefined,
-	n: number
+	n: number,
 ) {
-	return generateKeysFn(below ?? null, above ?? null, n) as IndexKey[]
+	return generateKeysFn(below ?? null, above ?? null, n) as IndexKey[];
 }
 
 /**
@@ -53,7 +55,7 @@ export function getIndicesBetween(
  * @public
  */
 export function getIndicesAbove(below: IndexKey | null | undefined, n: number) {
-	return generateKeysFn(below ?? null, null, n) as IndexKey[]
+	return generateKeysFn(below ?? null, null, n) as IndexKey[];
 }
 
 /**
@@ -63,7 +65,7 @@ export function getIndicesAbove(below: IndexKey | null | undefined, n: number) {
  * @public
  */
 export function getIndicesBelow(above: IndexKey | null | undefined, n: number) {
-	return generateKeysFn(null, above ?? null, n) as IndexKey[]
+	return generateKeysFn(null, above ?? null, n) as IndexKey[];
 }
 
 /**
@@ -74,9 +76,9 @@ export function getIndicesBelow(above: IndexKey | null | undefined, n: number) {
  */
 export function getIndexBetween(
 	below: IndexKey | null | undefined,
-	above: IndexKey | null | undefined
+	above: IndexKey | null | undefined,
 ) {
-	return generateKeysFn(below ?? null, above ?? null, 1)[0] as IndexKey
+	return generateKeysFn(below ?? null, above ?? null, 1)[0] as IndexKey;
 }
 
 /**
@@ -85,7 +87,7 @@ export function getIndexBetween(
  * @public
  */
 export function getIndexAbove(below: IndexKey | null | undefined = null) {
-	return generateKeysFn(below, null, 1)[0] as IndexKey
+	return generateKeysFn(below, null, 1)[0] as IndexKey;
 }
 
 /**
@@ -94,7 +96,7 @@ export function getIndexAbove(below: IndexKey | null | undefined = null) {
  *  @public
  */
 export function getIndexBelow(above: IndexKey | null | undefined = null) {
-	return generateKeysFn(null, above, 1)[0] as IndexKey
+	return generateKeysFn(null, above, 1)[0] as IndexKey;
 }
 
 /**
@@ -103,8 +105,8 @@ export function getIndexBelow(above: IndexKey | null | undefined = null) {
  * @param start -  The index to start at.
  * @public
  */
-export function getIndices(n: number, start = 'a1' as IndexKey) {
-	return [start, ...generateKeysFn(start, null, n)] as IndexKey[]
+export function getIndices(n: number, start = "a1" as IndexKey) {
+	return [start, ...generateKeysFn(start, null, n)] as IndexKey[];
 }
 
 /**
@@ -114,9 +116,9 @@ export function getIndices(n: number, start = 'a1' as IndexKey) {
  * @public */
 export function sortByIndex<T extends { index: IndexKey }>(a: T, b: T) {
 	if (a.index < b.index) {
-		return -1
+		return -1;
 	} else if (a.index > b.index) {
-		return 1
+		return 1;
 	}
-	return 0
+	return 0;
 }

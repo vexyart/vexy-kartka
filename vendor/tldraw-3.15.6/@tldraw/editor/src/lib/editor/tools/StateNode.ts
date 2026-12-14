@@ -1,7 +1,7 @@
-import { Atom, Computed, atom, computed } from '@tldraw/state'
-import { PerformanceTracker } from '@tldraw/utils'
-import { debugFlags } from '../../utils/debug-flags'
-import type { Editor } from '../Editor'
+import { Atom, Computed, atom, computed } from "@tldraw/state";
+import { PerformanceTracker } from "@tldraw/utils";
+import { debugFlags } from "../../utils/debug-flags";
+import type { Editor } from "../Editor";
 import {
 	EVENT_NAME_MAP,
 	TLCancelEventInfo,
@@ -15,94 +15,97 @@ import {
 	TLPointerEventInfo,
 	TLTickEventInfo,
 	TLWheelEventInfo,
-} from '../types/event-types'
+} from "../types/event-types";
 
 const STATE_NODES_TO_MEASURE = [
-	'brushing',
-	'cropping',
-	'dragging',
-	'dragging_handle',
-	'drawing',
-	'erasing',
-	'lasering',
-	'resizing',
-	'rotating',
-	'scribble_brushing',
-	'translating',
-]
+	"brushing",
+	"cropping",
+	"dragging",
+	"dragging_handle",
+	"drawing",
+	"erasing",
+	"lasering",
+	"resizing",
+	"rotating",
+	"scribble_brushing",
+	"translating",
+];
 
 /** @public */
 export interface TLStateNodeConstructor {
-	new (editor: Editor, parent?: StateNode): StateNode
-	id: string
-	initial?: string
-	children?(): TLStateNodeConstructor[]
-	isLockable: boolean
-	useCoalescedEvents: boolean
+	new (editor: Editor, parent?: StateNode): StateNode;
+	id: string;
+	initial?: string;
+	children?(): TLStateNodeConstructor[];
+	isLockable: boolean;
+	useCoalescedEvents: boolean;
 }
 
 /** @public */
 export abstract class StateNode implements Partial<TLEventHandlers> {
-	performanceTracker: PerformanceTracker
+	performanceTracker: PerformanceTracker;
 	constructor(
 		public editor: Editor,
-		parent?: StateNode
+		parent?: StateNode,
 	) {
 		const { id, children, initial, isLockable, useCoalescedEvents } = this
-			.constructor as TLStateNodeConstructor
+			.constructor as TLStateNodeConstructor;
 
-		this.id = id
-		this._isActive = atom<boolean>('toolIsActive' + this.id, false)
-		this._current = atom<StateNode | undefined>('toolState' + this.id, undefined)
+		this.id = id;
+		this._isActive = atom<boolean>("toolIsActive" + this.id, false);
+		this._current = atom<StateNode | undefined>(
+			"toolState" + this.id,
+			undefined,
+		);
 
-		this._path = computed('toolPath' + this.id, () => {
-			const current = this.getCurrent()
-			return this.id + (current ? `.${current.getPath()}` : '')
-		})
+		this._path = computed("toolPath" + this.id, () => {
+			const current = this.getCurrent();
+			return this.id + (current ? `.${current.getPath()}` : "");
+		});
 
-		this.parent = parent ?? ({} as any)
+		this.parent = parent ?? ({} as any);
 
 		if (parent) {
 			if (children && initial) {
-				this.type = 'branch'
-				this.initial = initial
+				this.type = "branch";
+				this.initial = initial;
 				this.children = Object.fromEntries(
-					children().map((Ctor) => [Ctor.id, new Ctor(this.editor, this)])
-				)
-				this._current.set(this.children[this.initial])
+					children().map((Ctor) => [Ctor.id, new Ctor(this.editor, this)]),
+				);
+				this._current.set(this.children[this.initial]);
 			} else {
-				this.type = 'leaf'
+				this.type = "leaf";
 			}
 		} else {
-			this.type = 'root'
+			this.type = "root";
 
 			if (children && initial) {
-				this.initial = initial
+				this.initial = initial;
 				this.children = Object.fromEntries(
-					children().map((Ctor) => [Ctor.id, new Ctor(this.editor, this)])
-				)
-				this._current.set(this.children[this.initial])
+					children().map((Ctor) => [Ctor.id, new Ctor(this.editor, this)]),
+				);
+				this._current.set(this.children[this.initial]);
 			}
 		}
-		this.isLockable = isLockable
-		this.useCoalescedEvents = useCoalescedEvents
-		this.performanceTracker = new PerformanceTracker()
+		this.isLockable = isLockable;
+		this.useCoalescedEvents = useCoalescedEvents;
+		this.performanceTracker = new PerformanceTracker();
 	}
 
-	static id: string
-	static initial?: string
-	static children?: () => TLStateNodeConstructor[]
-	static isLockable = true
-	static useCoalescedEvents = false
+	static id: string;
+	static initial?: string;
+	static children?: () => TLStateNodeConstructor[];
+	static isLockable = true;
+	static useCoalescedEvents = false;
 
-	id: string
-	type: 'branch' | 'leaf' | 'root'
-	shapeType?: string
-	initial?: string
-	children?: Record<string, StateNode>
-	isLockable: boolean
-	useCoalescedEvents: boolean
-	parent: StateNode
+	id: string;
+	type: "branch" | "leaf" | "root";
+	shapeType?: string;
+	initial?: string;
+	children?: Record<string, StateNode>;
+	isLockable: boolean;
+	useCoalescedEvents: boolean;
+	parent: StateNode;
 
 	/**
 	 * This node's path of active state nodes
@@ -110,9 +113,9 @@ export abstract class StateNode implements Partial<TLEventHandlers> {
 	 * @public
 	 */
 	getPath() {
-		return this._path.get()
+		return this._path.get();
 	}
-	_path: Computed<string>
+	_path: Computed<string>;
 
 	/**
 	 * This node's current active child node, if any.
@@ -120,9 +123,9 @@ export abstract class StateNode implements Partial<TLEventHandlers> {
 	 * @public
 	 */
 	getCurrent() {
-		return this._current.get()
+		return this._current.get();
 	}
-	private _current: Atom<StateNode | undefined>
+	private _current: Atom<StateNode | undefined>;
 
 	/**
 	 * Whether this node is active.
@@ -130,9 +133,9 @@ export abstract class StateNode implements Partial<TLEventHandlers> {
 	 * @public
 	 */
 	getIsActive() {
-		return this._isActive.get()
+		return this._isActive.get();
 	}
-	private _isActive: Atom<boolean>
+	private _isActive: Atom<boolean>;
 
 	/**
 	 * Transition to a new active child state node.
@@ -149,72 +152,80 @@ export abstract class StateNode implements Partial<TLEventHandlers> {
 	 * @public
 	 */
 	transition(id: string, info: any = {}) {
-		const path = id.split('.')
+		const path = id.split(".");
 
-		let currState = this as StateNode
+		let currState = this as StateNode;
 
 		for (let i = 0; i < path.length; i++) {
-			const id = path[i]
-			const prevChildState = currState.getCurrent()
-			const nextChildState = currState.children?.[id]
+			const id = path[i];
+			const prevChildState = currState.getCurrent();
+			const nextChildState = currState.children?.[id];
 
 			if (!nextChildState) {
-				throw Error(`${currState.id} - no child state exists with the id ${id}.`)
+				throw Error(
+					`${currState.id} - no child state exists with the id ${id}.`,
+				);
 			}
 
 			if (prevChildState?.id !== nextChildState.id) {
-				prevChildState?.exit(info, id)
-				currState._current.set(nextChildState)
-				nextChildState.enter(info, prevChildState?.id || 'initial')
-				if (!nextChildState.getIsActive()) break
+				prevChildState?.exit(info, id);
+				currState._current.set(nextChildState);
+				nextChildState.enter(info, prevChildState?.id || "initial");
+				if (!nextChildState.getIsActive()) break;
 			}
 
-			currState = nextChildState
+			currState = nextChildState;
 		}
 
-		return this
+		return this;
 	}
 
 	handleEvent(info: Exclude<TLEventInfo, TLPinchEventInfo>) {
-		const cbName = EVENT_NAME_MAP[info.name]
-		const currentActiveChild = this._current.__unsafe__getWithoutCapture()
+		const cbName = EVENT_NAME_MAP[info.name];
+		const currentActiveChild = this._current.__unsafe__getWithoutCapture();
 
-		this[cbName]?.(info as any)
+		this[cbName]?.(info as any);
 		if (
 			this._isActive.__unsafe__getWithoutCapture() &&
 			currentActiveChild &&
 			currentActiveChild === this._current.__unsafe__getWithoutCapture()
 		) {
-			currentActiveChild.handleEvent(info)
+			currentActiveChild.handleEvent(info);
 		}
 	}
 
 	// todo: move this logic into transition
 	enter(info: any, from: string) {
-		if (debugFlags.measurePerformance.get() && STATE_NODES_TO_MEASURE.includes(this.id)) {
-			this.performanceTracker.start(this.id)
+		if (
+			debugFlags.measurePerformance.get() &&
+			STATE_NODES_TO_MEASURE.includes(this.id)
+		) {
+			this.performanceTracker.start(this.id);
 		}
 
-		this._isActive.set(true)
-		this.onEnter?.(info, from)
+		this._isActive.set(true);
+		this.onEnter?.(info, from);
 
 		if (this.children && this.initial && this.getIsActive()) {
-			const initial = this.children[this.initial]
-			this._current.set(initial)
-			initial.enter(info, from)
+			const initial = this.children[this.initial];
+			this._current.set(initial);
+			initial.enter(info, from);
 		}
 	}
 
 	// todo: move this logic into transition
 	exit(info: any, to: string) {
-		if (debugFlags.measurePerformance.get() && this.performanceTracker.isStarted()) {
-			this.performanceTracker.stop()
+		if (
+			debugFlags.measurePerformance.get() &&
+			this.performanceTracker.isStarted()
+		) {
+			this.performanceTracker.stop();
 		}
-		this._isActive.set(false)
-		this.onExit?.(info, to)
+		this._isActive.set(false);
+		this.onExit?.(info, to);
 
 		if (!this.getIsActive()) {
-			this.getCurrent()?.exit(info, to)
+			this.getCurrent()?.exit(info, to);
 		}
 	}
 
@@ -228,14 +239,17 @@ export abstract class StateNode implements Partial<TLEventHandlers> {
 	 *
 	 * @public
 	 */
-	_currentToolIdMask = atom('curent tool id mask', undefined as string | undefined)
+	_currentToolIdMask = atom(
+		"curent tool id mask",
+		undefined as string | undefined,
+	);
 
 	getCurrentToolIdMask() {
-		return this._currentToolIdMask.get()
+		return this._currentToolIdMask.get();
 	}
 
 	setCurrentToolIdMask(id: string | undefined) {
-		this._currentToolIdMask.set(id)
+		this._currentToolIdMask.set(id);
 	}
 
 	/**
@@ -244,44 +258,46 @@ export abstract class StateNode implements Partial<TLEventHandlers> {
 	 * @public
 	 */
 	addChild(childConstructor: TLStateNodeConstructor): this {
-		if (this.type === 'leaf') {
-			throw new Error('StateNode.addChild: cannot add child to a leaf node')
+		if (this.type === "leaf") {
+			throw new Error("StateNode.addChild: cannot add child to a leaf node");
 		}
 
 		// Initialize children if it's undefined (for root nodes without static children)
 		if (!this.children) {
-			this.children = {}
+			this.children = {};
 		}
 
-		const child = new childConstructor(this.editor, this)
+		const child = new childConstructor(this.editor, this);
 
 		// Check if a child with this ID already exists
 		if (this.children[child.id]) {
-			throw new Error(`StateNode.addChild: a child with id '${child.id}' already exists`)
+			throw new Error(
+				`StateNode.addChild: a child with id '${child.id}' already exists`,
+			);
 		}
 
-		this.children[child.id] = child
-		return this
+		this.children[child.id] = child;
+		return this;
 	}
 
-	onWheel?(info: TLWheelEventInfo): void
-	onPointerDown?(info: TLPointerEventInfo): void
-	onPointerMove?(info: TLPointerEventInfo): void
-	onLongPress?(info: TLPointerEventInfo): void
-	onPointerUp?(info: TLPointerEventInfo): void
-	onDoubleClick?(info: TLClickEventInfo): void
-	onTripleClick?(info: TLClickEventInfo): void
-	onQuadrupleClick?(info: TLClickEventInfo): void
-	onRightClick?(info: TLPointerEventInfo): void
-	onMiddleClick?(info: TLPointerEventInfo): void
-	onKeyDown?(info: TLKeyboardEventInfo): void
-	onKeyUp?(info: TLKeyboardEventInfo): void
-	onKeyRepeat?(info: TLKeyboardEventInfo): void
-	onCancel?(info: TLCancelEventInfo): void
-	onComplete?(info: TLCompleteEventInfo): void
-	onInterrupt?(info: TLInterruptEventInfo): void
-	onTick?(info: TLTickEventInfo): void
+	onWheel?(info: TLWheelEventInfo): void;
+	onPointerDown?(info: TLPointerEventInfo): void;
+	onPointerMove?(info: TLPointerEventInfo): void;
+	onLongPress?(info: TLPointerEventInfo): void;
+	onPointerUp?(info: TLPointerEventInfo): void;
+	onDoubleClick?(info: TLClickEventInfo): void;
+	onTripleClick?(info: TLClickEventInfo): void;
+	onQuadrupleClick?(info: TLClickEventInfo): void;
+	onRightClick?(info: TLPointerEventInfo): void;
+	onMiddleClick?(info: TLPointerEventInfo): void;
+	onKeyDown?(info: TLKeyboardEventInfo): void;
+	onKeyUp?(info: TLKeyboardEventInfo): void;
+	onKeyRepeat?(info: TLKeyboardEventInfo): void;
+	onCancel?(info: TLCancelEventInfo): void;
+	onComplete?(info: TLCompleteEventInfo): void;
+	onInterrupt?(info: TLInterruptEventInfo): void;
+	onTick?(info: TLTickEventInfo): void;
 
-	onEnter?(info: any, from: string): void
-	onExit?(info: any, to: string): void
+	onEnter?(info: any, from: string): void;
+	onExit?(info: any, to: string): void;
 }

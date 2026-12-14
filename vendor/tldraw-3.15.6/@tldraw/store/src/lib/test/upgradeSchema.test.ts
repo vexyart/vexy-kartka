@@ -1,14 +1,14 @@
-import { SerializedSchemaV1, upgradeSchema } from '../StoreSchema'
+import { SerializedSchemaV1, upgradeSchema } from "../StoreSchema";
 
-describe('upgradeSchema', () => {
-	it('should upgrade a schema from v1 to v2, assuming its working with tldraw data', () => {
+describe("upgradeSchema", () => {
+	it("should upgrade a schema from v1 to v2, assuming its working with tldraw data", () => {
 		const v1: SerializedSchemaV1 = {
 			schemaVersion: 1,
 			storeVersion: 4,
 			recordVersions: {
 				asset: {
 					version: 1,
-					subTypeKey: 'type',
+					subTypeKey: "type",
 					subTypeVersions: { image: 2, video: 2, bookmark: 0 },
 				},
 				camera: { version: 1 },
@@ -18,7 +18,7 @@ describe('upgradeSchema', () => {
 				page: { version: 1 },
 				shape: {
 					version: 3,
-					subTypeKey: 'type',
+					subTypeKey: "type",
 					subTypeVersions: {
 						group: 0,
 						text: 1,
@@ -38,7 +38,7 @@ describe('upgradeSchema', () => {
 				instance_presence: { version: 5 },
 				pointer: { version: 1 },
 			},
-		}
+		};
 
 		expect(upgradeSchema(v1)).toMatchInlineSnapshot(`
 		{
@@ -75,6 +75,6 @@ describe('upgradeSchema', () => {
 		    },
 		  },
 		}
-	`)
-	})
-})
+	`);
+	});
+});

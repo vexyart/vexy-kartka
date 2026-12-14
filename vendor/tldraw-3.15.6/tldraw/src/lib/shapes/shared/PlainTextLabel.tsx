@@ -5,34 +5,34 @@ import {
 	TLDefaultHorizontalAlignStyle,
 	TLDefaultVerticalAlignStyle,
 	TLShapeId,
-} from '@tldraw/editor'
-import React from 'react'
-import { PlainTextArea } from '../text/PlainTextArea'
-import { TextHelpers } from './TextHelpers'
-import { isLegacyAlign } from './legacyProps'
-import { useEditablePlainText } from './useEditablePlainText'
+} from "@tldraw/editor";
+import React from "react";
+import { PlainTextArea } from "../text/PlainTextArea";
+import { TextHelpers } from "./TextHelpers";
+import { isLegacyAlign } from "./legacyProps";
+import { useEditablePlainText } from "./useEditablePlainText";
 
 /** @public */
 export interface PlainTextLabelProps {
-	shapeId: TLShapeId
-	type: string
-	font: TLDefaultFontStyle
-	fontSize: number
-	lineHeight: number
-	fill?: TLDefaultFillStyle
-	align: TLDefaultHorizontalAlignStyle
-	verticalAlign: TLDefaultVerticalAlignStyle
-	wrap?: boolean
-	text?: string
-	labelColor: string
-	bounds?: Box
-	isSelected: boolean
-	onKeyDown?(e: KeyboardEvent): void
-	classNamePrefix?: string
-	style?: React.CSSProperties
-	textWidth?: number
-	textHeight?: number
-	padding?: number
+	shapeId: TLShapeId;
+	type: string;
+	font: TLDefaultFontStyle;
+	fontSize: number;
+	lineHeight: number;
+	fill?: TLDefaultFillStyle;
+	align: TLDefaultHorizontalAlignStyle;
+	verticalAlign: TLDefaultVerticalAlignStyle;
+	wrap?: boolean;
+	text?: string;
+	labelColor: string;
+	bounds?: Box;
+	isSelected: boolean;
+	onKeyDown?(e: KeyboardEvent): void;
+	classNamePrefix?: string;
+	style?: React.CSSProperties;
+	textWidth?: number;
+	textHeight?: number;
+	padding?: number;
 }
 
 /**
@@ -62,22 +62,22 @@ export const PlainTextLabel = React.memo(function PlainTextLabel({
 	textHeight,
 }: PlainTextLabelProps) {
 	const { rInput, isEmpty, isEditing, isReadyForEditing, ...editableTextRest } =
-		useEditablePlainText(shapeId, type, plaintext)
+		useEditablePlainText(shapeId, type, plaintext);
 
-	const finalPlainText = TextHelpers.normalizeTextForDom(plaintext || '')
-	const hasText = finalPlainText.length > 0
+	const finalPlainText = TextHelpers.normalizeTextForDom(plaintext || "");
+	const hasText = finalPlainText.length > 0;
 
-	const legacyAlign = isLegacyAlign(align)
+	const legacyAlign = isLegacyAlign(align);
 
 	if (!isEditing && !hasText) {
-		return null
+		return null;
 	}
 
 	// TODO: probably combine tl-text and tl-arrow eventually
 	// In case you're grepping for this, it breaks down as follows:
 	// tl-text-label, tl-text-label__inner, tl-text-shape-label, tl-text
 	// tl-arrow-label, tl-arrow-label__inner, tl-arrow
-	const cssPrefix = classNamePrefix || 'tl-text'
+	const cssPrefix = classNamePrefix || "tl-text";
 	return (
 		<div
 			className={`${cssPrefix}-label tl-text-wrapper tl-plain-text-wrapper`}
@@ -90,8 +90,8 @@ export const PlainTextLabel = React.memo(function PlainTextLabel({
 			data-textwrap={!!wrap}
 			data-isselected={isSelected}
 			style={{
-				justifyContent: align === 'middle' || legacyAlign ? 'center' : align,
-				alignItems: verticalAlign === 'middle' ? 'center' : verticalAlign,
+				justifyContent: align === "middle" || legacyAlign ? "center" : align,
+				alignItems: verticalAlign === "middle" ? "center" : verticalAlign,
 				padding,
 				...style,
 			}}
@@ -101,7 +101,7 @@ export const PlainTextLabel = React.memo(function PlainTextLabel({
 				style={{
 					fontSize,
 					lineHeight: lineHeight.toString(),
-					minHeight: Math.floor(fontSize * lineHeight) + 'px',
+					minHeight: Math.floor(fontSize * lineHeight) + "px",
 					minWidth: Math.ceil(textWidth || 0),
 					color: labelColor,
 					width: textWidth ? Math.ceil(textWidth) : undefined,
@@ -109,7 +109,7 @@ export const PlainTextLabel = React.memo(function PlainTextLabel({
 				}}
 			>
 				<div className={`${cssPrefix} tl-text tl-text-content`} dir="auto">
-					{finalPlainText.split('\n').map((lineOfText, index) => (
+					{finalPlainText.split("\n").map((lineOfText, index) => (
 						<div key={index} dir="auto">
 							{lineOfText}
 						</div>
@@ -123,16 +123,18 @@ export const PlainTextLabel = React.memo(function PlainTextLabel({
 						isEditing={isEditing}
 						shapeId={shapeId}
 						{...editableTextRest}
-						handleKeyDown={handleKeyDownCustom ?? editableTextRest.handleKeyDown}
+						handleKeyDown={
+							handleKeyDownCustom ?? editableTextRest.handleKeyDown
+						}
 					/>
 				)}
 			</div>
 		</div>
-	)
-})
+	);
+});
 
 /**
  * @deprecated Use `PlainTextLabel` instead.
  * @public
  */
-export const TextLabel = PlainTextLabel
+export const TextLabel = PlainTextLabel;

@@ -5,37 +5,37 @@ import {
 	getIndexBetween,
 	IndexKey,
 	TLPageId,
-} from '@tldraw/editor'
-import { TLUiEventContextType } from '../../context/events'
+} from "@tldraw/editor";
+import { TLUiEventContextType } from "../../context/events";
 
 export const onMovePage = (
 	editor: Editor,
 	id: TLPageId,
 	from: number,
 	to: number,
-	trackEvent: TLUiEventContextType
+	trackEvent: TLUiEventContextType,
 ) => {
-	let index: IndexKey
+	let index: IndexKey;
 
-	const pages = editor.getPages()
+	const pages = editor.getPages();
 
-	const below = from > to ? pages[to - 1] : pages[to]
-	const above = from > to ? pages[to] : pages[to + 1]
+	const below = from > to ? pages[to - 1] : pages[to];
+	const above = from > to ? pages[to] : pages[to + 1];
 
 	if (below && !above) {
-		index = getIndexAbove(below.index)
+		index = getIndexAbove(below.index);
 	} else if (!below && above) {
-		index = getIndexBelow(pages[0].index)
+		index = getIndexBelow(pages[0].index);
 	} else {
-		index = getIndexBetween(below.index, above.index)
+		index = getIndexBetween(below.index, above.index);
 	}
 
 	if (index !== pages[from].index) {
-		editor.markHistoryStoppingPoint('moving page')
+		editor.markHistoryStoppingPoint("moving page");
 		editor.updatePage({
 			id: id as TLPageId,
 			index,
-		})
-		trackEvent('move-page', { source: 'page-menu' })
+		});
+		trackEvent("move-page", { source: "page-menu" });
 	}
-}
+};

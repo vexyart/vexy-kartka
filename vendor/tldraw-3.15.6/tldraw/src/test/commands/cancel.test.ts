@@ -1,3 +1,3 @@
-export {}
+export {};
 
-it.todo('Editor.cancel')
+it.todo("Editor.cancel");

@@ -1,8 +1,8 @@
-import { Timers } from '@tldraw/utils'
+import { Timers } from "@tldraw/utils";
 
 /**
  * A global timer manager.
  *
  * @public
  */
-export const tltime = new Timers()
+export const tltime = new Timers();

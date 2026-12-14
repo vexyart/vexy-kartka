@@ -4,23 +4,27 @@ var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+	for (var name in all)
+		__defProp(target, name, { get: all[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
+	if ((from && typeof from === "object") || typeof from === "function") {
+		for (let key of __getOwnPropNames(from))
+			if (!__hasOwnProp.call(to, key) && key !== except)
+				__defProp(to, key, {
+					get: () => from[key],
+					enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable,
+				});
+	}
+	return to;
 };
-var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+var __toCommonJS = (mod) =>
+	__copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var id_exports = {};
 __export(id_exports, {
-  mockUniqueId: () => mockUniqueId,
-  restoreUniqueId: () => restoreUniqueId,
-  uniqueId: () => uniqueId
+	mockUniqueId: () => mockUniqueId,
+	restoreUniqueId: () => restoreUniqueId,
+	uniqueId: () => uniqueId,
 });
 module.exports = __toCommonJS(id_exports);
 /*!
@@ -34,36 +38,37 @@ module.exports = __toCommonJS(id_exports);
  * where tldraw is used. We can also remove some unused features like custom alphabets.
  */
 const crypto = globalThis.crypto;
-const urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
+const urlAlphabet =
+	"useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
 const POOL_SIZE_MULTIPLIER = 128;
 let pool, poolOffset;
 function fillPool(bytes) {
-  if (!pool || pool.length < bytes) {
-    pool = new Uint8Array(bytes * POOL_SIZE_MULTIPLIER);
-    crypto.getRandomValues(pool);
-    poolOffset = 0;
-  } else if (poolOffset + bytes > pool.length) {
-    crypto.getRandomValues(pool);
-    poolOffset = 0;
-  }
-  poolOffset += bytes;
+	if (!pool || pool.length < bytes) {
+		pool = new Uint8Array(bytes * POOL_SIZE_MULTIPLIER);
+		crypto.getRandomValues(pool);
+		poolOffset = 0;
+	} else if (poolOffset + bytes > pool.length) {
+		crypto.getRandomValues(pool);
+		poolOffset = 0;
+	}
+	poolOffset += bytes;
 }
 function nanoid(size = 21) {
-  fillPool(size -= 0);
-  let id = "";
-  for (let i = poolOffset - size; i < poolOffset; i++) {
-    id += urlAlphabet[pool[i] & 63];
-  }
-  return id;
+	fillPool((size -= 0));
+	let id = "";
+	for (let i = poolOffset - size; i < poolOffset; i++) {
+		id += urlAlphabet[pool[i] & 63];
+	}
+	return id;
 }
 let impl = nanoid;
 function mockUniqueId(fn) {
-  impl = fn;
+	impl = fn;
 }
 function restoreUniqueId() {
-  impl = nanoid;
+	impl = nanoid;
 }
 function uniqueId(size) {
-  return impl(size);
+	return impl(size);
 }
 //# sourceMappingURL=id.js.map

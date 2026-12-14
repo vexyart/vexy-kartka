@@ -1,7 +1,5 @@
 function getFirstFromIterable(set) {
-  return set.values().next().value;
+	return set.values().next().value;
 }
-export {
-  getFirstFromIterable
-};
+export { getFirstFromIterable };
 //# sourceMappingURL=iterable.mjs.map

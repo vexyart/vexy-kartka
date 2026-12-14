@@ -1,8 +1,6 @@
 import { getDefaultColorTheme, useIsDarkMode } from "@tldraw/editor";
 function useDefaultColorTheme() {
-  return getDefaultColorTheme({ isDarkMode: useIsDarkMode() });
+	return getDefaultColorTheme({ isDarkMode: useIsDarkMode() });
 }
-export {
-  useDefaultColorTheme
-};
+export { useDefaultColorTheme };
 //# sourceMappingURL=useDefaultColorTheme.mjs.map

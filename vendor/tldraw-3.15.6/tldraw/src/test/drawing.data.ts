@@ -1003,4 +1003,4 @@ export const TEST_DRAW_SHAPE_SCREEN_POINTS = [
 		x: 988,
 		y: 127,
 	},
-]
+];

@@ -6,18 +6,14 @@ import { useQuickReactor } from "./lib/useQuickReactor.mjs";
 import { useReactor } from "./lib/useReactor.mjs";
 import { useStateTracking } from "./lib/useStateTracking.mjs";
 import { useValue } from "./lib/useValue.mjs";
-registerTldrawLibraryVersion(
-  "@tldraw/state-react",
-  "3.15.6",
-  "esm"
-);
+registerTldrawLibraryVersion("@tldraw/state-react", "3.15.6", "esm");
 export {
-  track,
-  useAtom,
-  useComputed,
-  useQuickReactor,
-  useReactor,
-  useStateTracking,
-  useValue
+	track,
+	useAtom,
+	useComputed,
+	useQuickReactor,
+	useReactor,
+	useStateTracking,
+	useValue,
 };
 //# sourceMappingURL=index.mjs.map

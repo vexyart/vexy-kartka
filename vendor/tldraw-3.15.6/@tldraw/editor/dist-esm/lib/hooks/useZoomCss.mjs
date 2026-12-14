@@ -4,28 +4,27 @@ import * as React from "react";
 import { useContainer } from "./useContainer.mjs";
 import { useEditor } from "./useEditor.mjs";
 function useZoomCss() {
-  const editor = useEditor();
-  const container = useContainer();
-  React.useEffect(() => {
-    const setScale = (s) => container.style.setProperty("--tl-zoom", s.toString());
-    const setScaleDebounced = debounce(setScale, 100);
-    const scheduler = new EffectScheduler("useZoomCss", () => {
-      const numShapes = editor.getCurrentPageShapeIds().size;
-      if (numShapes < 300) {
-        setScale(editor.getZoomLevel());
-      } else {
-        setScaleDebounced(editor.getZoomLevel());
-      }
-    });
-    scheduler.attach();
-    scheduler.execute();
-    return () => {
-      scheduler.detach();
-      setScaleDebounced.cancel();
-    };
-  }, [editor, container]);
+	const editor = useEditor();
+	const container = useContainer();
+	React.useEffect(() => {
+		const setScale = (s) =>
+			container.style.setProperty("--tl-zoom", s.toString());
+		const setScaleDebounced = debounce(setScale, 100);
+		const scheduler = new EffectScheduler("useZoomCss", () => {
+			const numShapes = editor.getCurrentPageShapeIds().size;
+			if (numShapes < 300) {
+				setScale(editor.getZoomLevel());
+			} else {
+				setScaleDebounced(editor.getZoomLevel());
+			}
+		});
+		scheduler.attach();
+		scheduler.execute();
+		return () => {
+			scheduler.detach();
+			setScaleDebounced.cancel();
+		};
+	}, [editor, container]);
 }
-export {
-  useZoomCss
-};
+export { useZoomCss };
 //# sourceMappingURL=useZoomCss.mjs.map

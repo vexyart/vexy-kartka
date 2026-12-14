@@ -1,6 +1,6 @@
-import { useAtom } from '@tldraw/state-react'
-import { assert } from '@tldraw/utils'
-import { useCallback, useDebugValue, useLayoutEffect, useRef } from 'react'
+import { useAtom } from "@tldraw/state-react";
+import { assert } from "@tldraw/utils";
+import { useCallback, useDebugValue, useLayoutEffect, useRef } from "react";
 
 /**
  * Allows you to define event handlers that can read the latest props/state but has a stable
@@ -25,23 +25,23 @@ import { useCallback, useDebugValue, useLayoutEffect, useRef } from 'react'
  * @internal
  */
 export function useEvent<Args extends Array<unknown>, Result>(
-	handler: (...args: Args) => Result
+	handler: (...args: Args) => Result,
 ): (...args: Args) => Result {
-	const handlerRef = useRef<(...args: Args) => Result>()
+	const handlerRef = useRef<(...args: Args) => Result>();
 
 	// In a real implementation, this would run before layout effects
 	useLayoutEffect(() => {
-		handlerRef.current = handler
-	})
+		handlerRef.current = handler;
+	});
 
-	useDebugValue(handler)
+	useDebugValue(handler);
 
 	return useCallback((...args: Args) => {
 		// In a real implementation, this would throw if called during render
-		const fn = handlerRef.current
-		assert(fn, 'fn does not exist')
-		return fn(...args)
-	}, [])
+		const fn = handlerRef.current;
+		assert(fn, "fn does not exist");
+		return fn(...args);
+	}, []);
 }
 
 /**
@@ -50,24 +50,27 @@ export function useEvent<Args extends Array<unknown>, Result>(
  * @internal
  */
 export function useReactiveEvent<Args extends Array<unknown>, Result>(
-	handler: (...args: Args) => Result
+	handler: (...args: Args) => Result,
 ): (...args: Args) => Result {
-	const handlerAtom = useAtom<(...args: Args) => Result>('useReactiveEvent', () => handler)
+	const handlerAtom = useAtom<(...args: Args) => Result>(
+		"useReactiveEvent",
+		() => handler,
+	);
 
 	// In a real implementation, this would run before layout effects
 	useLayoutEffect(() => {
-		handlerAtom.set(handler)
-	})
+		handlerAtom.set(handler);
+	});
 
-	useDebugValue(handler)
+	useDebugValue(handler);
 
 	return useCallback(
 		(...args: Args) => {
 			// In a real implementation, this would throw if called during render
-			const fn = handlerAtom.get()
-			assert(fn, 'fn does not exist')
-			return fn(...args)
+			const fn = handlerAtom.get();
+			assert(fn, "fn does not exist");
+			return fn(...args);
 		},
-		[handlerAtom]
-	)
+		[handlerAtom],
+	);
 }

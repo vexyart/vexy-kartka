@@ -1,6 +1,6 @@
-import { useComputed, useValue } from '@tldraw/state-react'
-import { uniq } from '../utils/uniq'
-import { useEditor } from './useEditor'
+import { useComputed, useValue } from "@tldraw/state-react";
+import { uniq } from "../utils/uniq";
+import { useEditor } from "./useEditor";
 
 // TODO: maybe move this to a computed property on the App class?
 /**
@@ -8,14 +8,14 @@ import { useEditor } from './useEditor'
  * @public
  */
 export function usePeerIds() {
-	const editor = useEditor()
+	const editor = useEditor();
 
 	const $userIds = useComputed(
-		'userIds',
+		"userIds",
 		() => uniq(editor.getCollaborators().map((p) => p.userId)).sort(),
-		{ isEqual: (a, b) => a.join(',') === b.join?.(',') },
-		[editor]
-	)
+		{ isEqual: (a, b) => a.join(",") === b.join?.(",") },
+		[editor],
+	);
 
-	return useValue($userIds)
+	return useValue($userIds);
 }

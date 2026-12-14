@@ -1,53 +1,53 @@
-import { StateNode } from '@tldraw/editor'
+import { StateNode } from "@tldraw/editor";
 
 export class Lasering extends StateNode {
-	static override id = 'lasering'
+	static override id = "lasering";
 
-	scribbleId = 'id'
+	scribbleId = "id";
 
 	override onEnter() {
 		const scribble = this.editor.scribbles.addScribble({
-			color: 'laser',
+			color: "laser",
 			opacity: 0.7,
 			size: 4,
 			delay: this.editor.options.laserDelayMs,
 			shrink: 0.05,
 			taper: true,
-		})
-		this.scribbleId = scribble.id
-		this.pushPointToScribble()
+		});
+		this.scribbleId = scribble.id;
+		this.pushPointToScribble();
 	}
 
 	override onExit() {
-		this.editor.scribbles.stop(this.scribbleId)
+		this.editor.scribbles.stop(this.scribbleId);
 	}
 
 	override onPointerMove() {
-		this.pushPointToScribble()
+		this.pushPointToScribble();
 	}
 
 	override onPointerUp() {
-		this.complete()
+		this.complete();
 	}
 
 	private pushPointToScribble() {
-		const { x, y } = this.editor.inputs.currentPagePoint
-		this.editor.scribbles.addPoint(this.scribbleId, x, y)
+		const { x, y } = this.editor.inputs.currentPagePoint;
+		this.editor.scribbles.addPoint(this.scribbleId, x, y);
 	}
 
 	override onCancel() {
-		this.cancel()
+		this.cancel();
 	}
 
 	override onComplete() {
-		this.complete()
+		this.complete();
 	}
 
 	private complete() {
-		this.parent.transition('idle')
+		this.parent.transition("idle");
 	}
 
 	private cancel() {
-		this.parent.transition('idle')
+		this.parent.transition("idle");
 	}
 }

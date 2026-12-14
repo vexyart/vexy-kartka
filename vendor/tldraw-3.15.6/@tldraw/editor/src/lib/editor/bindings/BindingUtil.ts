@@ -1,17 +1,22 @@
-import { RecordProps, TLPropsMigrations, TLShape, TLUnknownBinding } from '@tldraw/tlschema'
-import { Editor } from '../Editor'
+import {
+	RecordProps,
+	TLPropsMigrations,
+	TLShape,
+	TLUnknownBinding,
+} from "@tldraw/tlschema";
+import { Editor } from "../Editor";
 
 /** @public */
 export interface TLBindingUtilConstructor<
 	T extends TLUnknownBinding,
 	U extends BindingUtil<T> = BindingUtil<T>,
 > {
-	new (editor: Editor): U
-	type: T['type']
+	new (editor: Editor): U;
+	type: T["type"];
 	/** Validations for this binding's props. */
-	props?: RecordProps<T>
+	props?: RecordProps<T>;
 	/** Migrations for this binding's props. */
-	migrations?: TLPropsMigrations
+	migrations?: TLPropsMigrations;
 }
 
 /**
@@ -22,7 +27,7 @@ export interface TLBindingUtilConstructor<
  */
 export interface BindingOnCreateOptions<Binding extends TLUnknownBinding> {
 	/** The binding being created. */
-	binding: Binding
+	binding: Binding;
 }
 
 /**
@@ -33,9 +38,9 @@ export interface BindingOnCreateOptions<Binding extends TLUnknownBinding> {
  */
 export interface BindingOnChangeOptions<Binding extends TLUnknownBinding> {
 	/** The binding record before the change is made. */
-	bindingBefore: Binding
+	bindingBefore: Binding;
 	/** The binding record after the change is made. */
-	bindingAfter: Binding
+	bindingAfter: Binding;
 }
 
 /**
@@ -46,7 +51,7 @@ export interface BindingOnChangeOptions<Binding extends TLUnknownBinding> {
  */
 export interface BindingOnDeleteOptions<Binding extends TLUnknownBinding> {
 	/** The binding being deleted. */
-	binding: Binding
+	binding: Binding;
 }
 
 /**
@@ -57,17 +62,17 @@ export interface BindingOnDeleteOptions<Binding extends TLUnknownBinding> {
  */
 export interface BindingOnShapeChangeOptions<Binding extends TLUnknownBinding> {
 	/** The binding record linking these two shapes. */
-	binding: Binding
+	binding: Binding;
 	/** The shape record before the change is made. */
-	shapeBefore: TLShape
+	shapeBefore: TLShape;
 	/** The shape record after the change is made. */
-	shapeAfter: TLShape
+	shapeAfter: TLShape;
 	/**
 	 * Why did this shape change?
 	 * - 'self': the shape itself changed
 	 * - 'ancestry': the ancestry of the shape changed, but the shape itself may not have done
 	 */
-	reason: 'self' | 'ancestry'
+	reason: "self" | "ancestry";
 }
 
 /**
@@ -95,14 +100,16 @@ export interface BindingOnShapeChangeOptions<Binding extends TLUnknownBinding> {
  *
  * @public
  */
-export interface BindingOnShapeIsolateOptions<Binding extends TLUnknownBinding> {
+export interface BindingOnShapeIsolateOptions<
+	Binding extends TLUnknownBinding,
+> {
 	/** The binding record that refers to the shape in question. */
-	binding: Binding
+	binding: Binding;
 	/**
 	 * The shape being removed. For deletion, this is the deleted shape. For copy/duplicate, this is
 	 * the shape that _isn't_ being copied/duplicated and is getting left behind.
 	 */
-	removedShape: TLShape
+	removedShape: TLShape;
 }
 
 /**
@@ -116,30 +123,32 @@ export interface BindingOnShapeIsolateOptions<Binding extends TLUnknownBinding> 
  */
 export interface BindingOnShapeDeleteOptions<Binding extends TLUnknownBinding> {
 	/** The binding record that refers to the shape in question. */
-	binding: Binding
+	binding: Binding;
 	/** The shape that is about to be deleted. */
-	shape: TLShape
+	shape: TLShape;
 }
 
 /** @public */
-export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBinding> {
+export abstract class BindingUtil<
+	Binding extends TLUnknownBinding = TLUnknownBinding,
+> {
 	constructor(public editor: Editor) {}
-	static props?: RecordProps<TLUnknownBinding>
-	static migrations?: TLPropsMigrations
+	static props?: RecordProps<TLUnknownBinding>;
+	static migrations?: TLPropsMigrations;
 
 	/**
 	 * The type of the binding util, which should match the binding's type.
 	 *
 	 * @public
 	 */
-	static type: string
+	static type: string;
 
 	/**
 	 * Get the default props for a binding.
 	 *
 	 * @public
 	 */
-	abstract getDefaultProps(): Partial<Binding['props']>
+	abstract getDefaultProps(): Partial<Binding["props"]>;
 
 	/**
 	 * Called whenever a store operation involving this binding type has completed. This is useful
@@ -163,7 +172,7 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onOperationComplete?(): void
+	onOperationComplete?(): void;
 
 	/**
 	 * Called when a binding is about to be created. See {@link BindingOnCreateOptions} for details.
@@ -173,14 +182,14 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onBeforeCreate?(options: BindingOnCreateOptions<Binding>): Binding | void
+	onBeforeCreate?(options: BindingOnCreateOptions<Binding>): Binding | void;
 
 	/**
 	 * Called after a binding has been created. See {@link BindingOnCreateOptions} for details.
 	 *
 	 * @public
 	 */
-	onAfterCreate?(options: BindingOnCreateOptions<Binding>): void
+	onAfterCreate?(options: BindingOnCreateOptions<Binding>): void;
 
 	/**
 	 * Called when a binding is about to be changed. See {@link BindingOnChangeOptions} for details.
@@ -194,7 +203,7 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onBeforeChange?(options: BindingOnChangeOptions<Binding>): Binding | void
+	onBeforeChange?(options: BindingOnChangeOptions<Binding>): Binding | void;
 
 	/**
 	 * Called after a binding has been changed. See {@link BindingOnChangeOptions} for details.
@@ -205,21 +214,21 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onAfterChange?(options: BindingOnChangeOptions<Binding>): void
+	onAfterChange?(options: BindingOnChangeOptions<Binding>): void;
 
 	/**
 	 * Called when a binding is about to be deleted. See {@link BindingOnDeleteOptions} for details.
 	 *
 	 * @public
 	 */
-	onBeforeDelete?(options: BindingOnDeleteOptions<Binding>): void
+	onBeforeDelete?(options: BindingOnDeleteOptions<Binding>): void;
 
 	/**
 	 * Called after a binding has been deleted. See {@link BindingOnDeleteOptions} for details.
 	 *
 	 * @public
 	 */
-	onAfterDelete?(options: BindingOnDeleteOptions<Binding>): void
+	onAfterDelete?(options: BindingOnDeleteOptions<Binding>): void;
 
 	/**
 	 * Called after the shape referenced in a binding's `fromId` is changed. Use this to propagate
@@ -228,7 +237,7 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onAfterChangeFromShape?(options: BindingOnShapeChangeOptions<Binding>): void
+	onAfterChangeFromShape?(options: BindingOnShapeChangeOptions<Binding>): void;
 
 	/**
 	 * Called after the shape referenced in a binding's `toId` is changed. Use this to propagate any
@@ -237,7 +246,7 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onAfterChangeToShape?(options: BindingOnShapeChangeOptions<Binding>): void
+	onAfterChangeToShape?(options: BindingOnShapeChangeOptions<Binding>): void;
 
 	/**
 	 * Called before the shape referenced in a binding's `fromId` is about to be deleted. Use this
@@ -246,7 +255,7 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onBeforeDeleteFromShape?(options: BindingOnShapeDeleteOptions<Binding>): void
+	onBeforeDeleteFromShape?(options: BindingOnShapeDeleteOptions<Binding>): void;
 	/**
 	 * Called before the shape referenced in a binding's `toId` is about to be deleted. Use this
 	 * with care - you may want to use {@link BindingUtil.onBeforeIsolateFromShape} instead. See
@@ -254,19 +263,21 @@ export abstract class BindingUtil<Binding extends TLUnknownBinding = TLUnknownBi
 	 *
 	 * @public
 	 */
-	onBeforeDeleteToShape?(options: BindingOnShapeDeleteOptions<Binding>): void
+	onBeforeDeleteToShape?(options: BindingOnShapeDeleteOptions<Binding>): void;
 
 	/**
 	 * Called before the shape referenced in a binding's `fromId` is about to be isolated from the
 	 * shape referenced in `toId`. See {@link BindingOnShapeIsolateOptions} for discussion on what
 	 * isolation means, and when/how to use this callback.
 	 */
-	onBeforeIsolateFromShape?(options: BindingOnShapeIsolateOptions<Binding>): void
+	onBeforeIsolateFromShape?(
+		options: BindingOnShapeIsolateOptions<Binding>,
+	): void;
 
 	/**
 	 * Called before the shape referenced in a binding's `toId` is about to be isolated from the
 	 * shape referenced in `fromId`. See {@link BindingOnShapeIsolateOptions} for discussion on what
 	 * isolation means, and when/how to use this callback.
 	 */
-	onBeforeIsolateToShape?(options: BindingOnShapeIsolateOptions<Binding>): void
+	onBeforeIsolateToShape?(options: BindingOnShapeIsolateOptions<Binding>): void;
 }

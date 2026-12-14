@@ -3,13 +3,18 @@ import classNames from "classnames";
 import { useTranslation } from "../../hooks/useTranslation/useTranslation.mjs";
 import { TldrawUiIcon } from "../primitives/TldrawUiIcon.mjs";
 function OfflineIndicator() {
-  const msg = useTranslation();
-  return /* @__PURE__ */ jsxs("div", { className: classNames("tlui-offline-indicator"), children: [
-    msg("status.offline"),
-    /* @__PURE__ */ jsx(TldrawUiIcon, { label: msg("status.offline"), icon: "status-offline", small: true })
-  ] });
+	const msg = useTranslation();
+	return /* @__PURE__ */ jsxs("div", {
+		className: classNames("tlui-offline-indicator"),
+		children: [
+			msg("status.offline"),
+			/* @__PURE__ */ jsx(TldrawUiIcon, {
+				label: msg("status.offline"),
+				icon: "status-offline",
+				small: true,
+			}),
+		],
+	});
 }
-export {
-  OfflineIndicator
-};
+export { OfflineIndicator };
 //# sourceMappingURL=OfflineIndicator.mjs.map

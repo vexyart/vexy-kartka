@@ -1,5 +1,5 @@
-import { Atom, AtomOptions, atom } from '@tldraw/state'
-import { useState } from 'react'
+import { Atom, AtomOptions, atom } from "@tldraw/state";
+import { useState } from "react";
 
 /**
  * Creates a new atom and returns it. The atom will be created only once.
@@ -24,12 +24,14 @@ import { useState } from 'react'
 export function useAtom<Value, Diff = unknown>(
 	name: string,
 	valueOrInitialiser: Value | (() => Value),
-	options?: AtomOptions<Value, Diff>
+	options?: AtomOptions<Value, Diff>,
 ): Atom<Value, Diff> {
 	return useState(() => {
 		const initialValue =
-			typeof valueOrInitialiser === 'function' ? (valueOrInitialiser as any)() : valueOrInitialiser
+			typeof valueOrInitialiser === "function"
+				? (valueOrInitialiser as any)()
+				: valueOrInitialiser;
 
-		return atom(`useAtom(${name})`, initialValue, options)
-	})[0]
+		return atom(`useAtom(${name})`, initialValue, options);
+	})[0];
 }

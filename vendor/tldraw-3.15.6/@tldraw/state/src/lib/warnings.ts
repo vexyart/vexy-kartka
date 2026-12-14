@@ -1,8 +1,8 @@
-let didWarnComputedGetter = false
+let didWarnComputedGetter = false;
 
 export function logComputedGetterWarning() {
-	if (didWarnComputedGetter) return
-	didWarnComputedGetter = true
+	if (didWarnComputedGetter) return;
+	didWarnComputedGetter = true;
 	console.warn(
 		`Using \`@computed\` as a decorator for getters is deprecated and will be removed in the near future. Please refactor to use \`@computed\` as a decorator for methods.
 
@@ -17,6 +17,6 @@ get foo() {
 getFoo() {
 	return 'foo'
 }
-`
-	)
+`,
+	);
 }

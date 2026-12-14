@@ -5,100 +5,105 @@ import {
 	preventDefault,
 	useEditor,
 	useValue,
-} from '@tldraw/editor'
-import hotkeys from 'hotkeys-js'
-import { useEffect } from 'react'
-import { useActions } from '../context/actions'
-import { useReadonly } from './useReadonly'
-import { useTools } from './useTools'
+} from "@tldraw/editor";
+import hotkeys from "hotkeys-js";
+import { useEffect } from "react";
+import { useActions } from "../context/actions";
+import { useReadonly } from "./useReadonly";
+import { useTools } from "./useTools";
 
 const SKIP_KBDS = [
 	// we set these in useNativeClipboardEvents instead
-	'copy',
-	'cut',
-	'paste',
+	"copy",
+	"cut",
+	"paste",
 	// There's also an upload asset action, so we don't want to set the kbd twice
-	'asset',
-]
+	"asset",
+];
 
 /** @public */
 export function useKeyboardShortcuts() {
-	const editor = useEditor()
+	const editor = useEditor();
 
-	const isReadonlyMode = useReadonly()
-	const actions = useActions()
-	const tools = useTools()
-	const isFocused = useValue('is focused', () => editor.getInstanceState().isFocused, [editor])
+	const isReadonlyMode = useReadonly();
+	const actions = useActions();
+	const tools = useTools();
+	const isFocused = useValue(
+		"is focused",
+		() => editor.getInstanceState().isFocused,
+		[editor],
+	);
 	useEffect(() => {
-		if (!isFocused) return
+		if (!isFocused) return;
 
-		const disposables = new Array<() => void>()
-		const container = editor.getContainer()
+		const disposables = new Array<() => void>();
+		const container = editor.getContainer();
 
 		const hot = (keys: string, callback: (event: KeyboardEvent) => void) => {
-			hotkeys(keys, { element: container.ownerDocument.body }, callback)
+			hotkeys(keys, { element: container.ownerDocument.body }, callback);
 			disposables.push(() => {
-				hotkeys.unbind(keys, callback)
-			})
-		}
+				hotkeys.unbind(keys, callback);
+			});
+		};
 
 		const hotUp = (keys: string, callback: (event: KeyboardEvent) => void) => {
 			hotkeys(
 				keys,
 				{ element: container.ownerDocument.body, keyup: true, keydown: false },
-				callback
-			)
+				callback,
+			);
 			disposables.push(() => {
-				hotkeys.unbind(keys, callback)
-			})
-		}
+				hotkeys.unbind(keys, callback);
+			});
+		};
 
 		// Add hotkeys for actions and tools.
 		// Except those that in SKIP_KBDS!
 		for (const action of Object.values(actions)) {
-			if (!action.kbd) continue
-			if (isReadonlyMode && !action.readonlyOk) continue
-			if (SKIP_KBDS.includes(action.id)) continue
+			if (!action.kbd) continue;
+			if (isReadonlyMode && !action.readonlyOk) continue;
+			if (SKIP_KBDS.includes(action.id)) continue;
 
 			hot(getHotkeysStringFromKbd(action.kbd), (event) => {
-				if (areShortcutsDisabled(editor) && !action.isRequiredA11yAction) return
-				preventDefault(event)
-				action.onSelect('kbd')
-			})
+				if (areShortcutsDisabled(editor) && !action.isRequiredA11yAction)
+					return;
+				preventDefault(event);
+				action.onSelect("kbd");
+			});
 		}
 
 		for (const tool of Object.values(tools)) {
 			if (!tool.kbd || (!tool.readonlyOk && editor.getIsReadonly())) {
-				continue
+				continue;
 			}
 
-			if (SKIP_KBDS.includes(tool.id)) continue
+			if (SKIP_KBDS.includes(tool.id)) continue;
 
 			hot(getHotkeysStringFromKbd(tool.kbd), (event) => {
-				if (areShortcutsDisabled(editor)) return
-				preventDefault(event)
-				tool.onSelect('kbd')
-			})
+				if (areShortcutsDisabled(editor)) return;
+				preventDefault(event);
+				tool.onSelect("kbd");
+			});
 		}
 
-		hot(',', (e) => {
+		hot(",", (e) => {
 			// Skip if shortcuts are disabled
-			if (areShortcutsDisabled(editor)) return
+			if (areShortcutsDisabled(editor)) return;
 
 			// Don't press again if already pressed
-			if (editor.inputs.keys.has('Comma')) return
+			if (editor.inputs.keys.has("Comma")) return;
 
-			preventDefault(e) // prevent whatever would normally happen
-			editor.focus() // Focus if not already focused
+			preventDefault(e); // prevent whatever would normally happen
+			editor.focus(); // Focus if not already focused
 
-			editor.inputs.keys.add('Comma')
+			editor.inputs.keys.add("Comma");
 
-			const { x, y, z } = editor.inputs.currentPagePoint
-			const screenpoints = editor.pageToScreen({ x, y })
+			const { x, y, z } = editor.inputs.currentPagePoint;
+			const screenpoints = editor.pageToScreen({ x, y });
 
 			const info: TLPointerEventInfo = {
-				type: 'pointer',
-				name: 'pointer_down',
+				type: "pointer",
+				name: "pointer_down",
 				point: { x: screenpoints.x, y: screenpoints.y, z },
 				shiftKey: e.shiftKey,
 				altKey: e.altKey,
@@ -108,22 +113,22 @@ export function useKeyboardShortcuts() {
 				pointerId: 0,
 				button: 0,
 				isPen: editor.getInstanceState().isPenMode,
-				target: 'canvas',
-			}
+				target: "canvas",
+			};
 
-			editor.dispatch(info)
-		})
+			editor.dispatch(info);
+		});
 
-		hotUp(',', (e) => {
-			if (areShortcutsDisabled(editor)) return
-			if (!editor.inputs.keys.has('Comma')) return
+		hotUp(",", (e) => {
+			if (areShortcutsDisabled(editor)) return;
+			if (!editor.inputs.keys.has("Comma")) return;
 
-			editor.inputs.keys.delete('Comma')
+			editor.inputs.keys.delete("Comma");
 
-			const { x, y, z } = editor.inputs.currentScreenPoint
+			const { x, y, z } = editor.inputs.currentScreenPoint;
 			const info: TLPointerEventInfo = {
-				type: 'pointer',
-				name: 'pointer_up',
+				type: "pointer",
+				name: "pointer_up",
 				point: { x, y, z },
 				shiftKey: e.shiftKey,
 				altKey: e.altKey,
@@ -133,16 +138,16 @@ export function useKeyboardShortcuts() {
 				pointerId: 0,
 				button: 0,
 				isPen: editor.getInstanceState().isPenMode,
-				target: 'canvas',
-			}
+				target: "canvas",
+			};
 
-			editor.dispatch(info)
-		})
+			editor.dispatch(info);
+		});
 
 		return () => {
-			disposables.forEach((d) => d())
-		}
-	}, [actions, tools, isReadonlyMode, editor, isFocused])
+			disposables.forEach((d) => d());
+		};
+	}, [actions, tools, isReadonlyMode, editor, isFocused]);
 }
 
 export function areShortcutsDisabled(editor: Editor) {
@@ -151,7 +156,7 @@ export function areShortcutsDisabled(editor: Editor) {
 		editor.getEditingShapeId() !== null ||
 		editor.getCrashingError() ||
 		!editor.user.getAreKeyboardShortcutsEnabled()
-	)
+	);
 }
 
 // The "raw" kbd here will look something like "a" or a combination of keys "del,backspace".
@@ -161,50 +166,50 @@ export function areShortcutsDisabled(editor: Editor) {
 function getHotkeysStringFromKbd(kbd: string) {
 	return getKeys(kbd)
 		.map((kbd) => {
-			let str = ''
+			let str = "";
 
-			const shift = kbd.includes('!')
-			const alt = kbd.includes('?')
-			const cmd = kbd.includes('$')
+			const shift = kbd.includes("!");
+			const alt = kbd.includes("?");
+			const cmd = kbd.includes("$");
 
 			// remove the modifiers; the remaining string are the actual key
-			const k = kbd.replace(/[!?$]/g, '')
+			const k = kbd.replace(/[!?$]/g, "");
 
 			if (shift && alt && cmd) {
-				str = `cmd+shift+alt+${k},ctrl+shift+alt+${k}`
+				str = `cmd+shift+alt+${k},ctrl+shift+alt+${k}`;
 			} else if (shift && cmd) {
-				str = `cmd+shift+${k},ctrl+shift+${k}`
+				str = `cmd+shift+${k},ctrl+shift+${k}`;
 			} else if (alt && cmd) {
-				str = `cmd+alt+${k},ctrl+alt+${k}`
+				str = `cmd+alt+${k},ctrl+alt+${k}`;
 			} else if (alt && shift) {
-				str = `shift+alt+${k}`
+				str = `shift+alt+${k}`;
 			} else if (shift) {
-				str = `shift+${k}`
+				str = `shift+${k}`;
 			} else if (alt) {
-				str = `alt+${k}`
+				str = `alt+${k}`;
 			} else if (cmd) {
-				str = `cmd+${k},ctrl+${k}`
+				str = `cmd+${k},ctrl+${k}`;
 			} else {
-				str = k
+				str = k;
 			}
 
-			return str
+			return str;
 		})
-		.join(',')
+		.join(",");
 }
 
 // Logic to split kbd string from hotkeys-js util.
 function getKeys(key: string) {
-	if (typeof key !== 'string') key = ''
-	key = key.replace(/\s/g, '')
-	const keys = key.split(',')
-	let index = keys.lastIndexOf('')
+	if (typeof key !== "string") key = "";
+	key = key.replace(/\s/g, "");
+	const keys = key.split(",");
+	let index = keys.lastIndexOf("");
 
 	for (; index >= 0; ) {
-		keys[index - 1] += ','
-		keys.splice(index, 1)
-		index = keys.lastIndexOf('')
+		keys[index - 1] += ",";
+		keys.splice(index, 1);
+		index = keys.lastIndexOf("");
 	}
 
-	return keys
+	return keys;
 }
